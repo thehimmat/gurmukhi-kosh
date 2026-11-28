@@ -59,6 +59,7 @@ export type Shabad = {
 
 export type Line = {
   id: number;
+  ref: string;
   verse_id: number;
   shabad_id: number;
   ang: number;

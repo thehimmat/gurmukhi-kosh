@@ -1,4 +1,4 @@
-// The line viewer (/line/[id], #146): one line of Gurbani read in its context,
+// The line viewer (/line/[ref], #146): one line of Gurbani read in its context,
 // the whole shabad around it (for Sri Sarbloh Granth, its chhand run or titled
 // section, migration 060), with the previous and next shabad a click away.
 //
@@ -17,14 +17,34 @@ import { narrowerThanShabad, pickPassage } from "./passages";
  * the anon key. The admin pages read the key from the /admin cookie (lib/curator.ts), so the link
  * doesn't carry it.
  */
-export function linePath(id: number, scope: Scope, curator = false): string {
-  const path = scope === "ang" ? `/line/${id}/ang` : `/line/${id}`;
+export function linePath(key: LineKey, scope: Scope, curator = false): string {
+  const path = scope === "ang" ? `/line/${key}/ang` : `/line/${key}`;
   return curator ? `/admin${path}` : path;
 }
 
 /** The viewer link for a line: its context page, scrolled to and marking it. */
-export function lineHref(id: number, curator = false): string {
-  return `${linePath(id, "passage", curator)}#line-${id}`;
+export function lineHref(key: LineKey, curator = false): string {
+  return `${linePath(key, "passage", curator)}#line-${key}`;
+}
+
+// A line is addressed by its permanent ref (lines.ref, migration 094, #244). The numeric row id,
+// which a source reload can change, still resolves so that old links keep working.
+export type LineKey = string | number;
+
+// As 094: Crockford base32, a letter first, so a ref is never mistaken for an id.
+const REF = /^[a-hjkmnp-tv-z][0-9a-hjkmnp-tv-z]{5}$/;
+
+/** A URL segment as a line id or a ref (refs read in either case), or null if it's neither. */
+export function parseLineKey(s: string): LineKey | null {
+  if (/^\d+$/.test(s)) return Number(s) || null;
+  const ref = s.toLowerCase();
+  return REF.test(ref) ? ref : null;
+}
+
+/** The ref of the line with this row id, or null. */
+export async function lineRefById(id: number, db: SupabaseClient = supabase): Promise<string | null> {
+  const r = must(await db.from("lines").select("ref").eq("id", id).maybeSingle(), "ref") as { ref: string } | null;
+  return r?.ref ?? null;
 }
 
 // `i` is a word's index among the line's space-separated tokens, the index
@@ -65,6 +85,7 @@ export function lineParts(gurmukhi: string): LinePart[] {
 
 export type ContextLine = {
   id: number;
+  ref: string;
   verse_id: number;
   shabad_id: number | null;
   ang: number;
@@ -209,6 +230,7 @@ export type ContextPassage = { bani_id: number; name_gurmukhi: string; name_engl
 
 export type LineContext = {
   lineId: number;
+  lineRef: string;
   scope: Scope;
   lines: ContextLine[];
   resources: Map<number, Resource[]>;
@@ -221,9 +243,11 @@ export type LineContext = {
   // A line of the previous / next passage (or ang) in the same scripture.
   prevId: number | null;
   nextId: number | null;
+  prevRef: string | null;
+  nextRef: string | null;
 };
 
-const LINE_COLUMNS = "id, verse_id, shabad_id, ang, line_no, gurmukhi, translation_en, transliteration_en, source_fk";
+const LINE_COLUMNS = "id, ref, verse_id, shabad_id, ang, line_no, gurmukhi, translation_en, transliteration_en, source_fk";
 // Each line carries its shabad, so an ang view can head each shabad it holds,
 // and its vishraam marks (#217) for the Gurmukhi pane.
 const GROUP_COLUMNS = `${LINE_COLUMNS}, vishraam, shabads(raag_english, raag_gurmukhi, writer_english)`;
@@ -240,14 +264,14 @@ function must<T>(r: { data: T; error: { message: string } | null }, what: string
  * ("ang").
  */
 export async function fetchLineContext(
-  id: number,
+  key: LineKey,
   scope: Scope = "passage",
   db: SupabaseClient = supabase,
 ): Promise<LineContext | null> {
   const line = must(await db
     .from("lines")
     .select(`${LINE_COLUMNS}, sources(${SOURCE_COLUMNS}), shabads(raag_english, raag_gurmukhi, writer_english)`)
-    .eq("id", id)
+    .eq(typeof key === "number" ? "id" : "ref", key)
     .maybeSingle(), "line");
   if (!line) return null;
   const l = line as unknown as ContextLine & {
@@ -293,9 +317,9 @@ export async function fetchLineContext(
   // the passage's resources, all at once.
   const ids = lines.map((x) => x.id);
   const [prev, next, res, sources] = await Promise.all([
-    db.from("lines").select("id").eq("source_fk", l.source_fk)
+    db.from("lines").select("id, ref").eq("source_fk", l.source_fk)
       .lt("verse_id", first.verse_id).order("verse_id", { ascending: false }).limit(1).maybeSingle(),
-    db.from("lines").select("id").eq("source_fk", l.source_fk)
+    db.from("lines").select("id, ref").eq("source_fk", l.source_fk)
       .gt("verse_id", last.verse_id).order("verse_id", { ascending: true }).limit(1).maybeSingle(),
     ids.length
       ? db.from("line_translations").select("line_id, source_code, language, body_unicode, caveat")
@@ -303,8 +327,8 @@ export async function fetchLineContext(
       : Promise.resolve({ data: [], error: null }),
     db.from("translation_sources").select("code, name, author"),
   ]);
-  const prevRow = must(prev, "previous") as { id: number } | null;
-  const nextRow = must(next, "next") as { id: number } | null;
+  const prevRow = must(prev, "previous") as { id: number; ref: string } | null;
+  const nextRow = must(next, "next") as { id: number; ref: string } | null;
   const rowsOut = (must(res, "resources") ?? []) as Resource[];
   for (const x of lines) {
     if (x.translation_en) {
@@ -327,6 +351,7 @@ export async function fetchLineContext(
 
   return {
     lineId: l.id,
+    lineRef: l.ref,
     scope,
     lines,
     resources,
@@ -336,10 +361,12 @@ export async function fetchLineContext(
     passage,
     prevId: prevRow?.id ?? null,
     nextId: nextRow?.id ?? null,
+    prevRef: prevRow?.ref ?? null,
+    nextRef: nextRow?.ref ?? null,
   };
 }
 
-/** The context as plain JSON for /api/line/[id]: resources keyed by line id. */
+/** The context as plain JSON for /api/line/[ref]: resources keyed by line id. */
 export function lineContextJson(ctx: LineContext) {
   return { ...ctx, resources: Object.fromEntries([...ctx.resources].map(([id, list]) => [String(id), list])) };
 }
