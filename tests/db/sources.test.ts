@@ -50,7 +50,7 @@ describe("065: sources metadata", () => {
 
   it("requires a unique slug and a known kind and tier", async () => {
     const add = (slug: string, kind = "poetry", tier = "historical") =>
-      db.exec(`insert into sources (code, name, slug, kind, tier) values ('x_${slug}', 'X', '${slug}', '${kind}', '${tier}')`);
+      db.exec(`insert into sources (code, name, slug, kind, tier, standing) values ('x_${slug}', 'X', '${slug}', '${kind}', '${tier}', 'sikh_literature')`);
     await expect(add("sggs")).rejects.toThrow(/unique/);
     await expect(add("a", "novel")).rejects.toThrow(/check/);
     await expect(add("b", "poetry", "modern")).rejects.toThrow(/check/);
@@ -72,15 +72,15 @@ describe("065: corpus_rank follows sources.rank", () => {
   });
 
   it("places a new source by its rank alone", async () => {
-    await db.exec(`insert into sources (code, name, slug, kind, tier, rank)
-                   values ('kabit_bhai_gurdas', 'Kabit Savaiye', 'kabit-savaiye', 'poetry', 'historical', 35)`);
+    await db.exec(`insert into sources (code, name, slug, kind, tier, standing, rank)
+                   values ('kabit_bhai_gurdas', 'Kabit Savaiye', 'kabit-savaiye', 'poetry', 'historical', 'kirtan_approved', 35)`);
     await load(db, "kabit_bhai_gurdas", [line(1)]);
     expect(await order(db)).toEqual(["sggs", "dasam", "sarbloh", "bhai-gurdas-vaaran", "kabit-savaiye", "nand-lal-ghazals"]);
   });
 
   it("puts an unranked source last", async () => {
-    await db.exec(`insert into sources (code, name, slug, kind, tier)
-                   values ('later', 'Later', 'later', 'poetry', 'historical')`);
+    await db.exec(`insert into sources (code, name, slug, kind, tier, standing)
+                   values ('later', 'Later', 'later', 'poetry', 'historical', 'sikh_literature')`);
     await load(db, "later", [line(1)]);
     expect((await order(db)).at(-1)).toBe("later");
   });

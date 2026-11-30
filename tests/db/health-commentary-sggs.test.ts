@@ -18,8 +18,8 @@ let db: PGlite;
 beforeAll(async () => {
   db = await freshDb();
   await db.exec(`
-    insert into sources (code, name, version, description, slug, kind, tier, rank)
-    values ('${OTHER}', 'Other public source', 'v1', 'test', 'test-other', 'poetry', 'historical', 90);
+    insert into sources (code, name, version, description, slug, kind, tier, standing, rank)
+    values ('${OTHER}', 'Other public source', 'v1', 'test', 'test-other', 'poetry', 'historical', 'sikh_literature', 90);
     insert into source_rights (code, visibility, rights_status) values ('${OTHER}', 'public', 'own');
     insert into shabads (id, writer_id, writer_english, ang_start, source_fk) values
       (1, 1, 'Guru Nanak Dev Ji', 1, (select id from sources where code = 'sggs_banidb_v2')),

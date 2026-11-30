@@ -24,8 +24,8 @@ const privateLines: LoadLine[] = [
 
 async function seed(db: PGlite) {
   await db.exec(`
-    insert into sources (code, name, version, description, slug, kind, tier, rank)
-    values ('${PRIVATE}', 'Private test source', 'v1', 'test', 'test-private', 'poetry', 'historical', 90);
+    insert into sources (code, name, version, description, slug, kind, tier, standing, rank)
+    values ('${PRIVATE}', 'Private test source', 'v1', 'test', 'test-private', 'poetry', 'historical', 'sikh_literature', 90);
     insert into source_rights (code, visibility, rights_status) values ('${PRIVATE}', 'curator', 'pending');
     insert into shabads (id, writer_id, writer_english, ang_start, source_fk) values
       (${SGGS_SHABAD}, 1, 'Guru Nanak Dev Ji', 1, (select id from sources where code = 'sggs_banidb_v2')),
