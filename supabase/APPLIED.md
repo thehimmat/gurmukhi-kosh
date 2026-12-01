@@ -611,3 +611,10 @@ mk_discrepancies now 54 / 398 / 401, as on Supabase. Supabase holds nothing the 
 `093_scan_texts.sql` as merged (#427): the `scan_text_layer` source_rights row (curator); `scan_texts`, `scan_pages`,
 `scan_lines`, `scan_units`, `scan_unit_lines` with RLS on and all grants revoked from anon/authenticated; two indexes.
 psql reported INSERT 0 1, CREATE TABLE ×5, CREATE INDEX ×2, ALTER TABLE ×5, REVOKE, NOTIFY.
+
+**094_line_refs** — run 2026-12-01 on the self-hosted server through the Apply migration workflow (run 46701471990,
+`selfhost/scripts/migrate.sh` from main at 44ed76b: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`094_line_refs.sql` as merged (#430): the `line_refs` registry (RLS on, no API access); `lines.ref`, `lines.seq`,
+`lines.external_refs`; the unique index on `ref` and the triggers that issue, retire and protect refs. psql reported
+UPDATE 176663 (every line given a ref) and ran to NOTIFY. Checked afterwards through the anon API: no public line
+without a ref, none badly shaped, `line_refs` refused. The latest nightly backup before it was 2026-12-01 03:30 UTC.
