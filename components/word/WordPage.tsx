@@ -201,7 +201,7 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
           .select(`
             id, position,
             lines (
-              id, ang, line_no, gurmukhi, translation_en, transliteration_en, shabad_id,
+              id, ref, ang, line_no, gurmukhi, translation_en, transliteration_en, shabad_id,
               sources ( ${SOURCE_COLUMNS} ),
               shabads ( id, raag_english, writer_english, ang_start ),
               line_translations (
@@ -315,7 +315,7 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
     id: number;
     position: number;
     lines: {
-      id: number; ang: number; line_no: number; gurmukhi: string;
+      id: number; ref: string; ang: number; line_no: number; gurmukhi: string;
       translation_en: string | null; transliteration_en: string | null;
       shabad_id: number;
       sources: SourceMeta | null;
@@ -1001,7 +1001,7 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
                     {/* Opens the line in its shabad (the viewer, #146), for
                         every corpus; each pages in its own unit (Bhai Gurdas:
                         the vaar; Dasam Bani: its own angs). */}
-                    <a href={lineHref(line.id, curator)} style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.8rem", color: "var(--accent)", fontWeight: 500 }}>
+                    <a href={lineHref(line.ref, curator)} style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.8rem", color: "var(--accent)", fontWeight: 500 }}>
                       {placeLabel(line.sources, line.ang)}
                       {line.sources && !isSggs(line.sources) && <>{" · "}{line.sources.name}</>}
                     </a>

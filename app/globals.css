@@ -79,7 +79,7 @@ a:hover {
 
 /* Line viewer (/line/[id], #146): a split view, one grid row per line so
    each Gurbani line (left) sits level with its resources (right). A row
-   stacks on narrow screens. The line opened from a link (#line-<id>) is
+   stacks on narrow screens. The line opened from a link (#line-<ref>) is
    marked; prev/next links land unmarked. */
 .viewer-row {
   display: grid;
@@ -100,7 +100,9 @@ a:hover {
   border-bottom: 1px solid var(--bg-alt);
   transition: background-color 0.3s;
 }
-.viewer-line:target {
+.viewer-old-anchor { display: block; scroll-margin-top: 30vh; }
+.viewer-line:target,
+.viewer-old-anchor:target + .viewer-line {
   background: #fbf0d6;
   box-shadow: inset 3px 0 0 #c8962e;
 }

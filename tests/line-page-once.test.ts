@@ -18,19 +18,24 @@ vi.mock("react", async (orig) => {
   return { ...real, cache, default: { ...real, cache } };
 });
 
-const fetchLineContext = vi.fn(async (id: number) => ({
-  lineId: id,
-  lines: [{ id, gurmukhi: "ਸਤਿ ਨਾਮੁ ॥੧॥" }],
+const fetchLineContext = vi.fn(async (ref: string) => ({
+  lineId: 7,
+  lineRef: ref,
+  lines: [{ id: 7, ref, gurmukhi: "ਸਤਿ ਨਾਮੁ ॥੧॥" }],
 }));
-vi.mock("../lib/line-context", () => ({ fetchLineContext: (...a: [number]) => fetchLineContext(...a) }));
+vi.mock("../lib/line-context", async (orig) => ({
+  ...(await orig<typeof import("../lib/line-context")>()),
+  fetchLineContext: (...a: [string]) => fetchLineContext(...a),
+}));
+vi.mock("../lib/supabase", () => ({ supabase: {} }));
 vi.mock("../lib/curator", () => ({ curatorDb: () => null, isCurator: () => false }));
 vi.mock("../components/line/LineView", () => ({ LineView: () => null }));
 
 describe("line page reads its context once per request (#229)", () => {
   it("shares one fetch between generateMetadata and the page", async () => {
     const { lineMetadata, linePage } = await import("../components/line/linePage");
-    const meta = await lineMetadata("7", "passage");
-    await linePage("7", "passage");
+    const meta = await lineMetadata("k3m9qa", "passage");
+    await linePage("k3m9qa", "passage");
     expect(meta.title).toContain("ਸਤਿ ਨਾਮੁ");
     expect(fetchLineContext).toHaveBeenCalledTimes(1);
   });

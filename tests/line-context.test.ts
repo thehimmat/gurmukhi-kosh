@@ -12,6 +12,7 @@ describe("linePath and lineHref", () => {
     expect(linePath(5, "passage")).toBe("/line/5");
     expect(linePath(5, "ang")).toBe("/line/5/ang");
     expect(lineHref(5)).toBe("/line/5#line-5");
+    expect(lineHref("k3m9qa")).toBe("/line/k3m9qa#line-k3m9qa");
   });
 
   it("point the curator at the admin line pages, which can show a curator-only corpus (070)", () => {
@@ -66,6 +67,15 @@ describe("lineHref", () => {
 
 // Live DB, skipped without credentials (tests/api.test.ts).
 describe.skipIf(!process.env.NEXT_PUBLIC_SUPABASE_URL)("fetchLineContext (live)", () => {
+  it("reads the same context by the line's ref as by its id (#244)", async () => {
+    const { fetchLineContext, lineRefById } = await import("../lib/line-context");
+    const ref = await lineRefById(32);
+    const ctx = await fetchLineContext(ref!);
+    expect(ctx!.lineId).toBe(32);
+    expect(ctx!.lineRef).toBe(ref);
+    expect(ctx!.prevRef).toBe(await lineRefById(30));
+  });
+
   it("returns the whole shabad in reading order with its neighbours", async () => {
     const { fetchLineContext } = await import("../lib/line-context");
     // Shabad 4 opens on ang 2 at verse 31, sharing printed line 3 with the
@@ -201,18 +211,18 @@ describe("lineContextJson", () => {
   it("serializes the viewer's context for /api/line, resources keyed by line id", async () => {
     const { lineContextJson } = await import("../lib/line-context");
     const line = {
-      id: 7, verse_id: 70, shabad_id: 3, ang: 1, line_no: 2, gurmukhi: "ਨਮੋ ਨਮੋ", translation_en: "Salutation",
+      id: 7, ref: "k3m9qa", verse_id: 70, shabad_id: 3, ang: 1, line_no: 2, gurmukhi: "ਨਮੋ ਨਮੋ", translation_en: "Salutation",
       transliteration_en: null, source_fk: 3, vishraam: null, shabads: null,
     };
     const res = { line_id: 7, source_code: "ssk_en", language: "en", body_unicode: "Hail", caveat: null };
     const out = lineContextJson({
-      lineId: 7, scope: "passage", lines: [line], resources: new Map([[7, [res]]]),
+      lineId: 7, lineRef: "k3m9qa", scope: "passage", lines: [line], resources: new Map([[7, [res]]]),
       sources: [{ code: "ssk_en", name: "SSK", author: null }], source: { code: "dasam_banidb_v2", name: "Sri Dasam Granth", slug: "dasam", page_unit: "Ang" },
-      shabad: null, passage: null, prevId: 6, nextId: null,
+      shabad: null, passage: null, prevId: 6, nextId: null, prevRef: "h2p4tv", nextRef: null,
     });
     expect(out.resources).toEqual({ "7": [res] });
     expect(out.lines[0]).toEqual(line);
-    expect(out).toMatchObject({ lineId: 7, scope: "passage", prevId: 6, nextId: null, source: { name: "Sri Dasam Granth" } });
+    expect(out).toMatchObject({ lineId: 7, lineRef: "k3m9qa", scope: "passage", prevId: 6, nextId: null, prevRef: "h2p4tv", nextRef: null, source: { name: "Sri Dasam Granth" } });
     expect(JSON.parse(JSON.stringify(out))).toEqual(out); // plain JSON, no Map left
   });
 });
