@@ -1,4 +1,4 @@
--- 094: one kosh, tagged along separate dimensions (docs/adr/001-one-kosh-tagged-dimensions.md).
+-- 095: one kosh, tagged along separate dimensions (docs/adr/001-one-kosh-tagged-dimensions.md).
 --
 -- Every word lives in one kosh. Instead of splitting it into "Gurbani" / "Panjabi" / "Braj" kosh,
 -- each attestation is described along dimensions that are filled only from a source or a curator's

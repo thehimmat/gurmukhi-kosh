@@ -1,6 +1,6 @@
 # ADR 001: One kosh, tagged along separate dimensions
 
-**Status:** accepted 2026-11-30 · **Schema:** `supabase/migrations/094_kosh_dimensions.sql`
+**Status:** accepted 2026-11-30 · **Schema:** `supabase/migrations/095_kosh_dimensions.sql`
 
 ## Context
 

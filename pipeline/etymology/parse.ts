@@ -90,9 +90,9 @@ export function extractEtymologyCandidates(
 }
 
 /**
- * How a root's gloss was found (094, docs/adr/001): Monier-Williams by exact headword, a
+ * How a root's gloss was found (095, docs/adr/001): Monier-Williams by exact headword, a
  * deterministic lookup; Steingass/Platts by picking among homographs by edit distance, a heuristic.
- * Mirrors the backfill in supabase/migrations/094_kosh_dimensions.sql.
+ * Mirrors the backfill in supabase/migrations/095_kosh_dimensions.sql.
  */
 export type LookupBasis = "exact_headword" | "heuristic_homograph";
 

@@ -1,5 +1,5 @@
 /**
- * Migration 094: one kosh, tagged along separate dimensions (docs/adr/001-one-kosh-tagged-dimensions.md).
+ * Migration 095: one kosh, tagged along separate dimensions (docs/adr/001-one-kosh-tagged-dimensions.md).
  * Standing on every source; language-variety and date claims that must carry a citation or a curator's
  * assertion; Mahan Kosh–derived etymology attributed to Mahan Kosh, with heuristic lookups marked;
  * an empty paradigm layer reserved on lexemes.
@@ -13,8 +13,8 @@ const rows = async <T>(sql: string) => (await db.query<T>(sql)).rows;
 const one = async <T>(sql: string) => (await db.query<{ v: T }>(sql)).rows[0]?.v;
 
 beforeAll(async () => {
-  db = await freshDb({ before: "094_kosh_dimensions.sql" });
-  // Etymology as it stands before 094: the Mahan Kosh pipeline's rule_derived rows carry no
+  db = await freshDb({ before: "095_kosh_dimensions.sql" });
+  // Etymology as it stands before 095: the Mahan Kosh pipeline's rule_derived rows carry no
   // source_code; Shackle's imported rows do.
   await db.exec(`
     insert into words (id, gurmukhi) values (900001, 'ਹੁਕਮੁ'), (900002, 'ਨਾਮੁ'), (900003, 'ਸੇਬ');
@@ -24,10 +24,10 @@ beforeAll(async () => {
       (900003, 1, 'Persian',  'سیب',  null, 'ਫ਼ਾ. [سیب]', 'rule_derived', null),
       (900002, 2, 'Sanskrit', 'nāman', null, 'Skt nāman', 'imported', 'shackle');
   `);
-  await applyFrom(db, "094_kosh_dimensions.sql");
+  await applyFrom(db, "095_kosh_dimensions.sql");
 }, 300_000);
 
-describe("094: standing", () => {
+describe("095: standing", () => {
   it("gives every existing source its standing", async () => {
     expect(await rows("select code, standing from sources order by rank")).toEqual([
       { code: "sggs_banidb_v2", standing: "gurbani" },
@@ -51,7 +51,7 @@ describe("094: standing", () => {
   });
 });
 
-describe("094: language-variety and date claims", () => {
+describe("095: language-variety and date claims", () => {
   it("seeds the controlled vocabulary", async () => {
     const codes = (await rows<{ code: string }>("select code from language_varieties")).map((r) => r.code);
     for (const c of ["old_panjabi", "lahndi", "sant_bhasha", "braj", "sahaskriti", "gatha", "persian", "sanskrit", "modern_panjabi", "english"])
@@ -98,7 +98,7 @@ describe("094: language-variety and date claims", () => {
   });
 });
 
-describe("094: etymology", () => {
+describe("095: etymology", () => {
   it("attributes the Mahan Kosh pipeline's rows to Mahan Kosh, leaving cited rows alone", async () => {
     expect(await rows("select word_id, order_index, source_code from etymology where word_id between 900001 and 900003 order by 1, 2")).toEqual([
       { word_id: 900001, order_index: 1, source_code: "mahan_kosh" },
@@ -118,7 +118,7 @@ describe("094: etymology", () => {
   });
 });
 
-describe("094: paradigm layer (reserved)", () => {
+describe("095: paradigm layer (reserved)", () => {
   it("adds an empty paradigm_classes table and a nullable lexemes.paradigm_class", async () => {
     expect(await one<number>("select count(*)::int as v from paradigm_classes")).toBe(0);
     expect(await one<string>(`select is_nullable as v from information_schema.columns

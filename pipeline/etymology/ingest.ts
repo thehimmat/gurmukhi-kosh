@@ -202,7 +202,7 @@ async function main() {
         derivation_note: derivationNote,
         source_text: candidate.source_text,
         provenance: PROVENANCE,
-        // The origin claim is Mahan Kosh's printed marker (094, ADR 001).
+        // The origin claim is Mahan Kosh's printed marker (095, ADR 001).
         source_code: "mahan_kosh",
         lookup_basis: lookupBasis(derivationNote),
       });

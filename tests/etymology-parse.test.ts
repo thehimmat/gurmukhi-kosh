@@ -82,7 +82,7 @@ describe('extractEtymologyCandidates', () => {
   });
 });
 
-describe("lookupBasis (094, ADR 001)", () => {
+describe("lookupBasis (095, ADR 001)", () => {
   it("marks Monier-Williams glosses as exact-headword lookups", () => {
     expect(lookupBasis("Monier-Williams: a name")).toBe("exact_headword");
   });
