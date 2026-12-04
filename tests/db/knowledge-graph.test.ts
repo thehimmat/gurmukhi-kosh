@@ -273,6 +273,10 @@ describe("097 knowledge graph: acceptance test 1D, the deeper meaning of ਨਾ�
       expect(rows.map((r) => r.slug), word).toEqual(["naam"]);
     }
     expect((await db.query("select * from kg_concepts_for_word('ਨਾਮ')")).rows).toEqual([]);
+    await db.exec(`insert into kg_lexeme_concepts (word_id, concept_id, provenance)
+                   select w.id, c.id, 'ai_draft' from words w, kg_concepts c where w.gurmukhi = 'ਨਾਮ' and c.slug = 'naam'`);
+    const { rows } = await db.query<{ slug: string }>("select slug from kg_concepts_for_word('ਨਾਮ')");
+    expect(rows.map((r) => r.slug)).toEqual(["naam"]);
   });
 
   it("gathers each source's definition, with where to read it, oldest dated source first", async () => {

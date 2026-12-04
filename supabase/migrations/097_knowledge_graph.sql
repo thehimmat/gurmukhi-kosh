@@ -83,9 +83,11 @@ create table if not exists kg_concept_labels (
 );
 create index if not exists kg_concept_labels_label_idx on kg_concept_labels (label);
 
--- The bridge from the lexical Kosh: a lexeme, or one dictionary sense, expresses a concept.
+-- The bridge from the lexical Kosh: a word (one spelling), a lexeme, or one dictionary sense
+-- expresses a concept. Words are the common case: few lexemes are loaded today.
 create table if not exists kg_lexeme_concepts (
   id            bigserial primary key,
+  word_id       bigint references words (id) on delete cascade,
   lexeme_id     bigint references lexemes (id) on delete cascade,
   definition_id bigint references definitions (id) on delete cascade,
   concept_id    bigint not null references kg_concepts (id) on delete cascade,
@@ -93,8 +95,8 @@ create table if not exists kg_lexeme_concepts (
                   check (provenance in ('scraped', 'imported', 'rule_derived', 'computed', 'ai_draft', 'human_verified')),
   review_status text not null default 'unreviewed'
                   check (review_status in ('unreviewed', 'approved', 'needs_work', 'rejected')),
-  check (num_nonnulls(lexeme_id, definition_id) = 1),
-  unique nulls not distinct (lexeme_id, definition_id, concept_id)
+  check (num_nonnulls(word_id, lexeme_id, definition_id) = 1),
+  unique nulls not distinct (word_id, lexeme_id, definition_id, concept_id)
 );
 create index if not exists kg_lexeme_concepts_concept_idx on kg_lexeme_concepts (concept_id);
 
@@ -295,8 +297,8 @@ create table if not exists kg_divergence_judgements (
 );
 
 -- ── The curator's queries ─────────────────────────────────────────────────────────────────────
--- The concepts a word expresses, through its lexeme (as root or inflected form) or a dictionary
--- sense of it.
+-- The concepts a word expresses: directly, through its lexeme (as root or inflected form), or
+-- through a dictionary sense of it.
 create or replace function kg_concepts_for_word(word text)
 returns setof kg_concepts
 language sql stable
@@ -308,7 +310,8 @@ as $$
      select lc.concept_id
        from kg_lexeme_concepts lc
        join words w on w.gurmukhi = word
-      where lc.lexeme_id in (select l.id from lexemes l where l.root_word_id = w.id
+      where lc.word_id = w.id
+         or lc.lexeme_id in (select l.id from lexemes l where l.root_word_id = w.id
                              union select f.lexeme_id from word_forms f where f.word_id = w.id)
          or lc.definition_id in (select d.id from definitions d where d.word_id = w.id))
    order by c.slug;
