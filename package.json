@@ -48,7 +48,8 @@
     "lint": "eslint .",
     "test": "vitest run tests/",
     "load:cologne": "tsx pipeline/cologne/load-entries.ts",
-    "load:scan-text": "tsx pipeline/scans/text-layer/load.ts"
+    "load:scan-text": "tsx pipeline/scans/text-layer/load.ts",
+    "load:graph": "tsx pipeline/graph/load.ts"
   },
   "dependencies": {
     "@atthebunga/gurmukhi-input": "1.3.0",
