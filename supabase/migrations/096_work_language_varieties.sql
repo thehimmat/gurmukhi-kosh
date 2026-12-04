@@ -5,13 +5,15 @@
 -- Dates: none yet, since each needs a citation.
 --
 -- Claims are additive. A shabad-level claim is narrower than its work's, and a reader prefers the
--- narrowest scope: Dasam is Braj at work level, with Chaṇḍī dī Vār (Old Panjabi) and Zafarnāmah
--- (Persian) claimed per shabad.
+-- narrowest scope: Dasam is Braj at work level, with Chaṇḍī dī Vār (Old Panjabi), Zafarnāmah and
+-- the Hikayats (Persian) claimed per shabad.
 --
 -- Shabad ids are BaniDB's (lines.shabad_id), checked against api.banidb.com/v2/angs/<ang>/D:
 --   7738, 7739, 7740  Chaṇḍī dī Vār, angs 119–127 (from "ਚੰਡੀ ਦੀ ਵਾਰ ॥" to "ਇਤਿ ਸ੍ਰੀ ਦੁਰਗਾ ਕੀ ਵਾਰ ਸਮਾਪਤੰ");
 --                     7737 before it ends Chandi Charitra Ustat, 7741 after it is Gian Prabodh
---   12797             Zafarnāmah, angs 1389–1394; 12798 after it begins the Hikayats
+--   12797             Zafarnāmah, angs 1389–1394
+--   12798 – 12808     the Hikayats, angs 1394–1427 (from "ਹਿਕਾਇਤਾ ॥" to "…ਫ਼ਰਾਮੋਸ਼ ਕੁਨ ॥੨੧॥੧੨॥");
+--                     555555 after them, ang 1428, is Chhand Chhakā Bhagautī Jū Kā
 --
 -- Safe to re-run: a claim already present is not added again.
 
@@ -42,7 +44,7 @@ select s.id, 'work', w.variety, 'human_verified', 'Curator, 2026-12-03 (#433)'
 do $$
 declare
   dasam   bigint := (select id from sources where code = 'dasam_banidb_v2');
-  wanted  int[]  := array[7738, 7739, 7740, 12797];
+  wanted  int[]  := array[7738, 7739, 7740, 12797] || array(select generate_series(12798, 12808));
   present int;
 begin
   select count(distinct shabad_id) into present
@@ -62,6 +64,8 @@ begin
       (7739,  'old_panjabi', 'Chaṇḍī dī Vār; curator, 2026-12-03 (#433)'),
       (7740,  'old_panjabi', 'Chaṇḍī dī Vār; curator, 2026-12-03 (#433)'),
       (12797, 'persian',     'Zafarnāmah; curator, 2026-12-03 (#433)')
+    union all
+    select h, 'persian', 'Hikayats; curator, 2026-12-03 (#437)' from generate_series(12798, 12808) h
     ) v(shabad_id, variety, notes)
    where not exists (
      select 1 from language_variety_claims c

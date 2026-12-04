@@ -1,6 +1,6 @@
 /**
  * Migration 096: the curator's work-level language varieties (confirmed 2026-12-03, the table in #433),
- * plus two Dasam shabad-level claims: Zafarnāmah (Persian) and Chaṇḍī dī Vār (Old Panjabi).
+ * plus Dasam shabad-level claims: Chaṇḍī dī Vār (Old Panjabi), Zafarnāmah and the Hikayats (Persian).
  */
 import { describe, it, expect, beforeAll } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
@@ -55,26 +55,26 @@ describe("096 on a database with the Dasam text", () => {
   let db: PGlite;
   beforeAll(async () => {
     db = await freshDb({ before: MIGRATION });
-    // BaniDB shabad ids: 7738–7740 are Chaṇḍī dī Vār (angs 119–127), 12797 is Zafarnāmah (angs 1389–1394).
+    // BaniDB shabad ids: 7738–7740 are Chaṇḍī dī Vār (angs 119–127), 12797 is Zafarnāmah
+    // (angs 1389–1394), 12798–12808 are the Hikayats (angs 1394–1427). One line each will do.
     await db.exec(`
-      insert into shabads (id, ang_start) values (7738, 119), (7739, 120), (7740, 120), (12797, 1389);
+      insert into shabads (id, ang_start)
+      select id, 1 from unnest(array[7738, 7739, 7740, 12797] || array(select generate_series(12798, 12808))) id;
       insert into lines (source_fk, verse_id, shabad_id, ang, line_no, gurmukhi)
-      select s.id, v.verse_id, v.shabad_id, v.ang, 1, v.g
-        from sources s, (values (80052, 7738, 119, 'ਚੰਡੀ ਦੀ ਵਾਰ ॥'), (80093, 7739, 120, 'ਦੋਹਰਾ ॥'),
-                               (80096, 7740, 120, 'ਪਉੜੀ ॥'), (140154, 12797, 1389, 'ੴ ਹੁਕਮ ਸਤਿ ॥'))
-             v(verse_id, shabad_id, ang, g)
+      select s.id, sh.id, sh.id, 1, 1, 'ਪਉੜੀ ॥' from sources s, shabads sh
        where s.code = 'dasam_banidb_v2';
     `);
     await applyFrom(db, MIGRATION);
   }, 300_000);
 
-  it("claims Old Panjabi for Chaṇḍī dī Vār and Persian for Zafarnāmah, on the Dasam source", async () => {
+  it("claims Old Panjabi for Chaṇḍī dī Vār and Persian for Zafarnāmah and the Hikayats, on the Dasam source", async () => {
     const shabad = (await db.query<Claim>(CLAIMS)).rows.filter((r) => r.scope === "shabad");
     expect(shabad.map((r) => [r.code, r.shabad_id, r.variety])).toEqual([
       ["dasam_banidb_v2", 7738, "old_panjabi"],
       ["dasam_banidb_v2", 7739, "old_panjabi"],
       ["dasam_banidb_v2", 7740, "old_panjabi"],
       ["dasam_banidb_v2", 12797, "persian"],
+      ...Array.from({ length: 11 }, (_, i) => ["dasam_banidb_v2", 12798 + i, "persian"]),
     ]);
   });
 });
