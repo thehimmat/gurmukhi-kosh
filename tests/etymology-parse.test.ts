@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { extractEtymologyCandidates, type ParsedOrigin } from '../pipeline/etymology/parse';
+import { extractEtymologyCandidates, lookupBasis, type ParsedOrigin } from '../pipeline/etymology/parse';
 
 const TEXT = 'ਸੰ. गुरू ਸੰਗ੍ਯਾ- ...';
 
@@ -79,5 +79,18 @@ describe('extractEtymologyCandidates', () => {
     const [r] = extractEtymologyCandidates('ਸੰ. ਪੁਰੁਸ. ਸੰਗ੍ਯਾ- ਮਨੁੱਖ.', [origin({})]);
     expect(r.origin_language).toBe('Sanskrit');
     expect(r.root_form).toBeNull();
+  });
+});
+
+describe("lookupBasis (095, ADR 001)", () => {
+  it("marks Monier-Williams glosses as exact-headword lookups", () => {
+    expect(lookupBasis("Monier-Williams: a name")).toBe("exact_headword");
+  });
+  it("marks Steingass and Platts glosses as homograph heuristics", () => {
+    expect(lookupBasis("Steingass: an elder")).toBe("heuristic_homograph");
+    expect(lookupBasis("Platts: order, command")).toBe("heuristic_homograph");
+  });
+  it("is null when there was no lookup", () => {
+    expect(lookupBasis(null)).toBeNull();
   });
 });

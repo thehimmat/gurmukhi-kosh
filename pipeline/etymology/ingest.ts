@@ -24,7 +24,7 @@ import { supabaseAdmin } from "../shared/db";
 import { refreshHealthStats } from "../shared/health-stats";
 import { sleep, progress } from "../shared/utils";
 import { fetchAllRows } from "../../lib/fetch-all-rows";
-import { extractEtymologyCandidates, type ParsedOrigin } from "./parse";
+import { extractEtymologyCandidates, lookupBasis, type LookupBasis, type ParsedOrigin } from "./parse";
 import { devanagariToIAST, devanagariToSLP1 } from "./transliterate";
 import { fetchMwEntry, extractGlossFromTei } from "./monier-williams";
 import {
@@ -99,6 +99,8 @@ async function main() {
     derivation_note: string | null;
     source_text: string;
     provenance: string;
+    source_code: string;
+    lookup_basis: LookupBasis | null;
   };
   const byWord = new Map<number, EtyInsert[]>();
 
@@ -200,6 +202,9 @@ async function main() {
         derivation_note: derivationNote,
         source_text: candidate.source_text,
         provenance: PROVENANCE,
+        // The origin claim is Mahan Kosh's printed marker (095, ADR 001).
+        source_code: "mahan_kosh",
+        lookup_basis: lookupBasis(derivationNote),
       });
       byWord.set(row.word_id, list);
     }

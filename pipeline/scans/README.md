@@ -25,6 +25,8 @@ hold Drive file ids.
 - **Tiers**: `gurbani` (scripture), `historical` (Sikh literature: Sri Gur Sobha, Shaheed Bilas,
   rehatnamas, sakhis…), `reference` (pronunciation and santhiya guides, prosody, music, lessons).
   Reference material never counts toward word statistics; it can feed the pronunciation module.
+  `sources.standing` refines these tiers, and commentary now gets word statistics of its own
+  (docs/adr/001-one-kosh-tagged-dimensions.md).
 
 ## Not decided yet
 
