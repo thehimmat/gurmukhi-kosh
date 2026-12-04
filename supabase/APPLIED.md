@@ -627,3 +627,10 @@ tier checks) and the `sources_keep_standing` trigger; `language_varieties` (16 r
 `rule_derived` rows attributed to `mahan_kosh`; `paradigm_classes` (empty) and `lexemes.paradigm_class`. psql reported
 UPDATE 7 (every source given a standing, so none was left null), INSERT 0 16, UPDATE 2431 (lookup_basis), UPDATE 7620
 (source_code) and ran to NOTIFY.
+
+**096_work_language_varieties** — run 2026-12-04 on the self-hosted server through the Apply migration workflow (run
+47277289390, `selfhost/scripts/migrate.sh` from main at 935a65f: one transaction, then `notify pgrst, 'reload schema'`).
+Kosh `096_work_language_varieties.sql` as merged (#437): the curator's work-level language-variety claims for the seven
+corpora, then the Dasam shabad-level claims (Chaṇḍī dī Vār 7738–7740 Old Panjabi; Zafarnāmah 12797 and the Hikayats
+12798–12808 Persian). psql reported INSERT 0 12, DO and NOTIFY. The DO block raised no notice, so it took the loaded path
+(all 15 named shabads present) rather than skipping, and it raised no exception, so the 15 shabad claims went in.
