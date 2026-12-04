@@ -78,7 +78,8 @@ async function seed(db: PGlite) {
 
 let db: PGlite;
 beforeAll(async () => {
-  db = await freshDb();
+  // Before the seed (099), so these fixtures' concepts are the only ones.
+  db = await freshDb({ before: "099_seed_concepts.sql" });
   await seed(db);
 }, 120_000);
 
