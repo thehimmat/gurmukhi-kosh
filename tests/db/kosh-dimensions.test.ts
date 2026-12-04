@@ -59,9 +59,12 @@ describe("095: language-variety and date claims", () => {
   });
 
   it("starts empty: nothing is asserted on anyone's behalf", async () => {
-    expect(await one<number>("select count(*)::int as v from language_variety_claims")).toBe(0);
-    expect(await one<number>("select count(*)::int as v from date_claims")).toBe(0);
-  });
+    // As 095 leaves it; the curator's first claims arrive in 096.
+    const after095 = await freshDb({ before: "096_work_language_varieties.sql" });
+    const count = async (t: string) => (await after095.query<{ v: number }>(`select count(*)::int as v from ${t}`)).rows[0].v;
+    expect(await count("language_variety_claims")).toBe(0);
+    expect(await count("date_claims")).toBe(0);
+  }, 300_000);
 
   it("refuses a claim with neither a citation nor a curator's assertion", async () => {
     await expect(db.exec(`insert into language_variety_claims (source_fk, scope, variety, provenance)
