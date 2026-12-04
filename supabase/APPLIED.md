@@ -618,3 +618,12 @@ psql reported INSERT 0 1, CREATE TABLE ×5, CREATE INDEX ×2, ALTER TABLE ×5, R
 `lines.external_refs`; the unique index on `ref` and the triggers that issue, retire and protect refs. psql reported
 UPDATE 176663 (every line given a ref) and ran to NOTIFY. Checked afterwards through the anon API: no public line
 without a ref, none badly shaped, `line_refs` refused. The latest nightly backup before it was 2026-12-01 03:30 UTC.
+
+**095_kosh_dimensions** — run 2026-12-04 on the self-hosted server through the Apply migration workflow (run 47258553558,
+`selfhost/scripts/migrate.sh` from main at 5537cec: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`095_kosh_dimensions.sql` as merged (#433, ADR 001): `sources.standing` (backfilled, then NOT NULL with its value and
+tier checks) and the `sources_keep_standing` trigger; `language_varieties` (16 rows), `language_variety_claims` and
+`date_claims` (empty, RLS public read by source visibility); `etymology.lookup_basis`, with the Mahan Kosh pipeline's
+`rule_derived` rows attributed to `mahan_kosh`; `paradigm_classes` (empty) and `lexemes.paradigm_class`. psql reported
+UPDATE 7 (every source given a standing, so none was left null), INSERT 0 16, UPDATE 2431 (lookup_basis), UPDATE 7620
+(source_code) and ran to NOTIFY.
