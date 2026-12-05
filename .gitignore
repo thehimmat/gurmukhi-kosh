@@ -67,3 +67,7 @@ selfhost/certs/
 
 # Claude Code worktrees (a second checkout each)
 /.claude/worktrees/
+
+# Tests and fixtures that quote rights-pending sources (Darpan pad-arth, Gur Sobha ISS,
+# SikhRI, Shackle) live in the private repo thehimmat/gurmukhi-kosh-private, checked out here.
+/private/

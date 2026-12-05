@@ -32,6 +32,21 @@ npm run dev                  # http://localhost:3000
 `npm test` runs the suite. Schema tests (`tests/db/`) need no credentials: they replay every
 migration into an in-process Postgres (PGlite). See `tests/db/README.md`.
 
+### Private tests
+
+Tests whose fixtures quote rights-pending sources (Sahib Singh's Darpan pad-arth, Sri Gur Sobha
+ISS 2014, SikhRI, Shackle's glossary) are kept out of this repo while permission is pending. They
+live in the private repo `thehimmat/gurmukhi-kosh-private`, mirroring this repo's paths:
+
+```bash
+git clone git@github.com:thehimmat/gurmukhi-kosh-private.git private   # gitignored
+npm run test:private                                                   # skips if private/ is absent
+python3 private/pipeline/gur-sobha/test_extract.py
+```
+
+Public CI does not run them, so run them locally before merging changes to the pad-arth parser,
+the Gur Sobha or SikhRI pipelines, or the Shackle transliterator and form links.
+
 ---
 
 One of a suite of Gurmukhi and Gurbani tools. More at [thehimmat.com](https://thehimmat.com).
