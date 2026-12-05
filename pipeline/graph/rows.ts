@@ -67,12 +67,15 @@ export type AnchorRow = {
   citation: string | null; external_id: string | null; line_ref: string | null; match: Record<string, unknown> | null;
 };
 
-// The katha pipeline writes ISO 639-1 codes; the Kosh names language varieties (095).
-const KATHA_LANGUAGE: Record<string, string> = { pa: "modern_panjabi", en: "english" };
+// The pipelines write ISO 639-1 codes for Panjabi and English (katha throughout, scans for their
+// English translation passages); the Kosh names language varieties (095). A scan registry already
+// uses the Kosh's codes (braj, modern_panjabi, ...), which pass through.
+const ISO_LANGUAGE: Record<string, string> = { pa: "modern_panjabi", en: "english" };
 
 export function language(kind: string, code: string | null | undefined): string | null {
   if (!code) return null;
-  return kind === "katha" ? (KATHA_LANGUAGE[code] ?? null) : code;
+  if (code in ISO_LANGUAGE) return ISO_LANGUAGE[code];
+  return kind === "katha" ? null : code;
 }
 
 export function parsePassageFile(sourceJson: string, passagesJsonl: string) {

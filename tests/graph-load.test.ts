@@ -13,6 +13,7 @@ describe("passage file rows", () => {
     expect(language("katha", "en")).toBe("english");
     expect(language("katha", "xx")).toBeNull();
     expect(language("scan", "braj")).toBe("braj");
+    expect(language("scan", "en")).toBe("english"); // the scan emitter's translation passages
     expect(language("scan", null)).toBeNull();
   });
 
