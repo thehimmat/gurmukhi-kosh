@@ -634,3 +634,24 @@ Kosh `096_work_language_varieties.sql` as merged (#437): the curator's work-leve
 corpora, then the Dasam shabad-level claims (Chaṇḍī dī Vār 7738–7740 Old Panjabi; Zafarnāmah 12797 and the Hikayats
 12798–12808 Persian). psql reported INSERT 0 12, DO and NOTIFY. The DO block raised no notice, so it took the loaded path
 (all 15 named shabads present) rather than skipping, and it raised no exception, so the 15 shabad claims went in.
+
+**097_knowledge_graph** — run 2026-12-05 on the self-hosted server through the Apply migration workflow (run
+47535747156, `selfhost/scripts/migrate.sh` from main at 6883b64: one transaction, then `notify pgrst, 'reload schema'`).
+Kosh `097_knowledge_graph.sql` as merged (#439): the `knowledge_graph` source_rights row (curator); `kg_concept_types`
+(16 rows), `kg_concepts`, `kg_concept_labels`, `kg_lexeme_concepts`, `kg_sources`, `kg_passages`, `kg_passage_history`
+(with its trigger), `kg_anchors`, `kg_mentions`, `kg_claims`, `kg_relations`, `kg_claim_links`,
+`kg_divergence_judgements`; the `kg_claim_link_date_conflicts` view; `kg_concepts_for_word`, `kg_concept_definitions`,
+`kg_concept_neighbours`. RLS on and all grants revoked from anon/authenticated. psql reported INSERT 0 1, CREATE TABLE
+×13, INSERT 0 16, CREATE INDEX ×12, CREATE FUNCTION ×4, DROP TRIGGER, CREATE TRIGGER, CREATE VIEW, ALTER TABLE ×13,
+REVOKE ×4, GRANT, NOTIFY.
+
+**098_word_graph** — run 2026-12-05 the same way (run 47535959479, main at 6883b64). Kosh `098_word_graph.sql` as merged
+(#439): `kg_word_relations`; `kg_concept_words`, `kg_word_neighbours`, `kg_tag_mentions`. psql reported CREATE TABLE,
+CREATE INDEX, CREATE FUNCTION ×3, ALTER TABLE, REVOKE ×3, GRANT, NOTIFY.
+
+**099_seed_concepts** — run 2026-12-05 the same way (run 47535992016, main at 6883b64). Kosh `099_seed_concepts.sql` as
+merged (#439): 47 starter concepts (ai_draft, unreviewed) with 47 English labels; 102 links to the listed spellings found
+in `words`; 285 links to the Mahan Kosh definitions of those spellings (rule_derived); 14 relations. psql reported
+INSERT 0 47 ×3 (seed, concepts, labels), SELECT 102, INSERT 0 102, INSERT 0 285, INSERT 0 14, NOTIFY. Checked afterwards
+through the anon API: `kg_concepts`, `kg_passages`, `kg_word_relations` and `rpc/kg_word_neighbours` all refused
+(permission denied), as intended for curator-only data.
