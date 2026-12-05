@@ -1,0 +1,86 @@
+# Nightly, and on demand: load the katha and scan passage files into the knowledge graph (migrations
+# 097-099) and tag concept mentions, so the graph grows as katha is transcribed and scans are
+# translated. Reloading is an upsert: unchanged passages stay as they are, corrected ones keep their
+# ids, and nothing reviewed is deleted (pipeline/graph/README.md).
+#
+# Needs two repository secrets:
+#   GRAPH_SOURCES_TOKEN   a fine-grained token with read access to thehimmat/katha-transcripts and
+#                         thehimmat/scan-text-layer (both private)
+#   KOSH_SERVICE_ROLE_KEY the self-hosted API's service key (the graph is curator-only)
+name: Graph refresh
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 10 * * *" # daily 10:43 UTC, 02:43 Portland
+
+concurrency:
+  group: graph-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check the secrets are set
+        env:
+          TOKEN: ${{ secrets.GRAPH_SOURCES_TOKEN }}
+          KEY: ${{ secrets.KOSH_SERVICE_ROLE_KEY }}
+        run: |
+          missing=""
+          [ -n "$TOKEN" ] || missing="$missing GRAPH_SOURCES_TOKEN"
+          [ -n "$KEY" ] || missing="$missing KOSH_SERVICE_ROLE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Add the repository secret(s):$missing (see the comment at the top of this workflow)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: thehimmat/katha-transcripts
+          token: ${{ secrets.GRAPH_SOURCES_TOKEN }}
+          path: sources/katha
+          sparse-checkout: |
+            tools/passages
+            done
+            translated
+      - uses: actions/checkout@v4
+        with:
+          repository: thehimmat/scan-text-layer
+          token: ${{ secrets.GRAPH_SOURCES_TOKEN }}
+          path: sources/scan
+          sparse-checkout: |
+            scripts
+            translations
+            passages/sources.json
+            out
+      - uses: actions/checkout@v4
+        with:
+          repository: shabados/database
+          path: sources/shabados
+          lfs: false
+
+      - name: Export the canonical lines
+        run: python3 sources/scan/scripts/build_canon.py sources/shabados canon_lines.jsonl
+
+      - name: Build the passage files
+        run: |
+          (cd sources/katha && ls translated | grep -E '^[0-9a-f]{12}$' \
+            | xargs python3 tools/passages/build.py --canon ../../canon_lines.jsonl) || true
+          (cd sources/scan && python3 -c "import json; print('\n'.join(json.load(open('passages/sources.json'))))" \
+            | xargs python3 scripts/passages.py) || true
+          echo "katha: $(ls sources/katha/passages | wc -l) built; scans: $(ls -d sources/scan/passages/*/ | wc -l) built"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Load into the graph and tag mentions
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://141-148-39-45.sslip.io
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.KOSH_SERVICE_ROLE_KEY }}
+        run: npm run load:graph -- sources/katha/passages sources/scan/passages --canon canon_lines.jsonl
