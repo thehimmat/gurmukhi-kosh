@@ -96,6 +96,8 @@ Run the build to see the full list.
 ## Tests
 
 ```
-npx vitest run tests/gur-sobha.test.ts
-python3 pipeline/gur-sobha/test_extract.py
+npm run test:private
+python3 private/pipeline/gur-sobha/test_extract.py
 ```
+
+Both quote the ISS 2014 edition, so they live in the private repo (see the main README, "Private tests").

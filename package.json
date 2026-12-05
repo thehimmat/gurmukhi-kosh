@@ -47,6 +47,7 @@
     "lockfile:refresh": "npm install --package-lock-only --workspaces=false --no-audit --no-fund",
     "lint": "eslint .",
     "test": "vitest run tests/",
+    "test:private": "if [ -d private/tests ]; then vitest run private/tests/; else echo 'No private/ checkout: private tests skipped'; fi",
     "load:cologne": "tsx pipeline/cologne/load-entries.ts",
     "load:scan-text": "tsx pipeline/scans/text-layer/load.ts",
     "load:graph": "tsx pipeline/graph/load.ts"
