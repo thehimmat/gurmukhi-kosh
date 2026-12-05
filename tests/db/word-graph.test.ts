@@ -11,7 +11,11 @@
  */
 import { describe, it, expect, beforeAll } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { freshDb } from "./replay";
+
+const MIGRATIONS = join(__dirname, "../../supabase/migrations");
 
 const SRC = "katha:00a4c4aa6d1d";
 
@@ -53,6 +57,8 @@ beforeAll(async () => {
   // Before the seed (099), so these fixtures' concepts are the only ones.
   db = await freshDb({ before: "099_seed_concepts.sql" });
   await seed(db);
+  // The tagger as 100 rewrote it, on these fixtures (100 replaces only the function).
+  await db.exec(readFileSync(join(MIGRATIONS, "100_tag_mentions_faster.sql"), "utf8"));
 }, 120_000);
 
 type Neighbour = { word: string; relation: string; basis: string; weight: number | null };
