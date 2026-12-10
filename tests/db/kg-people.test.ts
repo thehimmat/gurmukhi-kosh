@@ -23,7 +23,7 @@ const SRC2 = "curator:test2";
 
 const TABLES = [
   "kg_places", "kg_unions", "kg_union_members", "kg_union_children", "kg_union_merges", "kg_events",
-  "kg_event_places", "kg_event_participants", "kg_dates",
+  "kg_event_places", "kg_event_participants", "kg_dates", "kg_relation_types",
 ];
 const FUNCTIONS = [
   "kg_edtf_bounds('1580')", "kg_siblings('ann')", "kg_whos_who('ann')", "kg_in_window('1500-01-01', '1700-01-01', true)",
@@ -184,6 +184,46 @@ describe("101 people: schema", () => {
       select id, 'Old Home', 'former' from kg_concepts where slug = 'ghar';
       insert into kg_concept_labels (concept_id, label, kind)
       select id, 'Ghar', 'transliteration' from kg_concepts where slug = 'ghar';`);
+  });
+});
+
+describe("101 relation types: a table, not a fixed list", () => {
+  it("keeps each type's wording for both directions, and its category", async () => {
+    expect(await one("select label, inverse_label, category, is_symmetric as symmetric from kg_relation_types where code = 'served'"))
+      .toEqual({ label: "served", inverse_label: "served by", category: "association", symmetric: false });
+    expect(await one("select label, is_symmetric as symmetric from kg_relation_types where code = 'fought_with'"))
+      .toEqual({ label: "fought alongside", symmetric: true });
+    expect(await one("select category from kg_relation_types where code = 'close_to'")).toEqual({ category: "concept" });
+  });
+
+  it("adds a type with a row, no migration needed", async () => {
+    await db.exec(`insert into kg_relation_types (code, label, inverse_label, category)
+                     values ('studied_under', 'studied under', 'taught', 'association');
+                   insert into kg_relations (from_concept, to_concept, type, source_id, provenance)
+                     select a.id, b.id, 'studied_under', '${SRC}', 'ai_draft'
+                       from kg_concepts a, kg_concepts b where a.slug = 'ben' and b.slug = 'pita';`);
+    expect(await one(`select count(*)::int as n from kg_relations where type = 'studied_under'`)).toEqual({ n: 1 });
+  });
+
+  it("refuses a relation of a type the table doesn't have, and deleting a type in use", async () => {
+    await expect(db.exec(`insert into kg_relations (from_concept, to_concept, type, source_id, provenance)
+      select a.id, b.id, 'is_obviously', '${SRC}', 'ai_draft' from kg_concepts a, kg_concepts b where a.slug = 'ben' and b.slug = 'pita'`))
+      .rejects.toThrow();
+    await expect(db.exec("delete from kg_relation_types where code = 'served'")).rejects.toThrow();
+  });
+
+  it("rewords a type everywhere by editing its row", async () => {
+    await db.exec("update kg_relation_types set label = 'in the service of', inverse_label = 'served by' where code = 'served'");
+    try {
+      const { w } = await one<{ w: Record<string, any> }>("select kg_whos_who('ann') as w");
+      expect(w.associations).toContainEqual(expect.objectContaining({ slug: "pita", type: "served", relation: "in the service of", category: "association" }));
+      const { w: p } = await one<{ w: Record<string, any> }>("select kg_whos_who('pita') as w");
+      expect(p.associations).toContainEqual(expect.objectContaining({ slug: "ann", type: "served", direction: "in", relation: "served by" }));
+      const { g } = await one<{ g: Record<string, any[]> }>("select kg_people_graph() as g");
+      expect(g.associations).toContainEqual(expect.objectContaining({ from: "ann", to: "pita", relation: "in the service of", symmetric: false }));
+    } finally {
+      await db.exec("update kg_relation_types set label = 'served' where code = 'served'");
+    }
   });
 });
 

@@ -11,6 +11,11 @@
 -- adds this lists what needs checking. Dates are given in EDTF as commonly cited (Gregorian);
 -- no Bikrami dates are seeded.
 --
+-- Labels: English is the working language and Gurmukhi the reference to the source. A concept's
+-- label is in Gurmukhi only when it is a real name whose spelling a source gives (people, places);
+-- a placeholder ("Bhai Bidhi Chand's son") and an event title ("Birth of Guru Hargobind") are in
+-- English, with no Gurmukhi made up for them.
+--
 -- Safe to re-run: nothing that exists is added again, and nothing reviewed is changed.
 insert into kg_sources (source_id, kind, title)
 values ('curator:seed', 'curator', 'Curator seed (drafted from memory; unverified)')
@@ -34,7 +39,7 @@ insert into kg_people_seed values
   ('guru-tegh-bahadur',    'ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ',       'Gurū Teg Bahādar',    'Guru Tegh Bahadur',   null),
   ('guru-har-rai',         'ਗੁਰੂ ਹਰਿ ਰਾਇ',         'Gurū Hari Rāi',       'Guru Har Rai',        null),
   ('bhai-bidhi-chand',     'ਭਾਈ ਬਿਧੀ ਚੰਦ',         'Bhāī Bidhī Cand',     'Bhai Bidhi Chand',    null),
-  ('bhai-bidhi-chand-son', 'ਭਾਈ ਬਿਧੀ ਚੰਦ ਦਾ ਪੁੱਤਰ', null,                  'Son of Bhai Bidhi Chand',
+  ('bhai-bidhi-chand-son', 'Bhai Bidhi Chand''s son', null,             'Bhai Bidhi Chand''s son',
                            'Name not seeded: the draft was unsure of it. Rename from a source.'),
   ('bhai-gurdas',          'ਭਾਈ ਗੁਰਦਾਸ',           'Bhāī Gurdās',         'Bhai Gurdas',         null);
 
@@ -109,43 +114,44 @@ select u.id, c.id, case when s.key = 'ram-das-bhani' then k.n::int end, 'curator
 on conflict do nothing;
 
 -- ── Events and dates ──────────────────────────────────────────────────────────────────────────
-create temp table kg_events_seed (slug text, label text, english text, type text, edtf text, place text,
+create temp table kg_events_seed (slug text, label text, type text, edtf text, place text,
                                   participants text[][], notes text) on commit drop;
 insert into kg_events_seed values
   -- births and deaths: the lifespans on the timeline
-  ('birth-guru-ram-das',     'ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼',     'Birth of Guru Ram Das',      'birth', '1534-09-24', 'lahore',   array[['guru-ram-das', 'subject']], null),
-  ('death-guru-ram-das',     'ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ ਦਾ ਜੋਤੀ ਜੋਤ',    'Death of Guru Ram Das',      'death', '1581-09-01', 'goindwal', array[['guru-ram-das', 'subject']], null),
-  ('birth-guru-arjan-dev',   'ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼',   'Birth of Guru Arjan Dev',    'birth', '1563-04-15', 'goindwal', array[['guru-arjan-dev', 'subject']], null),
-  ('death-guru-arjan-dev',   'ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦੀ ਸ਼ਹੀਦੀ',    'Martyrdom of Guru Arjan Dev','death', '1606-05-30', 'lahore',   array[['guru-arjan-dev', 'subject']], null),
-  ('birth-guru-hargobind',   'ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼',  'Birth of Guru Hargobind',    'birth', '1595-06-19', null,       array[['guru-hargobind', 'subject']],
+  ('birth-guru-ram-das',     'Birth of Guru Ram Das',      'birth', '1534-09-24', 'lahore',   array[['guru-ram-das', 'subject']], null),
+  ('death-guru-ram-das',     'Death of Guru Ram Das',      'death', '1581-09-01', 'goindwal', array[['guru-ram-das', 'subject']], null),
+  ('birth-guru-arjan-dev',   'Birth of Guru Arjan Dev',    'birth', '1563-04-15', 'goindwal', array[['guru-arjan-dev', 'subject']], null),
+  ('death-guru-arjan-dev',   'Martyrdom of Guru Arjan Dev','death', '1606-05-30', 'lahore',   array[['guru-arjan-dev', 'subject']], null),
+  ('birth-guru-hargobind',   'Birth of Guru Hargobind',    'birth', '1595-06-19', null,       array[['guru-hargobind', 'subject']],
    'Place not seeded (Guru ki Wadali is not among the seeded places).'),
-  ('death-guru-hargobind',   'ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ ਦਾ ਜੋਤੀ ਜੋਤ', 'Death of Guru Hargobind',    'death', '1644-03-03', 'kiratpur', array[['guru-hargobind', 'subject']], null),
-  ('birth-baba-gurditta',    'ਬਾਬਾ ਗੁਰਦਿੱਤਾ ਜੀ ਦਾ ਜਨਮ',      'Birth of Baba Gurditta',     'birth', '1613~',      null,       array[['baba-gurditta', 'subject']], null),
-  ('death-baba-gurditta',    'ਬਾਬਾ ਗੁਰਦਿੱਤਾ ਜੀ ਦਾ ਚਲਾਣਾ',    'Death of Baba Gurditta',     'death', '1638~',      null,       array[['baba-gurditta', 'subject']], null),
-  ('birth-guru-tegh-bahadur','ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼',   'Birth of Guru Tegh Bahadur', 'birth', '1621-04-01', 'amritsar', array[['guru-tegh-bahadur', 'subject']], null),
-  ('birth-guru-har-rai',     'ਗੁਰੂ ਹਰਿ ਰਾਇ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼',    'Birth of Guru Har Rai',      'birth', '1630-01-16', 'kiratpur', array[['guru-har-rai', 'subject']], null),
-  ('death-guru-har-rai',     'ਗੁਰੂ ਹਰਿ ਰਾਇ ਜੀ ਦਾ ਜੋਤੀ ਜੋਤ',   'Death of Guru Har Rai',      'death', '1661-10-06', 'kiratpur', array[['guru-har-rai', 'subject']], null),
-  ('birth-bhai-gurdas',      'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦਾ ਜਨਮ',        'Birth of Bhai Gurdas',       'birth', '1551?',      null,       array[['bhai-gurdas', 'subject']], null),
-  ('death-bhai-gurdas',      'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦਾ ਚਲਾਣਾ',      'Death of Bhai Gurdas',       'death', '[1636,1637]', null,      array[['bhai-gurdas', 'subject']], null),
+  ('death-guru-hargobind',   'Death of Guru Hargobind',    'death', '1644-03-03', 'kiratpur', array[['guru-hargobind', 'subject']], null),
+  ('birth-baba-gurditta',    'Birth of Baba Gurditta',     'birth', '1613~',      null,       array[['baba-gurditta', 'subject']], null),
+  ('death-baba-gurditta',    'Death of Baba Gurditta',     'death', '1638~',      null,       array[['baba-gurditta', 'subject']], null),
+  ('birth-guru-tegh-bahadur','Birth of Guru Tegh Bahadur', 'birth', '1621-04-01', 'amritsar', array[['guru-tegh-bahadur', 'subject']], null),
+  ('birth-guru-har-rai',     'Birth of Guru Har Rai',      'birth', '1630-01-16', 'kiratpur', array[['guru-har-rai', 'subject']], null),
+  ('death-guru-har-rai',     'Death of Guru Har Rai',      'death', '1661-10-06', 'kiratpur', array[['guru-har-rai', 'subject']], null),
+  ('birth-bhai-gurdas',      'Birth of Bhai Gurdas',       'birth', '1551?',      null,       array[['bhai-gurdas', 'subject']], null),
+  ('death-bhai-gurdas',      'Death of Bhai Gurdas',       'death', '[1636,1637]', null,      array[['bhai-gurdas', 'subject']], null),
   -- guruships: the bands on the timeline
-  ('guruship-guru-ram-das',   'ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ ਦੀ ਗੁਰਿਆਈ',    'Guruship of Guru Ram Das',   'guruship', '1574/1581', null, array[['guru-ram-das', 'guru']], null),
-  ('guruship-guru-arjan-dev', 'ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦੀ ਗੁਰਿਆਈ',  'Guruship of Guru Arjan Dev', 'guruship', '1581/1606', null, array[['guru-arjan-dev', 'guru']], null),
-  ('guruship-guru-hargobind', 'ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ ਦੀ ਗੁਰਿਆਈ', 'Guruship of Guru Hargobind', 'guruship', '1606/1644', null, array[['guru-hargobind', 'guru']], null),
-  ('guruship-guru-har-rai',   'ਗੁਰੂ ਹਰਿ ਰਾਇ ਜੀ ਦੀ ਗੁਰਿਆਈ',   'Guruship of Guru Har Rai',   'guruship', '1644/1661', null, array[['guru-har-rai', 'guru']], null),
+  ('guruship-guru-ram-das',   'Guruship of Guru Ram Das',   'guruship', '1574/1581', null, array[['guru-ram-das', 'guru']], null),
+  ('guruship-guru-arjan-dev', 'Guruship of Guru Arjan Dev', 'guruship', '1581/1606', null, array[['guru-arjan-dev', 'guru']], null),
+  ('guruship-guru-hargobind', 'Guruship of Guru Hargobind', 'guruship', '1606/1644', null, array[['guru-hargobind', 'guru']], null),
+  ('guruship-guru-har-rai',   'Guruship of Guru Har Rai',   'guruship', '1644/1661', null, array[['guru-har-rai', 'guru']], null),
   -- other events, for the map
-  ('founding-ramdaspur',      'ਰਾਮਦਾਸਪੁਰ ਦੀ ਨੀਂਹ',           'Founding of Ramdaspur (Amritsar)', 'founding', '157X', 'amritsar', array[['guru-ram-das', 'founder']], null),
-  ('founding-kartarpur',      'ਕਰਤਾਰਪੁਰ ਦੀ ਨੀਂਹ',            'Founding of Kartarpur',      'founding', '159X', 'kartarpur', array[['guru-arjan-dev', 'founder']], null),
-  ('compilation-adi-granth',  'ਆਦਿ ਗ੍ਰੰਥ ਦੀ ਸੰਪਾਦਨਾ',          'Compilation of the Adi Granth', 'composition', '1604', 'amritsar',
+  ('founding-ramdaspur',      'Founding of Ramdaspur (Amritsar)', 'founding', '157X', 'amritsar', array[['guru-ram-das', 'founder']], null),
+  ('founding-kartarpur',      'Founding of Kartarpur',      'founding', '159X', 'kartarpur', array[['guru-arjan-dev', 'founder']], null),
+  ('compilation-adi-granth',  'Compilation of the Adi Granth', 'composition', '1604', 'amritsar',
    array[['guru-arjan-dev', 'compiler'], ['bhai-gurdas', 'scribe']], null),
-  ('detention-gwalior',       'ਗਵਾਲੀਅਰ ਦੇ ਕਿਲ੍ਹੇ ਵਿਚ ਨਜ਼ਰਬੰਦੀ',  'Detention at Gwalior Fort',  'imprisonment', '[1609..1619]', 'gwalior',
+  ('detention-gwalior',       'Detention at Gwalior Fort',  'imprisonment', '[1609..1619]', 'gwalior',
    array[['guru-hargobind', 'subject']], 'Sources differ on the years (roughly 1609-1612 or 1617-1619): seeded as one wide range.'),
-  ('battle-kartarpur',        'ਕਰਤਾਰਪੁਰ ਦੀ ਜੰਗ',              'Battle of Kartarpur',        'battle', '1635', 'kartarpur', array[['guru-hargobind', 'commander']], null);
+  ('battle-kartarpur',        'Battle of Kartarpur',        'battle', '1635', 'kartarpur', array[['guru-hargobind', 'commander']], null);
 
 insert into kg_concepts (slug, type, label, tradition, notes, provenance)
 select slug, 'event', label, 'sikh', notes, 'ai_draft' from kg_events_seed
 on conflict (slug) do nothing;
+-- the English title is also the concept's English label, so search finds events like everything else
 insert into kg_concept_labels (concept_id, label, variety, kind)
-select c.id, s.english, 'english', 'alt' from kg_events_seed s join kg_concepts c on c.slug = s.slug
+select c.id, s.label, 'english', 'alt' from kg_events_seed s join kg_concepts c on c.slug = s.slug
 on conflict do nothing;
 insert into kg_events (concept_id, event_type, provenance)
 select c.id, s.type, 'ai_draft' from kg_events_seed s join kg_concepts c on c.slug = s.slug
