@@ -81,6 +81,19 @@ describe("102 people seed", () => {
     expect(son.notes).toMatch(/name/i);
   });
 
+  it("uses Gurmukhi only for names it knows, and English for placeholders and event titles", async () => {
+    const GURMUKHI = /[\u0A00-\u0A7F]/;
+    const [son] = await rows<{ label: string }>("select label from kg_concepts where slug = 'bhai-bidhi-chand-son'");
+    expect(son.label).toBe("Bhai Bidhi Chand's son");
+    const events = await rows<{ slug: string; label: string }>(
+      "select c.slug, c.label from kg_concepts c join kg_events e on e.concept_id = c.id");
+    expect(events.length).toBeGreaterThan(0);
+    for (const e of events) expect(e.label, e.slug).not.toMatch(GURMUKHI);
+    expect(events.find((e) => e.slug === "birth-guru-hargobind")?.label).toBe("Birth of Guru Hargobind");
+    const [guru] = await rows<{ label: string }>("select label from kg_concepts where slug = 'guru-hargobind'");
+    expect(guru.label).toMatch(GURMUKHI);
+  });
+
   it("puts four guruship bands on the timeline", async () => {
     const r = await rows<{ slug: string }>(
       "select slug from kg_in_window('1500-01-01', '1700-01-01', false) where event_type = 'guruship'");

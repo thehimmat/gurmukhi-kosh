@@ -36,14 +36,42 @@ alter table kg_sources alter column tier drop not null;
 alter table kg_sources drop constraint if exists kg_sources_tier_required;
 alter table kg_sources add constraint kg_sources_tier_required check (tier is not null or kind = 'curator');
 
--- ── Associations and labels ───────────────────────────────────────────────────────────────────
--- fought_with: fought on the same side (see notes for detail).
-alter table kg_relations drop constraint if exists kg_relations_type_check;
-alter table kg_relations add constraint kg_relations_type_check check (type in
-  ('broader', 'same_as', 'close_to', 'opposite_of', 'part_of', 'aspect_of',
-   'teacher_of', 'practised_by', 'holds_title',
-   'served', 'companion_of', 'met', 'fought_with'));
+-- ── Relation types: a table, not a fixed list ───────────────────────────────────────────────
+-- 097 fixed kg_relations.type with a check constraint. The types now live in a table, so the
+-- curator adds one (or rewords one) by editing a row, with no migration. label reads from the
+-- relation's subject (A served B); inverse_label from its object (B was served by A). category
+-- groups them for the views: association (between people), concept (between ideas). A symmetric
+-- type reads the same both ways. A type in use cannot be deleted; renaming its code carries over.
+create table if not exists kg_relation_types (
+  code          text primary key check (code ~ '^[a-z][a-z_]*$'),
+  label         text not null check (btrim(label) <> ''),
+  inverse_label text not null check (btrim(inverse_label) <> ''),
+  category      text not null check (category in ('association', 'concept')),
+  is_symmetric  boolean not null default false,
+  notes         text
+);
+insert into kg_relation_types (code, label, inverse_label, category, is_symmetric, notes) values
+  ('broader',      'is broader than',  'is narrower than', 'concept',     false, null),
+  ('same_as',      'is the same as',   'is the same as',   'concept',     true,  null),
+  ('close_to',     'is close to',      'is close to',      'concept',     true,  null),
+  ('opposite_of',  'is opposite to',   'is opposite to',   'concept',     true,  null),
+  ('part_of',      'is part of',       'includes',         'concept',     false, null),
+  ('aspect_of',    'is an aspect of',  'has the aspect',   'concept',     false, null),
+  ('practised_by', 'is practised by',  'practises',        'concept',     false, null),
+  ('holds_title',  'holds the title',  'is a title of',    'concept',     false, null),
+  ('teacher_of',   'taught',           'studied under',    'association', false, null),
+  ('served',       'served',           'served by',        'association', false, null),
+  ('companion_of', 'companion of',     'companion of',     'association', true,  null),
+  ('met',          'met',              'met',              'association', true,  null),
+  ('fought_with',  'fought alongside', 'fought alongside', 'association', true,  'On the same side; opponents need their own type.')
+on conflict (code) do nothing;
 
+alter table kg_relations drop constraint if exists kg_relations_type_check;
+alter table kg_relations drop constraint if exists kg_relations_type_fkey;
+alter table kg_relations add constraint kg_relations_type_fkey
+  foreign key (type) references kg_relation_types (code) on update cascade on delete restrict;
+
+-- ── Labels ────────────────────────────────────────────────────────────────────────────────────
 alter table kg_concept_labels drop constraint if exists kg_concept_labels_kind_check;
 alter table kg_concept_labels add constraint kg_concept_labels_kind_check
   check (kind in ('preferred', 'alt', 'epithet', 'former', 'transliteration'));
@@ -632,8 +660,10 @@ begin
     'associations', (
       select coalesce(jsonb_agg(jsonb_build_object('slug', c.slug, 'label', c.label, 'concept_type', c.type,
                                                    'type', x.type, 'direction', x.dir, 'sources', x.n,
+                                                   'relation', case when x.dir = 'out' then rt.label else rt.inverse_label end,
+                                                   'category', rt.category, 'symmetric', rt.is_symmetric,
                                                    'review_status', x.statuses)
-                                order by x.type, c.slug), '[]')
+                                order by rt.category, x.type, c.slug), '[]')
         from (select r.to_concept as other, r.type, 'out' as dir, count(*)::int as n,
                      array_agg(distinct r.review_status) as statuses
                 from kg_relations r where r.from_concept = me.id and r.review_status <> 'rejected'
@@ -642,7 +672,8 @@ begin
               select r.from_concept, r.type, 'in', count(*)::int, array_agg(distinct r.review_status)
                 from kg_relations r where r.to_concept = me.id and r.review_status <> 'rejected'
                group by r.from_concept, r.type) x
-        join kg_concepts c on c.id = x.other),
+        join kg_concepts c on c.id = x.other
+        join kg_relation_types rt on rt.code = x.type),
     'events', (
       select coalesce(jsonb_agg(jsonb_build_object(
                 'slug', c.slug, 'label', c.label, 'event_type', e.event_type, 'role', p.role,
@@ -739,12 +770,14 @@ as $$
                              from kg_dates d where d.concept_id = c.id and d.review_status <> 'rejected') w on true
        where e.review_status <> 'rejected'),
     'associations', (
-      select coalesce(jsonb_agg(jsonb_build_object('from', a.slug, 'to', b.slug, 'type', x.type, 'sources', x.n)
+      select coalesce(jsonb_agg(jsonb_build_object('from', a.slug, 'to', b.slug, 'type', x.type, 'sources', x.n,
+                                                   'relation', rt.label, 'category', rt.category, 'symmetric', rt.is_symmetric)
                                 order by a.slug, b.slug, x.type), '[]')
         from (select from_concept, to_concept, type, count(*)::int as n from kg_relations
                where review_status <> 'rejected' group by from_concept, to_concept, type) x
         join kg_concepts a on a.id = x.from_concept and a.type = 'person'
-        join kg_concepts b on b.id = x.to_concept and b.type = 'person'));
+        join kg_concepts b on b.id = x.to_concept and b.type = 'person'
+        join kg_relation_types rt on rt.code = x.type));
 $$;
 
 -- ── Access: curator only ──────────────────────────────────────────────────────────────────────
@@ -757,7 +790,8 @@ alter table kg_union_merges       enable row level security;
 alter table kg_event_participants enable row level security;
 alter table kg_event_places       enable row level security;
 alter table kg_dates              enable row level security;
-revoke all on kg_places, kg_events, kg_unions, kg_union_members, kg_union_children, kg_union_merges,
+alter table kg_relation_types     enable row level security;
+revoke all on kg_relation_types, kg_places, kg_events, kg_unions, kg_union_members, kg_union_children, kg_union_merges,
               kg_event_participants, kg_event_places, kg_dates, kg_person_lifespans
   from anon, authenticated;
 revoke all on sequence kg_unions_id_seq, kg_union_members_id_seq, kg_union_children_id_seq, kg_union_merges_id_seq,
