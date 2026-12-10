@@ -443,3 +443,84 @@ a:hover {
   .scan-pane { overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); }
   .scan-bar { position: sticky; top: 0; z-index: 2; }
 }
+
+/* People, places and time (/admin/people): plain and neutral for now, to be restyled. */
+.people { display: flex; flex-direction: column; min-height: calc(100vh - 4.5rem); font-family: "Inter", sans-serif; font-size: 0.9rem; }
+.people-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--bg-alt); }
+.people-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.people-tabs button { padding: 0.3rem 0.7rem; border: 1px solid var(--border); border-radius: 4px; background: var(--card-bg); color: var(--text-primary); cursor: pointer; font: inherit; }
+.people-tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.people-window { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; border: 0; margin: 0; padding: 0; }
+.people-window legend { float: left; margin-right: 0.25rem; color: var(--text-secondary); }
+.people-window label { display: flex; align-items: center; gap: 0.35rem; }
+.people-window input[type="number"] { width: 4.6rem; padding: 0.15rem 0.3rem; border: 1px solid var(--border); border-radius: 4px; font: inherit; }
+.people-window-range { display: grid; width: 12rem; }
+.people-window-range input { grid-area: 1 / 1; width: 100%; accent-color: var(--accent); }
+.people-window-range input:first-child { opacity: 0.75; }
+.people-stage { flex: 1; display: flex; min-height: 0; }
+.people-loading { padding: 1rem; color: var(--text-secondary); }
+.people-canvas-wrap { position: relative; flex: 1; min-width: 0; min-height: 28rem; }
+.people-canvas { position: absolute; inset: 0; background: var(--bg); }
+.people-canvas-tools { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.25rem; }
+.people-canvas-tools button, .people-pick button { min-width: 2rem; padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: 4px; background: var(--card-bg); font: inherit; cursor: pointer; }
+.people-legend { position: absolute; left: 0.5rem; bottom: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; max-width: calc(100% - 1rem); margin: 0; padding: 0.3rem 0.6rem; list-style: none; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border); border-radius: 4px; font-size: 0.75rem; color: var(--text-secondary); }
+.people-legend li { display: flex; align-items: center; gap: 0.3rem; }
+.lg { display: inline-block; width: 14px; height: 10px; border: 1px solid #8a8079; border-radius: 2px; background: #fff; }
+.lg-guru { border: 2px solid #5c3d2e; background: #f5ede6; }
+.lg-union { width: 7px; height: 7px; border-radius: 50%; background: #8a8079; }
+.lg-unknown { width: 13px; height: 13px; border-style: dashed; border-radius: 50%; font-size: 9px; line-height: 11px; text-align: center; }
+.lg-dashed { width: 18px; height: 0; border: 0; border-top: 1.5px dashed #a9a29b; background: none; }
+.lg-faded { opacity: 0.25; }
+.lg-undated { border-style: dashed; opacity: 0.6; }
+.people-pick { position: absolute; left: 50%; top: 0.5rem; transform: translateX(-50%); max-width: calc(100% - 7rem); padding: 0.5rem 0.75rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.people-pick strong { font-family: "Noto Sans Gurmukhi", sans-serif; }
+.people-pick-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }
+.people-who { flex: 1; display: flex; min-height: 0; }
+.people-card { width: 22rem; max-width: 100%; padding: 0.75rem 1rem; border-right: 1px solid var(--border); overflow-y: auto; max-height: calc(100vh - 8rem); background: var(--card); }
+.people-card h3 { margin: 0.9rem 0 0.2rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); }
+.people-card p, .people-card ul { margin: 0.15rem 0; }
+.people-card ul { padding-left: 1rem; }
+.people-name { margin: 0.6rem 0 0.1rem; font-family: "Noto Sans Gurmukhi", sans-serif; font-size: 1.35rem; font-weight: 600; }
+.people-meta { color: var(--text-secondary); }
+.people-note { padding: 0.3rem 0.5rem; background: var(--accent-bg); border-radius: 4px; }
+.people-select { display: flex; flex-direction: column; gap: 0.2rem; color: var(--text-secondary); }
+.people-select select { padding: 0.25rem; font: inherit; font-family: "Noto Sans Gurmukhi", "Inter", sans-serif; }
+.people-status { display: inline-block; margin-top: 0.2rem; padding: 0 0.4rem; border: 1px solid var(--border); border-radius: 3px; font-size: 0.75rem; }
+.people-status.unreviewed { border-style: dashed; }
+.people-link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; font-family: "Noto Sans Gurmukhi", "Inter", sans-serif; }
+.people-dim { color: var(--text-secondary); }
+.people-out { opacity: 0.45; }
+.people-union { margin-bottom: 0.3rem; }
+.people-children { padding-left: 0.75rem; }
+.people-timeline { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 0.5rem; }
+.people-timeline-box { background: var(--card-bg); }
+.people-timeline .vis-timeline { border-color: var(--border); font-family: "Noto Sans Gurmukhi", "Inter", sans-serif; }
+.people-timeline .vis-item { color: var(--text-primary); font-size: 0.8rem; border-radius: 3px; }
+.people-timeline .vis-item.vis-range .vis-item-content { padding: 1px 4px; }
+.people-timeline .vis-item.vis-point { background: none; }
+.people-timeline .vis-item.guruship { color: #fff; font-weight: 600; }
+.people-timeline .vis-item.disputed { outline: 1px dashed #b8860b; }
+.people-timeline .vis-item.vis-selected { outline: 2px solid var(--accent); }
+.people-timeline .vis-labelset .vis-label { color: var(--text-secondary); font-family: "Inter", sans-serif; font-size: 0.8rem; }
+.people-undated-list { margin-top: 0.5rem; padding: 0.4rem 0.6rem; border: 1px dashed var(--border); border-radius: 4px; opacity: 0.75; }
+.people-undated-list h3 { margin: 0; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); }
+.people-map { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.people-map-box { flex: 1; min-height: 28rem; }
+.people-unplaced { margin: 0; padding: 0.3rem 1rem; }
+.people-marker { display: flex; align-items: center; gap: 0.3rem; padding: 0; border: 0; background: none; cursor: pointer; }
+.people-marker-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--accent); }
+.people-marker-label { padding: 0 0.3rem; background: rgba(255, 255, 255, 0.85); border-radius: 3px; font-family: "Noto Sans Gurmukhi", sans-serif; font-size: 0.8rem; color: var(--text-primary); }
+.people-marker.undated { opacity: 0.5; }
+.people-marker.undated .people-marker-dot { background: #fff; border: 2px dashed var(--accent); box-shadow: none; }
+.people-popup { font-family: "Inter", sans-serif; font-size: 0.8rem; }
+.people-popup strong { font-family: "Noto Sans Gurmukhi", sans-serif; font-size: 0.95rem; }
+.people-popup ul { margin: 0.3rem 0 0; padding-left: 1rem; font-family: "Noto Sans Gurmukhi", "Inter", sans-serif; }
+@media (max-width: 720px) {
+  .people-bar { padding: 0.5rem; gap: 0.5rem; }
+  .people-window-range { width: 100%; order: 3; }
+  .people-who { flex-direction: column; }
+  .people-card { width: auto; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); }
+  .people-who .people-canvas-wrap { min-height: 22rem; }
+  .people-stage > .people-canvas-wrap { min-height: 70vh; }
+  .people-legend { font-size: 0.7rem; }
+}
