@@ -60,6 +60,7 @@ export const STYLE: cytoscape.StylesheetJson = [
   },
   { selector: "edge.child", style: { "curve-style": "taxi", "taxi-direction": "downward", "taxi-turn": "50%" } },
   { selector: "edge.partner", style: { "curve-style": "straight" } },
+  { selector: "edge[arc]", style: { "curve-style": "unbundled-bezier", "control-point-distances": "data(arc)", "control-point-weights": 0.5 } },
   { selector: "edge.unknown", style: { "line-style": "dashed" } },
   {
     selector: "edge.dashed",

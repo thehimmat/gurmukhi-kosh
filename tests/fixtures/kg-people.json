@@ -3,7 +3,7 @@
   "events": [
    {
     "slug": "birth-guru-ram-das",
-    "label": "ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+    "label": "Birth of Guru Ram Das",
     "place": "lahore",
     "latest": "1534-09-24",
     "sources": 1,
@@ -22,7 +22,7 @@
    },
    {
     "slug": "birth-bhai-gurdas",
-    "label": "ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦਾ ਜਨਮ",
+    "label": "Birth of Bhai Gurdas",
     "place": null,
     "latest": "1556-12-31",
     "sources": 1,
@@ -41,7 +41,7 @@
    },
    {
     "slug": "birth-guru-arjan-dev",
-    "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+    "label": "Birth of Guru Arjan Dev",
     "place": "goindwal",
     "latest": "1563-04-15",
     "sources": 1,
@@ -60,7 +60,7 @@
    },
    {
     "slug": "founding-ramdaspur",
-    "label": "ਰਾਮਦਾਸਪੁਰ ਦੀ ਨੀਂਹ",
+    "label": "Founding of Ramdaspur (Amritsar)",
     "place": "amritsar",
     "latest": "1579-12-31",
     "sources": 1,
@@ -79,7 +79,7 @@
    },
    {
     "slug": "guruship-guru-ram-das",
-    "label": "ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ ਦੀ ਗੁਰਿਆਈ",
+    "label": "Guruship of Guru Ram Das",
     "place": null,
     "latest": "1581-12-31",
     "sources": 1,
@@ -98,7 +98,7 @@
    },
    {
     "slug": "guruship-guru-arjan-dev",
-    "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦੀ ਗੁਰਿਆਈ",
+    "label": "Guruship of Guru Arjan Dev",
     "place": null,
     "latest": "1606-12-31",
     "sources": 1,
@@ -117,7 +117,7 @@
    },
    {
     "slug": "death-guru-ram-das",
-    "label": "ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ ਦਾ ਜੋਤੀ ਜੋਤ",
+    "label": "Death of Guru Ram Das",
     "place": "goindwal",
     "latest": "1581-09-01",
     "sources": 1,
@@ -136,7 +136,7 @@
    },
    {
     "slug": "founding-kartarpur",
-    "label": "ਕਰਤਾਰਪੁਰ ਦੀ ਨੀਂਹ",
+    "label": "Founding of Kartarpur",
     "place": "kartarpur",
     "latest": "1599-12-31",
     "sources": 1,
@@ -155,7 +155,7 @@
    },
    {
     "slug": "birth-guru-hargobind",
-    "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+    "label": "Birth of Guru Hargobind",
     "place": null,
     "latest": "1595-06-19",
     "sources": 1,
@@ -174,7 +174,7 @@
    },
    {
     "slug": "compilation-adi-granth",
-    "label": "ਆਦਿ ਗ੍ਰੰਥ ਦੀ ਸੰਪਾਦਨਾ",
+    "label": "Compilation of the Adi Granth",
     "place": "amritsar",
     "latest": "1604-12-31",
     "sources": 1,
@@ -197,7 +197,7 @@
    },
    {
     "slug": "guruship-guru-hargobind",
-    "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ ਦੀ ਗੁਰਿਆਈ",
+    "label": "Guruship of Guru Hargobind",
     "place": null,
     "latest": "1644-12-31",
     "sources": 1,
@@ -216,7 +216,7 @@
    },
    {
     "slug": "death-guru-arjan-dev",
-    "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦੀ ਸ਼ਹੀਦੀ",
+    "label": "Martyrdom of Guru Arjan Dev",
     "place": "lahore",
     "latest": "1606-05-30",
     "sources": 1,
@@ -235,7 +235,7 @@
    },
    {
     "slug": "detention-gwalior",
-    "label": "ਗਵਾਲੀਅਰ ਦੇ ਕਿਲ੍ਹੇ ਵਿਚ ਨਜ਼ਰਬੰਦੀ",
+    "label": "Detention at Gwalior Fort",
     "place": "gwalior",
     "latest": "1619-12-31",
     "sources": 1,
@@ -254,7 +254,7 @@
    },
    {
     "slug": "birth-baba-gurditta",
-    "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ ਜੀ ਦਾ ਜਨਮ",
+    "label": "Birth of Baba Gurditta",
     "place": null,
     "latest": "1615-12-31",
     "sources": 1,
@@ -273,7 +273,7 @@
    },
    {
     "slug": "birth-guru-tegh-bahadur",
-    "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+    "label": "Birth of Guru Tegh Bahadur",
     "place": "amritsar",
     "latest": "1621-04-01",
     "sources": 1,
@@ -292,7 +292,7 @@
    },
    {
     "slug": "birth-guru-har-rai",
-    "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+    "label": "Birth of Guru Har Rai",
     "place": "kiratpur",
     "latest": "1630-01-16",
     "sources": 1,
@@ -311,7 +311,7 @@
    },
    {
     "slug": "battle-kartarpur",
-    "label": "ਕਰਤਾਰਪੁਰ ਦੀ ਜੰਗ",
+    "label": "Battle of Kartarpur",
     "place": "kartarpur",
     "latest": "1635-12-31",
     "sources": 1,
@@ -330,7 +330,7 @@
    },
    {
     "slug": "death-baba-gurditta",
-    "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ ਜੀ ਦਾ ਚਲਾਣਾ",
+    "label": "Death of Baba Gurditta",
     "place": null,
     "latest": "1640-12-31",
     "sources": 1,
@@ -349,7 +349,7 @@
    },
    {
     "slug": "death-bhai-gurdas",
-    "label": "ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦਾ ਚਲਾਣਾ",
+    "label": "Death of Bhai Gurdas",
     "place": null,
     "latest": "1637-12-31",
     "sources": 1,
@@ -368,7 +368,7 @@
    },
    {
     "slug": "guruship-guru-har-rai",
-    "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ ਜੀ ਦੀ ਗੁਰਿਆਈ",
+    "label": "Guruship of Guru Har Rai",
     "place": null,
     "latest": "1661-12-31",
     "sources": 1,
@@ -387,7 +387,7 @@
    },
    {
     "slug": "death-guru-hargobind",
-    "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ ਦਾ ਜੋਤੀ ਜੋਤ",
+    "label": "Death of Guru Hargobind",
     "place": "kiratpur",
     "latest": "1644-03-03",
     "sources": 1,
@@ -406,7 +406,7 @@
    },
    {
     "slug": "death-guru-har-rai",
-    "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ ਜੀ ਦਾ ਜੋਤੀ ਜੋਤ",
+    "label": "Death of Guru Har Rai",
     "place": "kiratpur",
     "latest": "1661-10-06",
     "sources": 1,
@@ -450,7 +450,7 @@
    {
     "id": 62,
     "slug": "bhai-bidhi-chand-son",
-    "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ ਦਾ ਪੁੱਤਰ",
+    "label": "Bhai Bidhi Chand's son",
     "translit": null,
     "birth_latest": null,
     "death_latest": null,
@@ -866,37 +866,55 @@
     "to": "guru-arjan-dev",
     "from": "bhai-bidhi-chand",
     "type": "served",
-    "sources": 1
+    "sources": 1,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
    },
    {
     "to": "guru-hargobind",
     "from": "bhai-bidhi-chand",
     "type": "fought_with",
-    "sources": 1
+    "sources": 1,
+    "category": "association",
+    "relation": "fought alongside",
+    "symmetric": true
    },
    {
     "to": "guru-hargobind",
     "from": "bhai-bidhi-chand",
     "type": "served",
-    "sources": 1
+    "sources": 1,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
    },
    {
     "to": "guru-arjan-dev",
     "from": "bhai-gurdas",
     "type": "served",
-    "sources": 1
+    "sources": 1,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
    },
    {
     "to": "guru-hargobind",
     "from": "bhai-gurdas",
     "type": "served",
-    "sources": 1
+    "sources": 1,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
    },
    {
     "to": "guru-ram-das",
     "from": "bhai-gurdas",
     "type": "served",
-    "sources": 1
+    "sources": 1,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
    }
   ]
  },
@@ -906,7 +924,7 @@
     {
      "role": "subject",
      "slug": "birth-baba-gurditta",
-     "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ ਜੀ ਦਾ ਜਨਮ",
+     "label": "Birth of Baba Gurditta",
      "place": null,
      "latest": "1615-12-31",
      "earliest": "1611-01-01",
@@ -915,7 +933,7 @@
     {
      "role": "subject",
      "slug": "death-baba-gurditta",
-     "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ ਜੀ ਦਾ ਚਲਾਣਾ",
+     "label": "Death of Baba Gurditta",
      "place": null,
      "latest": "1640-12-31",
      "earliest": "1636-01-01",
@@ -1000,7 +1018,10 @@
      "type": "holds_title",
      "label": "ਬਾਬਾ",
      "sources": 1,
+     "category": "concept",
+     "relation": "holds the title",
      "direction": "out",
+     "symmetric": false,
      "concept_type": "title",
      "review_status": [
       "unreviewed"
@@ -1040,7 +1061,7 @@
      "children": [
       {
        "slug": "bhai-bidhi-chand-son",
-       "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ ਦਾ ਪੁੱਤਰ",
+       "label": "Bhai Bidhi Chand's son",
        "sources": 1,
        "birth_order": null
       }
@@ -1059,7 +1080,10 @@
      "type": "fought_with",
      "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
      "sources": 1,
+     "category": "association",
+     "relation": "fought alongside",
      "direction": "out",
+     "symmetric": true,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1070,7 +1094,10 @@
      "type": "served",
      "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
      "sources": 1,
+     "category": "association",
+     "relation": "served",
      "direction": "out",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1081,7 +1108,10 @@
      "type": "served",
      "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
      "sources": 1,
+     "category": "association",
+     "relation": "served",
      "direction": "out",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1095,12 +1125,12 @@
     "id": 62,
     "slug": "bhai-bidhi-chand-son",
     "type": "person",
-    "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ ਦਾ ਪੁੱਤਰ",
+    "label": "Bhai Bidhi Chand's son",
     "notes": "Name not seeded: the draft was unsure of it. Rename from a source.",
     "labels": [
      {
       "kind": "alt",
-      "label": "Son of Bhai Bidhi Chand",
+      "label": "Bhai Bidhi Chand's son",
       "variety": "english"
      }
     ],
@@ -1132,7 +1162,7 @@
     {
      "role": "subject",
      "slug": "birth-bhai-gurdas",
-     "label": "ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦਾ ਜਨਮ",
+     "label": "Birth of Bhai Gurdas",
      "place": null,
      "latest": "1556-12-31",
      "earliest": "1546-01-01",
@@ -1141,7 +1171,7 @@
     {
      "role": "scribe",
      "slug": "compilation-adi-granth",
-     "label": "ਆਦਿ ਗ੍ਰੰਥ ਦੀ ਸੰਪਾਦਨਾ",
+     "label": "Compilation of the Adi Granth",
      "place": {
       "lat": 31.634,
       "lng": 74.8723,
@@ -1155,7 +1185,7 @@
     {
      "role": "subject",
      "slug": "death-bhai-gurdas",
-     "label": "ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦਾ ਚਲਾਣਾ",
+     "label": "Death of Bhai Gurdas",
      "place": null,
      "latest": "1637-12-31",
      "earliest": "1636-01-01",
@@ -1199,7 +1229,10 @@
      "type": "served",
      "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
      "sources": 1,
+     "category": "association",
+     "relation": "served",
      "direction": "out",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1210,7 +1243,10 @@
      "type": "served",
      "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
      "sources": 1,
+     "category": "association",
+     "relation": "served",
      "direction": "out",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1221,7 +1257,10 @@
      "type": "served",
      "label": "ਗੁਰੂ ਰਾਮਦਾਸ",
      "sources": 1,
+     "category": "association",
+     "relation": "served",
      "direction": "out",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1299,7 +1338,7 @@
     {
      "role": "subject",
      "slug": "birth-guru-arjan-dev",
-     "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+     "label": "Birth of Guru Arjan Dev",
      "place": {
       "lat": 31.3713,
       "lng": 75.1478,
@@ -1313,7 +1352,7 @@
     {
      "role": "guru",
      "slug": "guruship-guru-arjan-dev",
-     "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦੀ ਗੁਰਿਆਈ",
+     "label": "Guruship of Guru Arjan Dev",
      "place": null,
      "latest": "1606-12-31",
      "earliest": "1581-01-01",
@@ -1322,7 +1361,7 @@
     {
      "role": "founder",
      "slug": "founding-kartarpur",
-     "label": "ਕਰਤਾਰਪੁਰ ਦੀ ਨੀਂਹ",
+     "label": "Founding of Kartarpur",
      "place": {
       "lat": 31.4413,
       "lng": 75.4989,
@@ -1336,7 +1375,7 @@
     {
      "role": "compiler",
      "slug": "compilation-adi-granth",
-     "label": "ਆਦਿ ਗ੍ਰੰਥ ਦੀ ਸੰਪਾਦਨਾ",
+     "label": "Compilation of the Adi Granth",
      "place": {
       "lat": 31.634,
       "lng": 74.8723,
@@ -1350,7 +1389,7 @@
     {
      "role": "subject",
      "slug": "death-guru-arjan-dev",
-     "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦੀ ਸ਼ਹੀਦੀ",
+     "label": "Martyrdom of Guru Arjan Dev",
      "place": {
       "lat": 31.5497,
       "lng": 74.3436,
@@ -1451,7 +1490,10 @@
      "type": "served",
      "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
      "sources": 1,
+     "category": "association",
+     "relation": "served by",
      "direction": "in",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1462,7 +1504,10 @@
      "type": "served",
      "label": "ਭਾਈ ਗੁਰਦਾਸ",
      "sources": 1,
+     "category": "association",
+     "relation": "served by",
      "direction": "in",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1475,7 +1520,7 @@
     {
      "role": "subject",
      "slug": "birth-guru-har-rai",
-     "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+     "label": "Birth of Guru Har Rai",
      "place": {
       "lat": 31.1818,
       "lng": 76.5716,
@@ -1489,7 +1534,7 @@
     {
      "role": "guru",
      "slug": "guruship-guru-har-rai",
-     "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ ਜੀ ਦੀ ਗੁਰਿਆਈ",
+     "label": "Guruship of Guru Har Rai",
      "place": null,
      "latest": "1661-12-31",
      "earliest": "1644-01-01",
@@ -1498,7 +1543,7 @@
     {
      "role": "subject",
      "slug": "death-guru-har-rai",
-     "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ ਜੀ ਦਾ ਜੋਤੀ ਜੋਤ",
+     "label": "Death of Guru Har Rai",
      "place": {
       "lat": 31.1818,
       "lng": 76.5716,
@@ -1561,7 +1606,7 @@
     {
      "role": "subject",
      "slug": "birth-guru-hargobind",
-     "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+     "label": "Birth of Guru Hargobind",
      "place": null,
      "latest": "1595-06-19",
      "earliest": "1595-06-19",
@@ -1570,7 +1615,7 @@
     {
      "role": "guru",
      "slug": "guruship-guru-hargobind",
-     "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ ਦੀ ਗੁਰਿਆਈ",
+     "label": "Guruship of Guru Hargobind",
      "place": null,
      "latest": "1644-12-31",
      "earliest": "1606-01-01",
@@ -1579,7 +1624,7 @@
     {
      "role": "subject",
      "slug": "detention-gwalior",
-     "label": "ਗਵਾਲੀਅਰ ਦੇ ਕਿਲ੍ਹੇ ਵਿਚ ਨਜ਼ਰਬੰਦੀ",
+     "label": "Detention at Gwalior Fort",
      "place": {
       "lat": 26.2183,
       "lng": 78.1828,
@@ -1593,7 +1638,7 @@
     {
      "role": "commander",
      "slug": "battle-kartarpur",
-     "label": "ਕਰਤਾਰਪੁਰ ਦੀ ਜੰਗ",
+     "label": "Battle of Kartarpur",
      "place": {
       "lat": 31.4413,
       "lng": 75.4989,
@@ -1607,7 +1652,7 @@
     {
      "role": "subject",
      "slug": "death-guru-hargobind",
-     "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ ਦਾ ਜੋਤੀ ਜੋਤ",
+     "label": "Death of Guru Hargobind",
      "place": {
       "lat": 31.1818,
       "lng": 76.5716,
@@ -1734,7 +1779,10 @@
      "type": "fought_with",
      "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
      "sources": 1,
+     "category": "association",
+     "relation": "fought alongside",
      "direction": "in",
+     "symmetric": true,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1745,7 +1793,10 @@
      "type": "served",
      "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
      "sources": 1,
+     "category": "association",
+     "relation": "served by",
      "direction": "in",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1756,7 +1807,10 @@
      "type": "served",
      "label": "ਭਾਈ ਗੁਰਦਾਸ",
      "sources": 1,
+     "category": "association",
+     "relation": "served by",
      "direction": "in",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1769,7 +1823,7 @@
     {
      "role": "subject",
      "slug": "birth-guru-ram-das",
-     "label": "ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+     "label": "Birth of Guru Ram Das",
      "place": {
       "lat": 31.5497,
       "lng": 74.3436,
@@ -1783,7 +1837,7 @@
     {
      "role": "founder",
      "slug": "founding-ramdaspur",
-     "label": "ਰਾਮਦਾਸਪੁਰ ਦੀ ਨੀਂਹ",
+     "label": "Founding of Ramdaspur (Amritsar)",
      "place": {
       "lat": 31.634,
       "lng": 74.8723,
@@ -1797,7 +1851,7 @@
     {
      "role": "guru",
      "slug": "guruship-guru-ram-das",
-     "label": "ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ ਦੀ ਗੁਰਿਆਈ",
+     "label": "Guruship of Guru Ram Das",
      "place": null,
      "latest": "1581-12-31",
      "earliest": "1574-01-01",
@@ -1806,7 +1860,7 @@
     {
      "role": "subject",
      "slug": "death-guru-ram-das",
-     "label": "ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ ਦਾ ਜੋਤੀ ਜੋਤ",
+     "label": "Death of Guru Ram Das",
      "place": {
       "lat": 31.3713,
       "lng": 75.1478,
@@ -1890,7 +1944,10 @@
      "type": "served",
      "label": "ਭਾਈ ਗੁਰਦਾਸ",
      "sources": 1,
+     "category": "association",
+     "relation": "served by",
      "direction": "in",
+     "symmetric": false,
      "concept_type": "person",
      "review_status": [
       "unreviewed"
@@ -1903,7 +1960,7 @@
     {
      "role": "subject",
      "slug": "birth-guru-tegh-bahadur",
-     "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼",
+     "label": "Birth of Guru Tegh Bahadur",
      "place": {
       "lat": 31.634,
       "lng": 74.8723,

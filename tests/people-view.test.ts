@@ -183,35 +183,73 @@ describe("map", () => {
 });
 
 describe("who's who network", () => {
+  const ON = { family: true, associates: true };
+  const net = buildNetwork(whos["guru-hargobind"], graph, ALL, ON);
+
   it("puts the person in the middle with every edge one step out", () => {
-    const net = buildNetwork(whos["guru-hargobind"], graph, ALL);
     expect(node(net, "guru-hargobind").classes).toContain("center");
-    const ids = nodeIds(net);
-    expect(ids).toEqual(expect.arrayContaining([
+    expect(nodeIds(net)).toEqual(expect.arrayContaining([
       "mata-damodari", "mata-nanaki", "mata-marvahi",   // partners
       "baba-gurditta", "guru-tegh-bahadur",             // children
       "guru-arjan-dev", "mata-ganga",                   // parents
       "bhai-bidhi-chand", "bhai-gurdas",                // associations
     ]));
-    const served = net.filter((e: any) => e.group === "edges" && e.data.kind === "association" && e.data.source === "bhai-gurdas");
-    expect(served[0].data.label).toBe("served");
+  });
+
+  it("lays family out top-down: parents above, the person and partners in the middle, children below", () => {
+    const y = (id: string) => node(net, id).position.y;
+    const x = (id: string) => node(net, id).position.x;
+    expect(y("guru-arjan-dev")).toBeLessThan(y("guru-hargobind"));
+    expect(y("mata-ganga")).toBe(y("guru-arjan-dev"));
+    expect(y("mata-nanaki")).toBe(y("guru-hargobind"));
+    expect(y("guru-tegh-bahadur")).toBeGreaterThan(y("guru-hargobind"));
+    expect(x("mata-nanaki")).toBeGreaterThan(x("guru-hargobind"));          // partners to the right
+    const sib = buildNetwork(whos["baba-gurditta"], graph, ALL, ON);
+    expect(node(sib, "guru-tegh-bahadur").position.x).toBeLessThan(node(sib, "baba-gurditta").position.x);   // siblings to the left
+  });
+
+  it("arcs partner edges over the partners nearer the person", () => {
+    const arcs = net.filter((e: any) => e.group === "edges" && e.data.kind === "partner").map((e: any) => e.data.arc ?? 0);
+    expect(arcs[0]).toBe(0);
+    expect(arcs.slice(1).every((a: number) => a < 0)).toBe(true);
+  });
+
+  it("puts associates in their own column beside the family", () => {
+    const familyX = net.filter((e: any) => e.group === "nodes" && e.data.side === "family").map((e: any) => e.position.x);
+    const assocX = net.filter((e: any) => e.group === "nodes" && e.data.side === "associates").map((e: any) => e.position.x);
+    expect(assocX.length).toBe(2);
+    expect(Math.min(...assocX)).toBeGreaterThan(Math.max(...familyX));
+  });
+
+  it("shows family or associates only, when the other is switched off", () => {
+    const familyOnly = nodeIds(buildNetwork(whos["guru-hargobind"], graph, ALL, { family: true, associates: false }));
+    expect(familyOnly).not.toContain("bhai-gurdas");
+    expect(familyOnly).toContain("mata-nanaki");
+    const assocOnly = nodeIds(buildNetwork(whos["guru-hargobind"], graph, ALL, { family: false, associates: true }));
+    expect(assocOnly.sort()).toEqual(["bhai-bidhi-chand", "bhai-gurdas", "guru-hargobind"]);
+  });
+
+  it("words each edge from the person's side, from the relation types table", () => {
+    const gurdas = net.find((e: any) => e.group === "edges" && e.data.kind === "association" && e.data.target === "bhai-gurdas");
+    expect(gurdas?.data.label).toBe("served by");
+    const bidhi = net.filter((e: any) => e.group === "edges" && e.data.target === "bhai-bidhi-chand").map((e: any) => e.data.label);
+    expect(bidhi.sort()).toEqual(["fought alongside", "served by"]);
   });
 
   it("names half siblings", () => {
-    const net = buildNetwork(whos["baba-gurditta"], graph, ALL);
-    const e = net.find((x: any) => x.group === "edges" && x.data.kind === "sibling" && [x.data.source, x.data.target].includes("guru-tegh-bahadur"));
+    const n = buildNetwork(whos["baba-gurditta"], graph, ALL, ON);
+    const e = n.find((x: any) => x.group === "edges" && x.data.kind === "sibling" && x.data.target === "guru-tegh-bahadur");
     expect(e?.data.label).toBe("half sibling");
   });
 
   it("notes when more than one source makes an edge", () => {
     const w = structuredClone(whos["bhai-gurdas"]);
     w.associations[0].sources = 2;
-    const net = buildNetwork(w, graph, ALL);
-    expect(net.some((e: any) => e.group === "edges" && /2 sources/.test(e.data.label))).toBe(true);
+    expect(buildNetwork(w, graph, ALL, ON).some((e: any) => e.group === "edges" && /2 sources/.test(e.data.label))).toBe(true);
   });
 
   it("fades neighbours outside the window", () => {
-    const net = buildNetwork(whos["guru-hargobind"], graph, { from: 1650, to: 1670, showUndated: true });
-    expect(node(net, "guru-arjan-dev").classes).toContain("out");
+    const late = buildNetwork(whos["guru-hargobind"], graph, { from: 1650, to: 1670, showUndated: true }, ON);
+    expect(node(late, "guru-arjan-dev").classes).toContain("out");
   });
 });

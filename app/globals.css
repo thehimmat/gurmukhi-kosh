@@ -472,6 +472,8 @@ a:hover {
 .lg-dashed { width: 18px; height: 0; border: 0; border-top: 1.5px dashed #a9a29b; background: none; }
 .lg-faded { opacity: 0.25; }
 .lg-undated { border-style: dashed; opacity: 0.6; }
+.people-filters { gap: 0.6rem; padding: 0.25rem 0.5rem; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border); border-radius: 4px; }
+.people-filters label { display: flex; align-items: center; gap: 0.25rem; }
 .people-pick { position: absolute; left: 50%; top: 0.5rem; transform: translateX(-50%); max-width: calc(100% - 7rem); padding: 0.5rem 0.75rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
 .people-pick strong { font-family: "Noto Sans Gurmukhi", sans-serif; }
 .people-pick-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }

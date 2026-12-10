@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type cytoscape from "cytoscape";
 import { buildNetwork, windowState, type PeopleGraph, type TimeWindow, type WhosWho } from "@/lib/people";
 import { cy as cytoscapeLib, STYLE } from "./cy";
 
 // Who's who: one person's card (names, dates, family by union, associations, events, the passages
-// that mention them) beside their network one step out. Tap a neighbour to move to them.
+// that mention them) beside their network one step out, laid out top-down (parents above, partners
+// beside, children below, associates in a side column). Family and associates can each be hidden.
+// Tap a neighbour to move to them.
 
 const yr = (d: string | null | undefined) => (d ? d.slice(0, 4) : "?");
 const span = (a: string | null | undefined, b: string | null | undefined) => (yr(a) === yr(b) || !b ? yr(a) : `${yr(a)}–${yr(b)}`);
@@ -15,18 +17,24 @@ export default function WhosWhoView({ graph, who, win, onOpen }: {
   graph: PeopleGraph; who: WhosWho | null; win: TimeWindow; onOpen: (slug: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const elements = useMemo(() => (who ? buildNetwork(who, graph, win) : []), [who, graph, win]);
+  const [filter, setFilter] = useState({ family: true, associates: true });
+  const elements = useMemo(() => (who ? buildNetwork(who, graph, win, filter) : []), [who, graph, win, filter]);
 
   useEffect(() => {
     if (!box.current || !who) return;
     const cytoscape = cytoscapeLib();
-    const c = cytoscape({ container: box.current, elements, style: STYLE, wheelSensitivity: 0.3, minZoom: 0.2, maxZoom: 3 });
+    // positions come from buildNetwork, so the layout is "preset"
+    const c = cytoscape({
+      container: box.current, elements, style: STYLE, wheelSensitivity: 0.3, minZoom: 0.2, maxZoom: 3,
+      layout: { name: "preset", fit: true, padding: 24 } as cytoscape.LayoutOptions,
+    });
     const me = who.person.slug;
-    c.layout({
-      name: "concentric", minNodeSpacing: 18, animate: false,
-      concentric: (n: { id: () => string }) => (n.id() === me ? 2 : 1), levelWidth: () => 1,
-    } as cytoscape.LayoutOptions).run();
-    c.fit(undefined, 20);
+    if (c.zoom() > 1.2) c.zoom({ level: 1.2, position: c.getElementById(me).position() });
+    // a small screen: start legible, centred on the person, and pan to the rest
+    if (c.zoom() < 0.6) {
+      c.zoom(0.6);
+      c.center(c.getElementById(me));
+    }
     c.on("tap", "node", (e) => {
       const id = e.target.id();
       if (id !== me && graph.people.some((p) => p.slug === id)) onOpen(id);
@@ -55,6 +63,10 @@ export default function WhosWhoView({ graph, who, win, onOpen }: {
       </aside>
       <div className="people-canvas-wrap">
         <div ref={box} className="people-canvas" role="img" aria-label="Network one step out" />
+        <div className="people-canvas-tools people-filters" role="group" aria-label="Show">
+          <label><input type="checkbox" checked={filter.family} onChange={(e) => setFilter({ ...filter, family: e.target.checked })} /> Family</label>
+          <label><input type="checkbox" checked={filter.associates} onChange={(e) => setFilter({ ...filter, associates: e.target.checked })} /> Associates</label>
+        </div>
       </div>
     </div>
   );
@@ -65,19 +77,24 @@ function Card({ who, win, onOpen }: { who: WhosWho; win: TimeWindow; onOpen: (sl
     <button type="button" className="people-link" onClick={() => onOpen(slug)}>{label}</button>
   );
   const ls = who.lifespan;
-  const others = who.person.labels.filter((l) => l.kind !== "preferred");
+  const GURMUKHI = /[\u0A00-\u0A7F]/;
+  const english = who.person.labels.filter((l) => l.variety === "english").map((l) => l.label);
+  const iso = who.person.labels.filter((l) => l.kind === "transliteration").map((l) => l.label);
+  const spellings = who.person.labels.filter((l) => l.kind !== "transliteration" && GURMUKHI.test(l.label)).map((l) => l.label);
+  const others = [...english, ...iso];
   const status = who.person.review_status === "approved" ? "approved" : who.person.review_status.replace("_", " ");
   return (
     <div>
       <h2 className="people-name">{who.person.label}</h2>
       <p className="people-meta">
-        {others.map((l) => l.label).join(" · ")}
+        {others.join(" · ")}
         {others.length ? <br /> : null}
         {ls ? <>Born {span(ls.earliest, ls.birth_latest)} · died {span(ls.death_earliest, ls.latest)}</> : "No dates yet"}
         {ls && windowState(ls.earliest, ls.latest, win) === "out" && <em> (outside the window)</em>}
         <br />
         <span className={`people-status ${who.person.review_status}`}>{status}</span>
       </p>
+      {spellings.length > 0 && <p className="people-meta">Also spelled: {spellings.join(" · ")}</p>}
       {who.person.notes && <p className="people-note">{who.person.notes}</p>}
 
       {who.parents.length > 0 && (
@@ -119,7 +136,7 @@ function Card({ who, win, onOpen }: { who: WhosWho; win: TimeWindow; onOpen: (sl
           <ul>
             {who.associations.map((a) => (
               <li key={`${a.type}:${a.direction}:${a.slug}`}>
-                {a.direction === "out" ? <>{a.type.replace("_", " ")} {link(a.slug, a.label)}</> : <>{link(a.slug, a.label)} {a.type.replace("_", " ")} them</>}
+                {a.relation} {a.concept_type === "person" ? link(a.slug, a.label) : a.label}
                 {a.sources > 1 && <span className="people-dim"> · {a.sources} sources</span>}
               </li>
             ))}

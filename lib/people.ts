@@ -56,7 +56,11 @@ export interface PeopleEvent {
   place: string | null;
   participants: { slug: string; role: string }[];
 }
-export interface Association { from: string; to: string; type: string; sources: number }
+/** A person-to-person relation; type is a kg_relation_types code, relation its wording. */
+export interface Association {
+  from: string; to: string; type: string; sources: number;
+  relation: string; category: "association" | "concept"; symmetric: boolean;
+}
 export interface PeopleGraph {
   people: Person[];
   unions: Union[];
@@ -74,7 +78,9 @@ export interface WhosWho {
             children: (Ref & { birth_order: number | null })[]; dates: { edtf: string; earliest: Iso; latest: Iso }[] }[];
   parents: { id: number; key: string | null; is_placeholder: boolean; members: Ref[] }[];
   siblings: { slug: string; label: string; kind: "full" | "half" | "unknown" }[];
-  associations: { slug: string; label: string; concept_type: string; type: string; direction: "in" | "out"; sources: number }[];
+  /** relation is worded from this person's side: "served" (out) or "served by" (in). */
+  associations: { slug: string; label: string; concept_type: string; type: string; direction: "in" | "out"; sources: number;
+                  relation: string; category: "association" | "concept"; symmetric: boolean }[];
   events: { slug: string; label: string; event_type: string; role: string; earliest: Iso | null; latest: Iso | null;
             place: { slug: string; label: string; lat: number | null; lng: number | null } | null }[];
   passages: { passage_id: string; source_id: string; title: string; person: string | null; text: string; locator: unknown }[];
@@ -139,6 +145,8 @@ export interface CyElement {
   group: "nodes" | "edges";
   data: { id: string; label?: string; kind?: string; source?: string; target?: string; [k: string]: unknown };
   classes?: string;
+  /** Set when the builder lays the graph out itself (who's who). */
+  position?: { x: number; y: number };
 }
 
 const yearsLabel = (p: Person) => {
@@ -271,7 +279,7 @@ export function buildTree(g: PeopleGraph, w: TimeWindow, collapsed: Set<string>)
     if (!shown(a.from) || !shown(a.to)) continue;
     elements.push({
       group: "edges",
-      data: { id: `assoc:${a.from}:${a.type}:${a.to}`, source: a.from, target: a.to, kind: "association", label: a.type.replace("_", " ") },
+      data: { id: `assoc:${a.from}:${a.type}:${a.to}`, source: a.from, target: a.to, kind: "association", label: a.relation },
       classes: "association dashed",
     });
   }
@@ -413,53 +421,83 @@ export function buildMap(g: PeopleGraph, w: TimeWindow): MapData {
 // ── Who's who network ─────────────────────────────────────────────────────────────────────────
 const sourcesNote = (n: number | undefined) => (n && n > 1 ? ` · ${n} sources` : "");
 
-export function buildNetwork(who: WhosWho, g: PeopleGraph, w: TimeWindow): CyElement[] {
+export interface NetworkFilter { family: boolean; associates: boolean }
+
+/** Spacing for the who's who layout, in Cytoscape units. */
+const COL = 168;
+const ROW = 150;
+
+/**
+ * One person's network one step out, laid out top-down: parents above; the person in the middle
+ * with siblings to the left and partners to the right; children below; associates (and linked
+ * concepts) in a column to the side. Every edge is worded from the person's side.
+ */
+export function buildNetwork(who: WhosWho, g: PeopleGraph, w: TimeWindow, filter: NetworkFilter): CyElement[] {
   const { people } = index(g);
   const me = who.person.slug;
   const nodes = new Map<string, CyElement>();
   const edges: CyElement[] = [];
-  const addNode = (slug: string, label: string, role: string) => {
-    if (nodes.has(slug)) return;
+
+  const addNode = (slug: string, label: string, role: string, side: "family" | "associates", x: number, y: number) => {
+    if (nodes.has(slug)) return false;
     const p = people.get(slug);
     const state = p ? personState(p, w) : "undated";
-    if (state === "undated" && !w.showUndated && slug !== me) return;
+    if (state === "undated" && !w.showUndated && slug !== me) return false;
     nodes.set(slug, {
       group: "nodes",
-      data: { id: slug, label, sub: p ? [p.translit, yearsLabel(p)].filter(Boolean).join(" · ") : "", kind: role },
+      data: { id: slug, label, sub: p ? [p.translit, yearsLabel(p)].filter(Boolean).join(" · ") : "", kind: role, side },
       classes: [slug === me ? "center" : role, slug === me ? "" : state].filter(Boolean).join(" "),
+      position: { x, y },
     });
+    return true;
   };
-  const addEdge = (source: string, target: string, kind: string, label: string) => {
+  const addEdge = (source: string, target: string, kind: string, label: string, extra = "", arc = 0) => {
     if (!nodes.has(source) || !nodes.has(target)) return;
-    edges.push({ group: "edges", data: { id: `${kind}:${source}:${target}:${label}`, source, target, kind, label },
-      classes: kind === "association" ? `${kind} dashed` : kind });
+    // arc lifts an edge over the nodes between its ends (partners further along the row)
+    edges.push({ group: "edges", data: { id: `${kind}:${source}:${target}:${label}`, source, target, kind, label, ...(arc ? { arc } : {}) },
+      classes: [kind, kind === "association" ? "dashed" : "", extra].filter(Boolean).join(" ") });
   };
+  const centred = (i: number, n: number, mid = 0) => mid + (i - (n - 1) / 2) * COL;
 
-  addNode(me, who.person.label, "center");
-  for (const u of who.unions) {
-    for (const p of u.partners) {
-      addNode(p.slug, p.label, "partner");
-      addEdge(me, p.slug, "partner", `partner${sourcesNote(p.sources)}`);
-    }
-    for (const c of u.children) {
-      addNode(c.slug, c.label, "child");
-      addEdge(me, c.slug, "child", `child${sourcesNote(c.sources)}`);
-    }
+  addNode(me, who.person.label, "center", "family", 0, 0);
+  let familyRight = 0;
+
+  if (filter.family) {
+    const parents = who.parents.flatMap((u) => u.members);
+    parents.forEach((p, i) => {
+      if (addNode(p.slug, p.label, "parent", "family", centred(i, parents.length), -ROW)) {
+        addEdge(p.slug, me, "parent", `parent${sourcesNote(p.sources)}`);
+      }
+    });
+    who.siblings.forEach((s, i) => {
+      if (addNode(s.slug, s.label, "sibling", "family", -(i + 1) * COL, 0)) {
+        addEdge(me, s.slug, "sibling", s.kind === "unknown" ? "sibling (full or half unknown)" : `${s.kind} sibling`, "", i === 0 ? 0 : 30 + 22 * i);
+      }
+    });
+    const partners = who.unions.flatMap((u) => u.partners);
+    partners.forEach((p, i) => {
+      if (addNode(p.slug, p.label, "partner", "family", (i + 1) * COL, 0)) {
+        addEdge(me, p.slug, "partner", `partner${sourcesNote(p.sources)}`, "", i === 0 ? 0 : -(30 + 22 * i));
+      }
+    });
+    const children = who.unions.flatMap((u) => u.children);
+    const mid = partners.length ? (partners.length * COL) / 2 : 0;   // under the person and their partners
+    children.forEach((c, i) => {
+      if (addNode(c.slug, c.label, "child", "family", centred(i, children.length, mid), ROW)) {
+        addEdge(me, c.slug, "child", `child${sourcesNote(c.sources)}`);
+      }
+    });
+    familyRight = Math.max(0, ...[...nodes.values()].map((n) => n.position!.x));
   }
-  for (const u of who.parents) {
-    for (const p of u.members) {
-      addNode(p.slug, p.label, "parent");
-      addEdge(p.slug, me, "parent", `parent${sourcesNote(p.sources)}`);
+
+  if (filter.associates) {
+    const x = familyRight + COL * 1.4;
+    const others = [...new Set(who.associations.map((a) => a.slug))];
+    for (const a of who.associations) {
+      const row = others.indexOf(a.slug);
+      addNode(a.slug, a.label, a.concept_type === "person" ? "associate" : "concept", "associates", x, -ROW + row * 90);
+      addEdge(me, a.slug, "association", `${a.relation}${sourcesNote(a.sources)}`, a.symmetric ? "symmetric" : "");
     }
-  }
-  for (const s of who.siblings) {
-    addNode(s.slug, s.label, "sibling");
-    addEdge(me, s.slug, "sibling", s.kind === "unknown" ? "sibling (full or half unknown)" : `${s.kind} sibling`);
-  }
-  for (const a of who.associations) {
-    addNode(a.slug, a.label, a.concept_type === "person" ? "associate" : "concept");
-    const [source, target] = a.direction === "out" ? [me, a.slug] : [a.slug, me];
-    addEdge(source, target, "association", `${a.type.replace("_", " ")}${sourcesNote(a.sources)}`);
   }
   return [...nodes.values(), ...edges];
 }
