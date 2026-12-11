@@ -94,6 +94,11 @@ describe("102 people seed", () => {
     expect(w.siblings).toContainEqual(expect.objectContaining({ slug: "dhir-mal", kind: "full" }));
     const { kg_whos_who: h } = (await rows<{ kg_whos_who: any }>("select kg_whos_who('guru-hargobind')"))[0];
     expect(h.events.find((e: any) => e.slug === "birth-guru-hargobind").place.slug).toBe("guru-ki-wadali");
+    // about 7 km west of Amritsar, just south-east of Chheharta; approximate, still to review
+    const [wadali] = await rows<{ lat: number; lng: number; precision: string; review_status: string }>(`
+      select p.lat, p.lng, p.precision, p.review_status from kg_places p join kg_concepts c on c.id = p.concept_id
+       where c.slug = 'guru-ki-wadali'`);
+    expect(wadali).toEqual({ lat: 31.615, lng: 74.8, precision: "approximate", review_status: "needs_work" });
   });
 
   it("gives Guru Hargobind three unions, each child hanging off its own", async () => {
