@@ -11,7 +11,7 @@ import { parseMkPointer } from "@/lib/padarth/mk-pointer";
 import { homographMark, seeTargets, splitShackleGloss } from "@/lib/shackle-display";
 import { curatorDb, isCurator, isPublicOrigin } from "@/lib/curator";
 import { curatorHref } from "@/lib/curator-href";
-import { DEFINITION_COLUMNS, fetchMorphVariants, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
+import { DEFINITION_COLUMNS, fetchFormOf, fetchMorphVariants, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
 import { ProvenanceBadge } from "@/components/word/ProvenanceBadge";
 import { ParsedSenseChips } from "@/components/word/ParsedSenseChips";
 import { TabNav } from "@/components/word/TabNav";
@@ -174,7 +174,7 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
 
   // Sibling inflected forms (overview) and the Usage tab's data need only the
   // word id, so they join this batch rather than waiting for it (#201).
-  const [defsResult, etymResult, occsResult, examplesResult, corpusStatsResult, morphForms, usageData, dictLinks] = await Promise.all([
+  const [defsResult, etymResult, occsResult, examplesResult, corpusStatsResult, morphForms, formOf, usageData, dictLinks] = await Promise.all([
     // Definitions with source info (parsed = structured Mahan Kosh layer, #34)
     needsDefs
       ? db
@@ -236,6 +236,7 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
     // source-asserted memberships only (lib/word-data.ts — shared with the JSON
     // API). Each label is the source's own wording.
     needsForms ? fetchMorphVariants(wordId, word, db) : Promise.resolve([]),
+    needsForms ? fetchFormOf(wordId, db) : Promise.resolve([]),
 
     // Usage tab: common phrases (bigrams) + statistical collocations + writer
     // breakdown (lib/word-data.ts — shared with the JSON API).
@@ -470,6 +471,26 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
       <TabNav gurmukhi={word} currentTab={tab} curator={curator} />
 
       {/* ── 2. Morphological variants (overview) ── */}
+      {tab === "overview" && formOf.length > 0 && (
+        <section style={{ marginBottom: "1.5rem" }} aria-label="Form of">
+          {formOf.map((g) => (
+            <div key={`${g.headword}-${g.definitionId ?? ""}`} style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.9rem", marginBottom: "0.5rem" }}>
+              <span style={{ color: "var(--text-secondary)" }}>form of </span>
+              <a href={`/word/${encodeURIComponent(g.headword)}`} className="gurmukhi" style={{ color: "var(--accent)", textDecoration: "none", fontSize: "1.1rem" }}>
+                {g.headword}
+              </a>
+              <span style={{ color: "var(--text-secondary)" }}> ({sourceDisplayLabel("shackle")})</span>
+              {g.gloss && <span style={{ color: "var(--text-secondary)" }}>: {g.gloss}</span>}
+              <ul style={{ margin: "0.15rem 0 0 1.1rem", padding: 0 }}>
+                {g.readings.map((r, i) => (
+                  <li key={i}>{r.label ?? "form"}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
+
       {tab === "overview" && morphForms.length > 0 && (
         <section style={{ marginBottom: "2rem" }}>
           <SectionHeading>Forms</SectionHeading>
@@ -486,6 +507,11 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
                 style={{ color: "var(--accent)", textDecoration: "none", fontSize: "1.1rem" }}
               >
                 {f.gurmukhi}
+                {f.label && (
+                  <span style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.75rem", color: "var(--text-secondary)", marginLeft: "0.3rem" }}>
+                    {f.label}
+                  </span>
+                )}
               </a>
             ))}
           </div>

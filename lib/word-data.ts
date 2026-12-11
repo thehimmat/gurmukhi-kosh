@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase, type PosMapping } from "./supabase";
 import { posMappingsFrom, type PosMap } from "./grammar-view";
+import { buildFormOf, type FormOfGroup, type FormOfRow } from "./form-of";
 import { toMorphVariants, type MorphVariant, type SiblingFormRow } from "./morph-variants";
 
 export type { MorphVariant };
@@ -72,6 +73,34 @@ export async function fetchMorphVariants(
     .not("source_code", "is", null)
     .order("id", { ascending: true });
   return toMorphVariants((formRows ?? []) as unknown as SiblingFormRow[], word);
+}
+
+/**
+ * What an inflected form is: Shackle's "form of <headword>" rows for this word
+ * (its own headword membership excluded), with the headword sense's English
+ * gloss from the Shackle definition the form link names (#172).
+ */
+export async function fetchFormOf(wordId: number, db: SupabaseClient = supabase): Promise<FormOfGroup[]> {
+  const { data } = await db
+    .from("word_forms")
+    .select("lexeme_id, label_raw, features, lexemes(lemma_gurmukhi, root_word_id)")
+    .eq("word_id", wordId)
+    .eq("source_code", "shackle")
+    .order("id", { ascending: true });
+  const rows = (data ?? []) as unknown as FormOfRow[];
+  const defIds = [
+    ...new Set(
+      rows.flatMap((r) => (typeof r.features?.definition_id === "number" ? [r.features.definition_id] : [])),
+    ),
+  ];
+  const glosses = new Map<number, string>();
+  if (defIds.length) {
+    const { data: defs } = await db.from("definitions").select("id, definition_en").in("id", defIds);
+    for (const d of (defs ?? []) as Array<{ id: number; definition_en: string | null }>) {
+      if (d.definition_en) glosses.set(d.id, d.definition_en);
+    }
+  }
+  return buildFormOf(rows, glosses);
 }
 
 export type UsagePhrase = { w1: string | null; w2: string | null; count: number };
