@@ -148,7 +148,15 @@ describe("101 people: schema", () => {
   it("takes curator sources with no tier, and still refuses other namespaces", async () => {
     expect(await one("select kind, tier from kg_sources where source_id = $1", [SRC])).toEqual({ kind: "curator", tier: null });
     await expect(db.exec("insert into kg_sources (source_id, kind, title) values ('web:x', 'curator', 'x')")).rejects.toThrow();
+    await expect(db.exec("insert into kg_sources (source_id, kind, title) values ('blog:x', 'curator', 'x')")).rejects.toThrow();
     await expect(db.exec("insert into kg_sources (source_id, kind, title) values ('katha:bbbbbbbbbbbb', 'katha', 'x')")).rejects.toThrow();
+  });
+
+  it("takes web sources, each with its URL", async () => {
+    await db.exec(`insert into kg_sources (source_id, kind, title, tier, url)
+                     values ('web:example-page', 'web', 'An example page', 'commentary', 'https://example.org/page')`);
+    await expect(db.exec("insert into kg_sources (source_id, kind, title, tier) values ('web:no-url', 'web', 'x', 'commentary')")).rejects.toThrow();
+    await expect(db.exec("insert into kg_sources (source_id, kind, title, tier, url) values ('web:x', 'katha', 'x', 'commentary', 'https://x.org')")).rejects.toThrow();
   });
 
   it("adds the association types to kg_relations", async () => {

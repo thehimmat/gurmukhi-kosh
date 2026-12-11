@@ -24,17 +24,21 @@
 --
 -- Curator-only, like the rest of the graph (097). Safe to re-run.
 
--- ── Sources: the curator as a source ──────────────────────────────────────────────────────────
--- Claims typed in by the curator (or drafted for the curator to check) cite a curator: source.
--- Such a source is neither original nor commentary, so tier may be empty for it alone.
+-- ── Sources: the curator, and web pages ───────────────────────────────────────────────────────
+-- Claims typed in by the curator (or drafted for the curator to check) cite a curator: source,
+-- which is neither original nor commentary, so its tier may be empty. A web page the curator
+-- checked a claim against (a reference site, an encyclopedia entry) is a web: source with its URL.
 alter table kg_sources drop constraint if exists kg_sources_source_id_check;
 alter table kg_sources add constraint kg_sources_source_id_check
-  check (source_id ~ '^(katha|scan|curator):[a-z0-9][a-z0-9_-]*$');
+  check (source_id ~ '^(katha|scan|curator|web):[a-z0-9][a-z0-9_-]*$');
 alter table kg_sources drop constraint if exists kg_sources_kind_check;
-alter table kg_sources add constraint kg_sources_kind_check check (kind in ('katha', 'scan', 'curator'));
+alter table kg_sources add constraint kg_sources_kind_check check (kind in ('katha', 'scan', 'curator', 'web'));
 alter table kg_sources alter column tier drop not null;
 alter table kg_sources drop constraint if exists kg_sources_tier_required;
 alter table kg_sources add constraint kg_sources_tier_required check (tier is not null or kind = 'curator');
+alter table kg_sources add column if not exists url text;
+alter table kg_sources drop constraint if exists kg_sources_web_url;
+alter table kg_sources add constraint kg_sources_web_url check (kind <> 'web' or coalesce(url ~ '^https?://', false));
 
 -- ── Relation types: a table, not a fixed list ───────────────────────────────────────────────
 -- 097 fixed kg_relations.type with a check constraint. The types now live in a table, so the
