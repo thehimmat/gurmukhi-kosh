@@ -3,12 +3,16 @@
  * and map, all filtered by one shared time window. Pure functions over what kg_people_graph() and
  * kg_whos_who() return (migration 101), so they are tested without a browser or database.
  *
- * Dates arrive as ISO strings (YYYY-MM-DD). The window is in whole years. Like kg_in_window, a life
- * with one end missing is assumed to last at most 110 years, for filtering and drawing only.
+ * Dates are strictly Bikrami. Positions arrive as Samvat years counted from Chet (Samvat 1723 Poh
+ * sudi 7 is about 1723.77): nominal, for ordering and drawing, never a conversion. What people
+ * read is each date's label ("Poh sudi 7, Samvat 1723"). The window is in whole Samvat years. Like
+ * kg_in_window, a life with one end missing is assumed to last at most 110 years, for filtering
+ * and drawing only.
  */
 
 // ── Shapes from the database ──────────────────────────────────────────────────────────────────
-export type Iso = string;
+/** A position in Samvat years (see above). */
+export type Samvat = number;
 export type ReviewStatus = "unreviewed" | "approved" | "needs_work" | "rejected";
 
 export interface Person {
@@ -17,10 +21,12 @@ export interface Person {
   label: string;
   translit: string | null;
   review_status: ReviewStatus;
-  birth_earliest: Iso | null;
-  birth_latest: Iso | null;
-  death_earliest: Iso | null;
-  death_latest: Iso | null;
+  birth_earliest: Samvat | null;
+  birth_latest: Samvat | null;
+  death_earliest: Samvat | null;
+  death_latest: Samvat | null;
+  birth_label: string | null;
+  death_label: string | null;
 }
 export interface Union {
   id: number;
@@ -28,8 +34,8 @@ export interface Union {
   is_placeholder: boolean;
   members: { slug: string; order: number | null; sources: number }[];
   children: { slug: string; birth_order: number | null; sources: number }[];
-  earliest: Iso | null;
-  latest: Iso | null;
+  earliest: Samvat | null;
+  latest: Samvat | null;
 }
 export interface Place {
   slug: string;
@@ -47,13 +53,13 @@ export interface PeopleEvent {
   label: string;
   event_type: string;
   review_status: ReviewStatus;
-  earliest: Iso | null;
-  latest: Iso | null;
-  solid_from: Iso | null;
-  solid_to: Iso | null;
+  earliest: Samvat | null;
+  latest: Samvat | null;
+  solid_from: Samvat | null;
+  solid_to: Samvat | null;
   sources: number;
   disputed: boolean;
-  /** The date as its sources give it ("Poh sudi 7, Samvat 1723", or an EDTF); several joined by "; ". */
+  /** The date as its sources give it ("Poh sudi 7, Samvat 1723", "from Samvat 1638 to Samvat 1663"). */
   date_label: string | null;
   place: string | null;
   participants: { slug: string; role: string }[];
@@ -75,15 +81,16 @@ interface Ref { slug: string; label: string; sources?: number }
 export interface WhosWho {
   person: { id: number; slug: string; label: string; type: string; notes: string | null; review_status: ReviewStatus;
             labels: { label: string; kind: string; variety: string | null }[] };
-  lifespan: { earliest: Iso | null; birth_latest: Iso | null; death_earliest: Iso | null; latest: Iso | null } | null;
+  lifespan: { earliest: Samvat | null; birth_latest: Samvat | null; death_earliest: Samvat | null; latest: Samvat | null;
+              birth_label: string | null; death_label: string | null } | null;
   unions: { id: number; key: string | null; is_placeholder: boolean; order: number | null; partners: Ref[];
-            children: (Ref & { birth_order: number | null })[]; dates: { edtf: string; earliest: Iso; latest: Iso }[] }[];
+            children: (Ref & { birth_order: number | null })[]; dates: { point: string; label: string; as_written: string | null }[] }[];
   parents: { id: number; key: string | null; is_placeholder: boolean; members: Ref[] }[];
   siblings: { slug: string; label: string; kind: "full" | "half" | "unknown" }[];
   /** relation is worded from this person's side: "served" (out) or "served by" (in). */
   associations: { slug: string; label: string; concept_type: string; type: string; direction: "in" | "out"; sources: number;
                   relation: string; category: "association" | "concept"; symmetric: boolean }[];
-  events: { slug: string; label: string; event_type: string; role: string; earliest: Iso | null; latest: Iso | null;
+  events: { slug: string; label: string; event_type: string; role: string; earliest: Samvat | null; latest: Samvat | null;
             date_label: string | null;
             place: { slug: string; label: string; lat: number | null; lng: number | null } | null }[];
   passages: { passage_id: string; source_id: string; title: string; person: string | null; text: string; locator: unknown }[];
@@ -95,21 +102,15 @@ export type WindowState = "in" | "out" | "undated";
 
 export const LIFE_CAP_YEARS = 110;
 
-const year = (d: Iso) => Number(d.slice(0, 4));
-const addYears = (d: Iso, n: number) => `${String(year(d) + n).padStart(4, "0")}${d.slice(4)}`;
-/** Days since 0000-01-01 (proleptic Gregorian), for proportions along a span. */
-const dayNo = (d: Iso) => Date.UTC(year(d), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10))) / 86_400_000;
-
 /** The years the graph's dates cover, rounded out to whole decades. */
 export function graphExtent(g: PeopleGraph): { from: number; to: number } {
   const dates = [
     ...g.events.flatMap((e) => [e.earliest, e.latest]),
     ...g.people.flatMap((p) => [p.birth_earliest, p.death_latest]),
     ...g.unions.flatMap((u) => [u.earliest, u.latest]),
-  ].filter((d): d is Iso => !!d);
-  if (!dates.length) return { from: 1460, to: 1710 };
-  const years = dates.map(year);
-  return { from: Math.floor(Math.min(...years) / 10) * 10, to: Math.ceil(Math.max(...years) / 10) * 10 };
+  ].filter((d): d is Samvat => d != null);
+  if (!dates.length) return { from: 1520, to: 1770 };
+  return { from: Math.floor(Math.min(...dates) / 10) * 10, to: Math.ceil(Math.max(...dates) / 10) * 10 };
 }
 
 /** The window from ?from=&to=&undated=, kept inside the extent; bad values fall back to it. */
@@ -123,18 +124,19 @@ export function parseWindow(params: URLSearchParams, extent: { from: number; to:
   return { from: Math.min(a, b), to: Math.max(a, b), showUndated: params.get("undated") !== "0" };
 }
 
-/** Whether a span (either end may be open) overlaps the window. */
-export function windowState(earliest: Iso | null, latest: Iso | null, w: TimeWindow): WindowState {
-  if (!earliest && !latest) return "undated";
-  const lo = earliest ? year(earliest) : -Infinity;
-  const hi = latest ? year(latest) : Infinity;
-  return lo <= w.to && hi >= w.from ? "in" : "out";
+/** Whether a span (either end may be open; latest is exclusive) overlaps the window's whole years. */
+export function windowState(earliest: Samvat | null, latest: Samvat | null, w: TimeWindow): WindowState {
+  if (earliest == null && latest == null) return "undated";
+  const lo = earliest ?? -Infinity;
+  const hi = latest ?? Infinity;
+  return lo < w.to + 1 && hi > w.from ? "in" : "out";
 }
 
 /** A person's life for filtering: birth to death, with a missing end capped at 110 years. */
-export function personSpan(p: Person): { earliest: Iso | null; latest: Iso | null } {
-  const earliest = p.birth_earliest ?? (p.death_earliest ? addYears(p.death_earliest, -LIFE_CAP_YEARS) : null);
-  const latest = p.death_latest ?? (p.birth_latest ? addYears(p.birth_latest, LIFE_CAP_YEARS) : null);
+export function personSpan(p: Person): { earliest: Samvat | null; latest: Samvat | null } {
+  const r = (x: number) => Math.round(x * 10_000) / 10_000;
+  const earliest = p.birth_earliest ?? (p.death_earliest != null ? r(p.death_earliest - LIFE_CAP_YEARS) : null);
+  const latest = p.death_latest ?? (p.birth_latest != null ? r(p.birth_latest + LIFE_CAP_YEARS) : null);
   return { earliest, latest };
 }
 
@@ -152,10 +154,14 @@ export interface CyElement {
   position?: { x: number; y: number };
 }
 
+/** "S. 1591–1638", from the Samvat years the labels name; "?" for an end with no date. */
+const samvatOf = (label: string | null) => label?.match(/Samvat (\d{4})/)?.[1] ?? null;
 const yearsLabel = (p: Person) => {
-  const b = p.birth_earliest ? (p.birth_earliest === p.birth_latest ? `${year(p.birth_earliest)}` : `c. ${year(p.birth_earliest)}`) : "?";
-  const d = p.death_latest ? (p.death_earliest === p.death_latest ? `${year(p.death_latest)}` : `c. ${year(p.death_latest)}`) : "?";
-  return b === "?" && d === "?" ? "" : `${b}–${d}`;
+  const b = samvatOf(p.birth_label);
+  const d = samvatOf(p.death_label);
+  if (!b && !d) return "";
+  const fuzzy = (l: string | null) => (l && /^(c\.|some time)|\?| or /.test(l) ? "c. " : "");
+  return `S. ${b ? fuzzy(p.birth_label) + b : "?"}–${d ? fuzzy(p.death_label) + d : "?"}`;
 };
 
 function index(g: PeopleGraph) {
@@ -295,8 +301,9 @@ export interface TimelineItem {
   group: "guruship" | "life" | "event";
   content: string;
   title: string;
-  start: Iso;
-  end: Iso | null;
+  /** Samvat positions. */
+  start: Samvat;
+  end: Samvat | null;
   type: "range" | "point";
   /** The share of the bar, at each end, whose dates are uncertain: drawn faded. */
   fade: { start: number; end: number };
@@ -310,17 +317,15 @@ export interface Timeline {
   undated: { slug: string; label: string; kind: "person" | "event" }[];
 }
 
-function fadeShares(earliest: Iso, latest: Iso, solidFrom: Iso | null, solidTo: Iso | null) {
-  const len = dayNo(latest) - dayNo(earliest);
+function fadeShares(earliest: Samvat, latest: Samvat, solidFrom: Samvat | null, solidTo: Samvat | null) {
+  const len = latest - earliest;
   if (len <= 0) return { start: 0, end: 0 };
-  if (!solidFrom || !solidTo) return { start: 0.5, end: 0.5 };
+  if (solidFrom == null || solidTo == null) return { start: 0.5, end: 0.5 };
   const clamp = (x: number) => Math.max(0, Math.min(1, Math.round(x * 1000) / 1000));
-  return { start: clamp((dayNo(solidFrom) - dayNo(earliest)) / len), end: clamp((dayNo(latest) - dayNo(solidTo)) / len) };
+  return { start: clamp((solidFrom - earliest) / len), end: clamp((latest - solidTo) / len) };
 }
 
 const disputedNote = (e: PeopleEvent) => (e.disputed ? ` · sources differ (${e.sources})` : "");
-/** The source's own date, when it is not just the EDTF years already shown (a Bikrami or Julian date). */
-const sourceDate = (e: { date_label?: string | null }) => (e.date_label && !/^[0-9X.[\]~?%/,-]+$/.test(e.date_label) ? e.date_label : null);
 
 export function buildTimeline(g: PeopleGraph, w: TimeWindow): Timeline {
   const items: TimelineItem[] = [];
@@ -334,12 +339,12 @@ export function buildTimeline(g: PeopleGraph, w: TimeWindow): Timeline {
       continue;
     }
     if (state === "out") continue;
-    const open = !p.death_latest ? "end" : !p.birth_earliest ? "start" : null;
+    const open = p.death_latest == null ? "end" : p.birth_earliest == null ? "start" : null;
     const solidFrom = p.birth_latest ?? p.death_earliest;
     const solidTo = p.death_earliest ?? p.birth_latest;
     items.push({
       id: `life:${p.slug}`, group: "life", content: p.label,
-      title: [p.label, p.translit, yearsLabel(p)].filter(Boolean).join(" · "),
+      title: [p.label, p.translit, `${p.birth_label ?? "?"} – ${p.death_label ?? "?"}`].filter(Boolean).join(" · "),
       start: span.earliest!, end: span.latest!, type: "range",
       fade: fadeShares(span.earliest!, span.latest!, solidFrom, solidTo), open,
       className: `life ${p.review_status === "approved" ? "approved" : "draft"}`,
@@ -354,11 +359,11 @@ export function buildTimeline(g: PeopleGraph, w: TimeWindow): Timeline {
       continue;
     }
     if (state === "out") continue;
-    // within one year, a point reads better than a sliver of a bar
-    const isRange = year(e.earliest!) !== year(e.latest!);
+    // within about a year, a point reads better than a sliver of a bar
+    const isRange = e.latest! - e.earliest! > 1.0001;
     items.push({
       id: e.slug, group: e.event_type === "guruship" ? "guruship" : "event", content: e.label,
-      title: `${e.label} · ${sourceDate(e) ? `${sourceDate(e)} (c. ` : ""}${e.earliest?.slice(0, 4)}${isRange ? `–${e.latest?.slice(0, 4)}` : ""}${sourceDate(e) ? ")" : ""}${disputedNote(e)}`,
+      title: `${e.label} · ${e.date_label ?? "?"}${disputedNote(e)}`,
       start: e.earliest!, end: isRange ? e.latest : null, type: isRange ? "range" : "point",
       fade: isRange ? fadeShares(e.earliest!, e.latest!, e.solid_from, e.solid_to) : { start: 0, end: 0 }, open: null,
       className: `${e.event_type} ${e.disputed ? "disputed" : ""} ${e.review_status === "approved" ? "approved" : "draft"}`.trim(),
@@ -382,7 +387,7 @@ export interface PlaceFeature {
   geometry: { type: "Point"; coordinates: [number, number] };
   properties: {
     slug: string; label: string; modern_name: string | null; former: string[]; precision: string | null;
-    state: "in" | "undated"; events: { slug: string; label: string; years: string; date_label: string | null }[];
+    state: "in" | "undated"; events: { slug: string; label: string; date_label: string | null }[];
   };
 }
 export interface MapData {
@@ -413,10 +418,7 @@ export function buildMap(g: PeopleGraph, w: TimeWindow): MapData {
       geometry: { type: "Point", coordinates: [pl.lng, pl.lat] },
       properties: {
         slug: pl.slug, label: pl.label, modern_name: pl.modern_name, former: pl.former, precision: pl.precision, state,
-        events: inWindow.map((e) => ({
-          slug: e.slug, label: e.label, date_label: sourceDate(e),
-          years: e.earliest === e.latest || !e.latest ? `${e.earliest?.slice(0, 4)}` : `${e.earliest?.slice(0, 4)}–${e.latest.slice(0, 4)}`,
-        })),
+        events: inWindow.map((e) => ({ slug: e.slug, label: e.label, date_label: e.date_label })),
       },
     });
   }

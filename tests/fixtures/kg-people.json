@@ -5,14 +5,14 @@
     "slug": "birth-guru-ram-das",
     "label": "Birth of Guru Ram Das",
     "place": "lahore",
-    "latest": "1534-09-24",
+    "latest": 1591.6306,
     "sources": 1,
     "disputed": false,
-    "earliest": "1534-09-24",
-    "solid_to": "1534-09-24",
-    "date_label": "1534-09-24",
+    "earliest": 1591.5444,
+    "solid_to": null,
+    "date_label": "Katak vadi 2, Samvat 1591",
     "event_type": "birth",
-    "solid_from": "1534-09-24",
+    "solid_from": null,
     "participants": [
      {
       "role": "subject",
@@ -25,12 +25,12 @@
     "slug": "birth-bhai-gurdas",
     "label": "Birth of Bhai Gurdas",
     "place": null,
-    "latest": "1556-12-31",
+    "latest": 1614,
     "sources": 1,
     "disputed": false,
-    "earliest": "1546-01-01",
+    "earliest": 1603,
     "solid_to": null,
-    "date_label": "1551?",
+    "date_label": "Samvat 1608?",
     "event_type": "birth",
     "solid_from": null,
     "participants": [
@@ -45,14 +45,14 @@
     "slug": "birth-guru-arjan-dev",
     "label": "Birth of Guru Arjan Dev",
     "place": "goindwal",
-    "latest": "1563-04-15",
+    "latest": 1621.1444,
     "sources": 1,
     "disputed": false,
-    "earliest": "1563-04-15",
-    "solid_to": "1563-04-15",
-    "date_label": "1563-04-15",
+    "earliest": 1620.0583,
+    "solid_to": null,
+    "date_label": "Vaisakh vadi 7, Samvat 1620",
     "event_type": "birth",
-    "solid_from": "1563-04-15",
+    "solid_from": null,
     "participants": [
      {
       "role": "subject",
@@ -65,12 +65,12 @@
     "slug": "founding-ramdaspur",
     "label": "Founding of Ramdaspur (Amritsar)",
     "place": "amritsar",
-    "latest": "1579-12-31",
+    "latest": 1640,
     "sources": 1,
     "disputed": false,
-    "earliest": "1570-01-01",
+    "earliest": 1630,
     "solid_to": null,
-    "date_label": "157X",
+    "date_label": "Samvat 1630s",
     "event_type": "founding",
     "solid_from": null,
     "participants": [
@@ -85,14 +85,14 @@
     "slug": "guruship-guru-ram-das",
     "label": "Guruship of Guru Ram Das",
     "place": null,
-    "latest": "1581-12-31",
+    "latest": 1639,
     "sources": 1,
     "disputed": false,
-    "earliest": "1574-01-01",
-    "solid_to": "1581-01-01",
-    "date_label": "1574/1581",
+    "earliest": 1631,
+    "solid_to": 1638,
+    "date_label": "from Samvat 1631 to Samvat 1638",
     "event_type": "guruship",
-    "solid_from": "1574-12-31",
+    "solid_from": 1632,
     "participants": [
      {
       "role": "guru",
@@ -105,14 +105,14 @@
     "slug": "guruship-guru-arjan-dev",
     "label": "Guruship of Guru Arjan Dev",
     "place": null,
-    "latest": "1606-12-31",
+    "latest": 1664,
     "sources": 1,
     "disputed": false,
-    "earliest": "1581-01-01",
-    "solid_to": "1606-01-01",
-    "date_label": "1581/1606",
+    "earliest": 1638,
+    "solid_to": 1663,
+    "date_label": "from Samvat 1638 to Samvat 1663",
     "event_type": "guruship",
-    "solid_from": "1581-12-31",
+    "solid_from": 1639,
     "participants": [
      {
       "role": "guru",
@@ -125,14 +125,14 @@
     "slug": "death-guru-ram-das",
     "label": "Death of Guru Ram Das",
     "place": "goindwal",
-    "latest": "1581-09-01",
+    "latest": 1639.425,
     "sources": 1,
     "disputed": false,
-    "earliest": "1581-09-01",
-    "solid_to": "1581-09-01",
-    "date_label": "1581-09-01",
+    "earliest": 1638.4222,
+    "solid_to": null,
+    "date_label": "Bhadon sudi 3, Samvat 1638",
     "event_type": "death",
-    "solid_from": "1581-09-01",
+    "solid_from": null,
     "participants": [
      {
       "role": "subject",
@@ -145,12 +145,12 @@
     "slug": "founding-kartarpur",
     "label": "Founding of Kartarpur",
     "place": "kartarpur",
-    "latest": "1599-12-31",
+    "latest": 1660,
     "sources": 1,
     "disputed": false,
-    "earliest": "1590-01-01",
+    "earliest": 1650,
     "solid_to": null,
-    "date_label": "159X",
+    "date_label": "Samvat 1650s",
     "event_type": "founding",
     "solid_from": null,
     "participants": [
@@ -165,14 +165,14 @@
     "slug": "birth-guru-hargobind",
     "label": "Birth of Guru Hargobind",
     "place": null,
-    "latest": "1595-06-19",
+    "latest": 1653.3083,
     "sources": 1,
     "disputed": false,
-    "earliest": "1595-06-19",
-    "solid_to": "1595-06-19",
-    "date_label": "1595-06-19",
+    "earliest": 1652.3056,
+    "solid_to": null,
+    "date_label": "21 Harh, Samvat 1652",
     "event_type": "birth",
-    "solid_from": "1595-06-19",
+    "solid_from": null,
     "participants": [
      {
       "role": "subject",
@@ -185,12 +185,12 @@
     "slug": "compilation-adi-granth",
     "label": "Compilation of the Adi Granth",
     "place": "amritsar",
-    "latest": "1604-12-31",
+    "latest": 1662,
     "sources": 1,
     "disputed": false,
-    "earliest": "1604-01-01",
+    "earliest": 1661,
     "solid_to": null,
-    "date_label": "1604",
+    "date_label": "Samvat 1661",
     "event_type": "composition",
     "solid_from": null,
     "participants": [
@@ -209,14 +209,14 @@
     "slug": "guruship-guru-hargobind",
     "label": "Guruship of Guru Hargobind",
     "place": null,
-    "latest": "1644-12-31",
+    "latest": 1702,
     "sources": 1,
     "disputed": false,
-    "earliest": "1606-01-01",
-    "solid_to": "1644-01-01",
-    "date_label": "1606/1644",
+    "earliest": 1663,
+    "solid_to": 1701,
+    "date_label": "from Samvat 1663 to Samvat 1701",
     "event_type": "guruship",
-    "solid_from": "1606-12-31",
+    "solid_from": 1664,
     "participants": [
      {
       "role": "guru",
@@ -229,14 +229,14 @@
     "slug": "death-guru-arjan-dev",
     "label": "Martyrdom of Guru Arjan Dev",
     "place": "lahore",
-    "latest": "1606-05-30",
+    "latest": 1664.1778,
     "sources": 1,
     "disputed": false,
-    "earliest": "1606-05-30",
-    "solid_to": "1606-05-30",
-    "date_label": "1606-05-30",
+    "earliest": 1663.175,
+    "solid_to": null,
+    "date_label": "Jeth sudi 4, Samvat 1663",
     "event_type": "death",
-    "solid_from": "1606-05-30",
+    "solid_from": null,
     "participants": [
      {
       "role": "subject",
@@ -249,12 +249,12 @@
     "slug": "detention-gwalior",
     "label": "Detention at Gwalior Fort",
     "place": "gwalior",
-    "latest": "1619-12-31",
+    "latest": 1677,
     "sources": 1,
     "disputed": false,
-    "earliest": "1609-01-01",
+    "earliest": 1666,
     "solid_to": null,
-    "date_label": "[1609..1619]",
+    "date_label": "some time in Samvat 1666–1676",
     "event_type": "imprisonment",
     "solid_from": null,
     "participants": [
@@ -269,12 +269,12 @@
     "slug": "birth-baba-gurditta",
     "label": "Birth of Baba Gurditta",
     "place": null,
-    "latest": "1615-12-31",
+    "latest": 1673,
     "sources": 1,
     "disputed": false,
-    "earliest": "1611-01-01",
+    "earliest": 1668,
     "solid_to": null,
-    "date_label": "1613~",
+    "date_label": "c. Samvat 1670",
     "event_type": "birth",
     "solid_from": null,
     "participants": [
@@ -289,14 +289,14 @@
     "slug": "birth-guru-tegh-bahadur",
     "label": "Birth of Guru Tegh Bahadur",
     "place": "amritsar",
-    "latest": "1621-04-01",
+    "latest": 1679.1389,
     "sources": 1,
     "disputed": false,
-    "earliest": "1621-04-01",
-    "solid_to": "1621-04-01",
-    "date_label": "1621-04-01",
+    "earliest": 1678.0528,
+    "solid_to": null,
+    "date_label": "Vaisakh vadi 5, Samvat 1678",
     "event_type": "birth",
-    "solid_from": "1621-04-01",
+    "solid_from": null,
     "participants": [
      {
       "role": "subject",
@@ -309,14 +309,14 @@
     "slug": "birth-guru-har-rai",
     "label": "Birth of Guru Har Rai",
     "place": "kiratpur",
-    "latest": "1630-01-16",
+    "latest": 1686.8694,
     "sources": 1,
     "disputed": false,
-    "earliest": "1630-01-16",
-    "solid_to": "1630-01-16",
-    "date_label": "1630-01-16",
+    "earliest": 1686.8667,
+    "solid_to": 1686.8694,
+    "date_label": "Magh sudi 13, Samvat 1686",
     "event_type": "birth",
-    "solid_from": "1630-01-16",
+    "solid_from": 1686.8667,
     "participants": [
      {
       "role": "subject",
@@ -329,12 +329,12 @@
     "slug": "battle-kartarpur",
     "label": "Battle of Kartarpur",
     "place": "kartarpur",
-    "latest": "1635-12-31",
+    "latest": 1693,
     "sources": 1,
     "disputed": false,
-    "earliest": "1635-01-01",
+    "earliest": 1692,
     "solid_to": null,
-    "date_label": "1635",
+    "date_label": "Samvat 1692",
     "event_type": "battle",
     "solid_from": null,
     "participants": [
@@ -349,12 +349,12 @@
     "slug": "death-baba-gurditta",
     "label": "Death of Baba Gurditta",
     "place": null,
-    "latest": "1640-12-31",
+    "latest": 1698,
     "sources": 1,
     "disputed": false,
-    "earliest": "1636-01-01",
+    "earliest": 1693,
     "solid_to": null,
-    "date_label": "1638~",
+    "date_label": "c. Samvat 1695",
     "event_type": "death",
     "solid_from": null,
     "participants": [
@@ -369,12 +369,12 @@
     "slug": "death-bhai-gurdas",
     "label": "Death of Bhai Gurdas",
     "place": null,
-    "latest": "1637-12-31",
+    "latest": 1695,
     "sources": 1,
     "disputed": false,
-    "earliest": "1636-01-01",
+    "earliest": 1693,
     "solid_to": null,
-    "date_label": "[1636,1637]",
+    "date_label": "Samvat 1693 or 1694",
     "event_type": "death",
     "solid_from": null,
     "participants": [
@@ -389,14 +389,14 @@
     "slug": "guruship-guru-har-rai",
     "label": "Guruship of Guru Har Rai",
     "place": null,
-    "latest": "1661-12-31",
+    "latest": 1719,
     "sources": 1,
     "disputed": false,
-    "earliest": "1644-01-01",
-    "solid_to": "1661-01-01",
-    "date_label": "1644/1661",
+    "earliest": 1701,
+    "solid_to": 1718,
+    "date_label": "from Samvat 1701 to Samvat 1718",
     "event_type": "guruship",
-    "solid_from": "1644-12-31",
+    "solid_from": 1702,
     "participants": [
      {
       "role": "guru",
@@ -409,14 +409,14 @@
     "slug": "death-guru-hargobind",
     "label": "Death of Guru Hargobind",
     "place": "kiratpur",
-    "latest": "1644-03-03",
+    "latest": 1702.0139,
     "sources": 1,
     "disputed": false,
-    "earliest": "1644-03-03",
-    "solid_to": "1644-03-03",
-    "date_label": "1644-03-03",
+    "earliest": 1701.0111,
+    "solid_to": null,
+    "date_label": "Chet sudi 5, Samvat 1701",
     "event_type": "death",
-    "solid_from": "1644-03-03",
+    "solid_from": null,
     "participants": [
      {
       "role": "subject",
@@ -429,14 +429,14 @@
     "slug": "death-guru-har-rai",
     "label": "Death of Guru Har Rai",
     "place": "kiratpur",
-    "latest": "1661-10-06",
+    "latest": 1718.65,
     "sources": 1,
     "disputed": false,
-    "earliest": "1661-10-06",
-    "solid_to": "1661-10-06",
-    "date_label": "1661-10-06",
+    "earliest": 1718.5639,
+    "solid_to": null,
+    "date_label": "Katak vadi 9, Samvat 1718",
     "event_type": "death",
-    "solid_from": "1661-10-06",
+    "solid_from": null,
     "participants": [
      {
       "role": "subject",
@@ -452,17 +452,21 @@
     "slug": "baba-gurditta",
     "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ",
     "translit": "Bābā Gurdittā",
-    "birth_latest": "1615-12-31",
-    "death_latest": "1640-12-31",
+    "birth_label": "c. Samvat 1670",
+    "death_label": "c. Samvat 1695",
+    "birth_latest": 1673,
+    "death_latest": 1698,
     "review_status": "unreviewed",
-    "birth_earliest": "1611-01-01",
-    "death_earliest": "1636-01-01"
+    "birth_earliest": 1668,
+    "death_earliest": 1693
    },
    {
     "id": 61,
     "slug": "bhai-bidhi-chand",
     "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
     "translit": "Bhāī Bidhī Cand",
+    "birth_label": null,
+    "death_label": null,
     "birth_latest": null,
     "death_latest": null,
     "review_status": "unreviewed",
@@ -474,6 +478,8 @@
     "slug": "bhai-bidhi-chand-son",
     "label": "Bhai Bidhi Chand's son",
     "translit": null,
+    "birth_label": null,
+    "death_label": null,
     "birth_latest": null,
     "death_latest": null,
     "review_status": "unreviewed",
@@ -485,17 +491,21 @@
     "slug": "bhai-gurdas",
     "label": "ਭਾਈ ਗੁਰਦਾਸ",
     "translit": "Bhāī Gurdās",
-    "birth_latest": "1556-12-31",
-    "death_latest": "1637-12-31",
+    "birth_label": "Samvat 1608?",
+    "death_label": "Samvat 1693 or 1694",
+    "birth_latest": 1614,
+    "death_latest": 1695,
     "review_status": "unreviewed",
-    "birth_earliest": "1546-01-01",
-    "death_earliest": "1636-01-01"
+    "birth_earliest": 1603,
+    "death_earliest": 1693
    },
    {
     "id": 49,
     "slug": "bibi-bhani",
     "label": "ਬੀਬੀ ਭਾਨੀ",
     "translit": "Bībī Bhānī",
+    "birth_label": null,
+    "death_label": null,
     "birth_latest": null,
     "death_latest": null,
     "review_status": "unreviewed",
@@ -507,54 +517,64 @@
     "slug": "guru-arjan-dev",
     "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
     "translit": "Gurū Arjan Dev",
-    "birth_latest": "1563-04-15",
-    "death_latest": "1606-05-30",
+    "birth_label": "Vaisakh vadi 7, Samvat 1620",
+    "death_label": "Jeth sudi 4, Samvat 1663",
+    "birth_latest": 1621.1444,
+    "death_latest": 1664.1778,
     "review_status": "unreviewed",
-    "birth_earliest": "1563-04-15",
-    "death_earliest": "1606-05-30"
+    "birth_earliest": 1620.0583,
+    "death_earliest": 1663.175
    },
    {
     "id": 60,
     "slug": "guru-har-rai",
     "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ",
     "translit": "Gurū Hari Rāi",
-    "birth_latest": "1630-01-16",
-    "death_latest": "1661-10-06",
+    "birth_label": "Magh sudi 13, Samvat 1686",
+    "death_label": "Katak vadi 9, Samvat 1718",
+    "birth_latest": 1686.8694,
+    "death_latest": 1718.65,
     "review_status": "unreviewed",
-    "birth_earliest": "1630-01-16",
-    "death_earliest": "1661-10-06"
+    "birth_earliest": 1686.8667,
+    "death_earliest": 1718.5639
    },
    {
     "id": 54,
     "slug": "guru-hargobind",
     "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
     "translit": "Gurū Harigobind",
-    "birth_latest": "1595-06-19",
-    "death_latest": "1644-03-03",
+    "birth_label": "21 Harh, Samvat 1652",
+    "death_label": "Chet sudi 5, Samvat 1701",
+    "birth_latest": 1653.3083,
+    "death_latest": 1702.0139,
     "review_status": "unreviewed",
-    "birth_earliest": "1595-06-19",
-    "death_earliest": "1644-03-03"
+    "birth_earliest": 1652.3056,
+    "death_earliest": 1701.0111
    },
    {
     "id": 46,
     "slug": "guru-ram-das",
     "label": "ਗੁਰੂ ਰਾਮਦਾਸ",
     "translit": "Gurū Rāmdās",
-    "birth_latest": "1534-09-24",
-    "death_latest": "1581-09-01",
+    "birth_label": "Katak vadi 2, Samvat 1591",
+    "death_label": "Bhadon sudi 3, Samvat 1638",
+    "birth_latest": 1591.6306,
+    "death_latest": 1639.425,
     "review_status": "unreviewed",
-    "birth_earliest": "1534-09-24",
-    "death_earliest": "1581-09-01"
+    "birth_earliest": 1591.5444,
+    "death_earliest": 1638.4222
    },
    {
     "id": 59,
     "slug": "guru-tegh-bahadur",
     "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ",
     "translit": "Gurū Teg Bahādar",
-    "birth_latest": "1621-04-01",
+    "birth_label": "Vaisakh vadi 5, Samvat 1678",
+    "death_label": null,
+    "birth_latest": 1679.1389,
     "death_latest": null,
     "review_status": "unreviewed",
-    "birth_earliest": "1621-04-01",
+    "birth_earliest": 1678.0528,
     "death_earliest": null
    },
    {
@@ -562,6 +582,8 @@
     "slug": "mahadev",
     "label": "ਮਹਾਂਦੇਵ",
     "translit": "Mahāṁdev",
+    "birth_label": null,
+    "death_label": null,
     "birth_latest": null,
     "death_latest": null,
     "review_status": "unreviewed",
@@ -573,6 +595,8 @@
     "slug": "mata-damodari",
     "label": "ਮਾਤਾ ਦਮੋਦਰੀ",
     "translit": "Mātā Damodarī",
+    "birth_label": null,
+    "death_label": null,
     "birth_latest": null,
     "death_latest": null,
     "review_status": "unreviewed",
@@ -584,6 +608,8 @@
     "slug": "mata-ganga",
     "label": "ਮਾਤਾ ਗੰਗਾ",
     "translit": "Mātā Gaṅgā",
+    "birth_label": null,
+    "death_label": null,
     "birth_latest": null,
     "death_latest": null,
     "review_status": "unreviewed",
@@ -595,6 +621,8 @@
     "slug": "mata-marvahi",
     "label": "ਮਾਤਾ ਮਰਵਾਹੀ",
     "translit": "Mātā Maravāhī",
+    "birth_label": null,
+    "death_label": null,
     "birth_latest": null,
     "death_latest": null,
     "review_status": "unreviewed",
@@ -606,6 +634,8 @@
     "slug": "mata-nanaki",
     "label": "ਮਾਤਾ ਨਾਨਕੀ",
     "translit": "Mātā Nānakī",
+    "birth_label": null,
+    "death_label": null,
     "birth_latest": null,
     "death_latest": null,
     "review_status": "unreviewed",
@@ -617,6 +647,8 @@
     "slug": "prithi-chand",
     "label": "ਪ੍ਰਿਥੀ ਚੰਦ",
     "translit": "Prithī Cand",
+    "birth_label": null,
+    "death_label": null,
     "birth_latest": null,
     "death_latest": null,
     "review_status": "unreviewed",
@@ -948,9 +980,9 @@
      "slug": "birth-baba-gurditta",
      "label": "Birth of Baba Gurditta",
      "place": null,
-     "latest": "1615-12-31",
-     "earliest": "1611-01-01",
-     "date_label": "1613~",
+     "latest": 1673,
+     "earliest": 1668,
+     "date_label": "c. Samvat 1670",
      "event_type": "birth"
     },
     {
@@ -958,9 +990,9 @@
      "slug": "death-baba-gurditta",
      "label": "Death of Baba Gurditta",
      "place": null,
-     "latest": "1640-12-31",
-     "earliest": "1636-01-01",
-     "date_label": "1638~",
+     "latest": 1698,
+     "earliest": 1693,
+     "date_label": "c. Samvat 1695",
      "event_type": "death"
     }
    ],
@@ -1023,10 +1055,12 @@
     }
    ],
    "lifespan": {
-    "latest": "1640-12-31",
-    "earliest": "1611-01-01",
-    "birth_latest": "1615-12-31",
-    "death_earliest": "1636-01-01"
+    "latest": 1698,
+    "earliest": 1668,
+    "birth_label": "c. Samvat 1670",
+    "death_label": "c. Samvat 1695",
+    "birth_latest": 1673,
+    "death_earliest": 1693
    },
    "passages": [],
    "siblings": [
@@ -1188,9 +1222,9 @@
      "slug": "birth-bhai-gurdas",
      "label": "Birth of Bhai Gurdas",
      "place": null,
-     "latest": "1556-12-31",
-     "earliest": "1546-01-01",
-     "date_label": "1551?",
+     "latest": 1614,
+     "earliest": 1603,
+     "date_label": "Samvat 1608?",
      "event_type": "birth"
     },
     {
@@ -1203,9 +1237,9 @@
       "slug": "amritsar",
       "label": "ਅੰਮ੍ਰਿਤਸਰ"
      },
-     "latest": "1604-12-31",
-     "earliest": "1604-01-01",
-     "date_label": "1604",
+     "latest": 1662,
+     "earliest": 1661,
+     "date_label": "Samvat 1661",
      "event_type": "composition"
     },
     {
@@ -1213,9 +1247,9 @@
      "slug": "death-bhai-gurdas",
      "label": "Death of Bhai Gurdas",
      "place": null,
-     "latest": "1637-12-31",
-     "earliest": "1636-01-01",
-     "date_label": "[1636,1637]",
+     "latest": 1695,
+     "earliest": 1693,
+     "date_label": "Samvat 1693 or 1694",
      "event_type": "death"
     }
    ],
@@ -1243,10 +1277,12 @@
    "unions": [],
    "parents": [],
    "lifespan": {
-    "latest": "1637-12-31",
-    "earliest": "1546-01-01",
-    "birth_latest": "1556-12-31",
-    "death_earliest": "1636-01-01"
+    "latest": 1695,
+    "earliest": 1603,
+    "birth_label": "Samvat 1608?",
+    "death_label": "Samvat 1693 or 1694",
+    "birth_latest": 1614,
+    "death_earliest": 1693
    },
    "passages": [],
    "siblings": [],
@@ -1372,9 +1408,9 @@
       "slug": "goindwal",
       "label": "ਗੋਇੰਦਵਾਲ"
      },
-     "latest": "1563-04-15",
-     "earliest": "1563-04-15",
-     "date_label": "1563-04-15",
+     "latest": 1621.1444,
+     "earliest": 1620.0583,
+     "date_label": "Vaisakh vadi 7, Samvat 1620",
      "event_type": "birth"
     },
     {
@@ -1382,9 +1418,9 @@
      "slug": "guruship-guru-arjan-dev",
      "label": "Guruship of Guru Arjan Dev",
      "place": null,
-     "latest": "1606-12-31",
-     "earliest": "1581-01-01",
-     "date_label": "1581/1606",
+     "latest": 1664,
+     "earliest": 1638,
+     "date_label": "from Samvat 1638 to Samvat 1663",
      "event_type": "guruship"
     },
     {
@@ -1397,9 +1433,9 @@
       "slug": "kartarpur",
       "label": "ਕਰਤਾਰਪੁਰ"
      },
-     "latest": "1599-12-31",
-     "earliest": "1590-01-01",
-     "date_label": "159X",
+     "latest": 1660,
+     "earliest": 1650,
+     "date_label": "Samvat 1650s",
      "event_type": "founding"
     },
     {
@@ -1412,9 +1448,9 @@
       "slug": "amritsar",
       "label": "ਅੰਮ੍ਰਿਤਸਰ"
      },
-     "latest": "1604-12-31",
-     "earliest": "1604-01-01",
-     "date_label": "1604",
+     "latest": 1662,
+     "earliest": 1661,
+     "date_label": "Samvat 1661",
      "event_type": "composition"
     },
     {
@@ -1427,9 +1463,9 @@
       "slug": "lahore",
       "label": "ਲਾਹੌਰ"
      },
-     "latest": "1606-05-30",
-     "earliest": "1606-05-30",
-     "date_label": "1606-05-30",
+     "latest": 1664.1778,
+     "earliest": 1663.175,
+     "date_label": "Jeth sudi 4, Samvat 1663",
      "event_type": "death"
     }
    ],
@@ -1498,10 +1534,12 @@
     }
    ],
    "lifespan": {
-    "latest": "1606-05-30",
-    "earliest": "1563-04-15",
-    "birth_latest": "1563-04-15",
-    "death_earliest": "1606-05-30"
+    "latest": 1664.1778,
+    "earliest": 1620.0583,
+    "birth_label": "Vaisakh vadi 7, Samvat 1620",
+    "death_label": "Jeth sudi 4, Samvat 1663",
+    "birth_latest": 1621.1444,
+    "death_earliest": 1663.175
    },
    "passages": [],
    "siblings": [
@@ -1559,9 +1597,9 @@
       "slug": "kiratpur",
       "label": "ਕੀਰਤਪੁਰ"
      },
-     "latest": "1630-01-16",
-     "earliest": "1630-01-16",
-     "date_label": "1630-01-16",
+     "latest": 1686.8694,
+     "earliest": 1686.8667,
+     "date_label": "Magh sudi 13, Samvat 1686",
      "event_type": "birth"
     },
     {
@@ -1569,9 +1607,9 @@
      "slug": "guruship-guru-har-rai",
      "label": "Guruship of Guru Har Rai",
      "place": null,
-     "latest": "1661-12-31",
-     "earliest": "1644-01-01",
-     "date_label": "1644/1661",
+     "latest": 1719,
+     "earliest": 1701,
+     "date_label": "from Samvat 1701 to Samvat 1718",
      "event_type": "guruship"
     },
     {
@@ -1584,9 +1622,9 @@
       "slug": "kiratpur",
       "label": "ਕੀਰਤਪੁਰ"
      },
-     "latest": "1661-10-06",
-     "earliest": "1661-10-06",
-     "date_label": "1661-10-06",
+     "latest": 1718.65,
+     "earliest": 1718.5639,
+     "date_label": "Katak vadi 9, Samvat 1718",
      "event_type": "death"
     }
    ],
@@ -1627,10 +1665,12 @@
     }
    ],
    "lifespan": {
-    "latest": "1661-10-06",
-    "earliest": "1630-01-16",
-    "birth_latest": "1630-01-16",
-    "death_earliest": "1661-10-06"
+    "latest": 1718.65,
+    "earliest": 1686.8667,
+    "birth_label": "Magh sudi 13, Samvat 1686",
+    "death_label": "Katak vadi 9, Samvat 1718",
+    "birth_latest": 1686.8694,
+    "death_earliest": 1718.5639
    },
    "passages": [],
    "siblings": [],
@@ -1643,9 +1683,9 @@
      "slug": "birth-guru-hargobind",
      "label": "Birth of Guru Hargobind",
      "place": null,
-     "latest": "1595-06-19",
-     "earliest": "1595-06-19",
-     "date_label": "1595-06-19",
+     "latest": 1653.3083,
+     "earliest": 1652.3056,
+     "date_label": "21 Harh, Samvat 1652",
      "event_type": "birth"
     },
     {
@@ -1653,9 +1693,9 @@
      "slug": "guruship-guru-hargobind",
      "label": "Guruship of Guru Hargobind",
      "place": null,
-     "latest": "1644-12-31",
-     "earliest": "1606-01-01",
-     "date_label": "1606/1644",
+     "latest": 1702,
+     "earliest": 1663,
+     "date_label": "from Samvat 1663 to Samvat 1701",
      "event_type": "guruship"
     },
     {
@@ -1668,9 +1708,9 @@
       "slug": "gwalior",
       "label": "ਗਵਾਲੀਅਰ"
      },
-     "latest": "1619-12-31",
-     "earliest": "1609-01-01",
-     "date_label": "[1609..1619]",
+     "latest": 1677,
+     "earliest": 1666,
+     "date_label": "some time in Samvat 1666–1676",
      "event_type": "imprisonment"
     },
     {
@@ -1683,9 +1723,9 @@
       "slug": "kartarpur",
       "label": "ਕਰਤਾਰਪੁਰ"
      },
-     "latest": "1635-12-31",
-     "earliest": "1635-01-01",
-     "date_label": "1635",
+     "latest": 1693,
+     "earliest": 1692,
+     "date_label": "Samvat 1692",
      "event_type": "battle"
     },
     {
@@ -1698,9 +1738,9 @@
       "slug": "kiratpur",
       "label": "ਕੀਰਤਪੁਰ"
      },
-     "latest": "1644-03-03",
-     "earliest": "1644-03-03",
-     "date_label": "1644-03-03",
+     "latest": 1702.0139,
+     "earliest": 1701.0111,
+     "date_label": "Chet sudi 5, Samvat 1701",
      "event_type": "death"
     }
    ],
@@ -1806,10 +1846,12 @@
     }
    ],
    "lifespan": {
-    "latest": "1644-03-03",
-    "earliest": "1595-06-19",
-    "birth_latest": "1595-06-19",
-    "death_earliest": "1644-03-03"
+    "latest": 1702.0139,
+    "earliest": 1652.3056,
+    "birth_label": "21 Harh, Samvat 1652",
+    "death_label": "Chet sudi 5, Samvat 1701",
+    "birth_latest": 1653.3083,
+    "death_earliest": 1701.0111
    },
    "passages": [],
    "siblings": [],
@@ -1870,9 +1912,9 @@
       "slug": "lahore",
       "label": "ਲਾਹੌਰ"
      },
-     "latest": "1534-09-24",
-     "earliest": "1534-09-24",
-     "date_label": "1534-09-24",
+     "latest": 1591.6306,
+     "earliest": 1591.5444,
+     "date_label": "Katak vadi 2, Samvat 1591",
      "event_type": "birth"
     },
     {
@@ -1885,9 +1927,9 @@
       "slug": "amritsar",
       "label": "ਅੰਮ੍ਰਿਤਸਰ"
      },
-     "latest": "1579-12-31",
-     "earliest": "1570-01-01",
-     "date_label": "157X",
+     "latest": 1640,
+     "earliest": 1630,
+     "date_label": "Samvat 1630s",
      "event_type": "founding"
     },
     {
@@ -1895,9 +1937,9 @@
      "slug": "guruship-guru-ram-das",
      "label": "Guruship of Guru Ram Das",
      "place": null,
-     "latest": "1581-12-31",
-     "earliest": "1574-01-01",
-     "date_label": "1574/1581",
+     "latest": 1639,
+     "earliest": 1631,
+     "date_label": "from Samvat 1631 to Samvat 1638",
      "event_type": "guruship"
     },
     {
@@ -1910,9 +1952,9 @@
       "slug": "goindwal",
       "label": "ਗੋਇੰਦਵਾਲ"
      },
-     "latest": "1581-09-01",
-     "earliest": "1581-09-01",
-     "date_label": "1581-09-01",
+     "latest": 1639.425,
+     "earliest": 1638.4222,
+     "date_label": "Bhadon sudi 3, Samvat 1638",
      "event_type": "death"
     }
    ],
@@ -1975,10 +2017,12 @@
    ],
    "parents": [],
    "lifespan": {
-    "latest": "1581-09-01",
-    "earliest": "1534-09-24",
-    "birth_latest": "1534-09-24",
-    "death_earliest": "1581-09-01"
+    "latest": 1639.425,
+    "earliest": 1591.5444,
+    "birth_label": "Katak vadi 2, Samvat 1591",
+    "death_label": "Bhadon sudi 3, Samvat 1638",
+    "birth_latest": 1591.6306,
+    "death_earliest": 1638.4222
    },
    "passages": [],
    "siblings": [],
@@ -2011,9 +2055,9 @@
       "slug": "amritsar",
       "label": "ਅੰਮ੍ਰਿਤਸਰ"
      },
-     "latest": "1621-04-01",
-     "earliest": "1621-04-01",
-     "date_label": "1621-04-01",
+     "latest": 1679.1389,
+     "earliest": 1678.0528,
+     "date_label": "Vaisakh vadi 5, Samvat 1678",
      "event_type": "birth"
     }
    ],
@@ -2060,8 +2104,10 @@
    ],
    "lifespan": {
     "latest": null,
-    "earliest": "1621-04-01",
-    "birth_latest": "1621-04-01",
+    "earliest": 1678.0528,
+    "birth_label": "Vaisakh vadi 5, Samvat 1678",
+    "death_label": null,
+    "birth_latest": 1679.1389,
     "death_earliest": null
    },
    "passages": [],

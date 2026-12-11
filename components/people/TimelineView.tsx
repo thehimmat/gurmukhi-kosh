@@ -5,9 +5,14 @@ import { Timeline } from "vis-timeline/standalone";
 import "vis-timeline/styles/vis-timeline-graph2d.min.css";
 import { buildTimeline, type PeopleGraph, type TimeWindow, type TimelineItem } from "@/lib/people";
 
-// The timeline: guruships as bands, lives as bars whose fuzzy ends fade out (solid where the dates
-// are certain), and other events. Drag to pan, scroll or pinch to zoom; tap a life to open the
-// person's who's who. Undated people and events are listed underneath.
+// The timeline, in Samvat years: guruships as bands, lives as bars whose fuzzy ends fade out (solid
+// where the dates are certain), and other events. Drag to pan, scroll or pinch to zoom; tap a life
+// to open the person's who's who. Undated people and events are listed underneath.
+//
+// vis-timeline draws on a Date axis, so a Samvat position is drawn as if it were that year number
+// on the Gregorian axis (Samvat 1723.77 sits at 1723 + 77% of a year). Only the year numbers show:
+// no month or day labels, since those would be Gregorian. Positions are nominal; the labels in the
+// tooltips are the dates as the sources give them.
 
 const COLOURS: Record<TimelineItem["group"], string> = { guruship: "92, 61, 46", life: "92, 83, 77", event: "120, 110, 100" };
 
@@ -25,28 +30,41 @@ function barStyle(i: TimelineItem): string {
   return `background: linear-gradient(to right, ${start} 0%, ${a(solid)} ${s}%, ${a(solid)} ${e}%, ${end} 100%); border-color: transparent;`;
 }
 
+const YEAR_MS = 365.2425 * 24 * 3600 * 1000;
+/** A Samvat position as a point on the timeline's axis. */
+function axis(samvat: number): Date {
+  const y = Math.floor(samvat);
+  const d = new Date(Date.UTC(2000, 0, 1) + (samvat - y) * YEAR_MS);
+  d.setUTCFullYear(y);
+  return d;
+}
+
 export default function TimelineView({ graph, win, onOpen }: { graph: PeopleGraph; win: TimeWindow; onOpen: (slug: string) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const data = useMemo(() => buildTimeline(graph, win), [graph, win]);
 
   useEffect(() => {
     if (!box.current) return;
-    const min = new Date(Date.UTC(win.from - 5, 0, 1));
-    const max = new Date(Date.UTC(win.to + 5, 11, 31));
+    const min = axis(win.from - 3);
+    const max = axis(win.to + 4);
     const items = data.items.map((i) => ({
       id: i.id,
       group: i.group,
       content: i.content,
       title: i.title,
-      start: i.start,
-      end: i.end ?? undefined,
+      start: axis(i.start),
+      end: i.end != null ? axis(i.end) : undefined,
       type: i.type === "range" ? "range" : "point",
       className: i.className,
       style: i.type === "range" ? barStyle(i) : undefined,
     }));
     const t = new Timeline(box.current, items, data.groups, {
       min, max, start: min, end: max,
-      zoomMin: 1000 * 60 * 60 * 24 * 365 * 3,
+      zoomMin: YEAR_MS * 5,
+      format: {
+        minorLabels: { millisecond: "", second: "", minute: "", hour: "", weekday: "", day: "", week: "", month: "", year: "YYYY" },
+        majorLabels: { millisecond: "", second: "", minute: "", hour: "", weekday: "", day: "", week: "", month: "", year: "" },
+      },
       stack: true,
       orientation: { axis: "top" },
       margin: { item: { horizontal: 2, vertical: 4 } },
@@ -63,6 +81,7 @@ export default function TimelineView({ graph, win, onOpen }: { graph: PeopleGrap
 
   return (
     <div className="people-timeline">
+      <p className="people-dim people-axis-note">Samvat (Bikrami) years</p>
       <div ref={box} className="people-timeline-box" />
       {data.undated.length > 0 && (
         <div className="people-undated-list">

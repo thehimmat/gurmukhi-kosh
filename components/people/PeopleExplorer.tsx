@@ -101,7 +101,7 @@ function WindowControl({ extent, value, onChange }: {
   const clamp = (n: number) => Math.max(extent.from, Math.min(extent.to, Math.round(n)));
   return (
     <fieldset className="people-window">
-      <legend>Time window</legend>
+      <legend>Time window (Samvat)</legend>
       <label>
         From
         <input type="number" min={extent.from} max={extent.to} value={draft.from}

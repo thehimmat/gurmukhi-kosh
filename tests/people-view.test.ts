@@ -14,37 +14,38 @@ import {
 
 const graph = fixture.graph as unknown as PeopleGraph;
 const whos = fixture.whosWho as unknown as Record<string, WhosWho>;
-const ALL: TimeWindow = { from: 1500, to: 1700, showUndated: true };
+const ALL: TimeWindow = { from: 1590, to: 1720, showUndated: true };   // Samvat years
 
 const nodeIds = (els: { group: string; data: { id: string } }[]) => els.filter((e) => e.group === "nodes").map((e) => e.data.id);
 const node = (els: any[], id: string) => els.find((e) => e.group === "nodes" && e.data.id === id);
 
-describe("the shared time window", () => {
+describe("the shared time window, in Samvat years", () => {
   it("spans the graph's dates, rounded out to decades", () => {
-    expect(graphExtent(graph)).toEqual({ from: 1530, to: 1670 });
+    expect(graphExtent(graph)).toEqual({ from: 1590, to: 1720 });
   });
 
   it("reads from, to and the undated toggle from the URL, within the extent", () => {
-    const extent = { from: 1530, to: 1670 };
-    expect(parseWindow(new URLSearchParams(""), extent)).toEqual({ from: 1530, to: 1670, showUndated: true });
-    expect(parseWindow(new URLSearchParams("from=1600&to=1620&undated=0"), extent)).toEqual({ from: 1600, to: 1620, showUndated: false });
-    expect(parseWindow(new URLSearchParams("from=1620&to=1600"), extent)).toEqual({ from: 1600, to: 1620, showUndated: true });
-    expect(parseWindow(new URLSearchParams("from=abc&to=9999"), extent)).toEqual({ from: 1530, to: 1670, showUndated: true });
+    const extent = { from: 1590, to: 1720 };
+    expect(parseWindow(new URLSearchParams(""), extent)).toEqual({ from: 1590, to: 1720, showUndated: true });
+    expect(parseWindow(new URLSearchParams("from=1650&to=1670&undated=0"), extent)).toEqual({ from: 1650, to: 1670, showUndated: false });
+    expect(parseWindow(new URLSearchParams("from=1670&to=1650"), extent)).toEqual({ from: 1650, to: 1670, showUndated: true });
+    expect(parseWindow(new URLSearchParams("from=abc&to=9999"), extent)).toEqual({ from: 1590, to: 1720, showUndated: true });
   });
 
-  it("says whether a fuzzy span overlaps the window, by whole years", () => {
-    const w = { from: 1582, to: 1590, showUndated: true };
-    expect(windowState("1578-01-01", "1582-12-31", w)).toBe("in");    // 1580~ reaches 1582
-    expect(windowState("1570-01-01", "1581-12-31", w)).toBe("out");
+  it("says whether a span overlaps the window's whole years", () => {
+    const w = { from: 1639, to: 1647, showUndated: true };
+    expect(windowState(1635, 1640, w)).toBe("in");       // c. Samvat 1637 runs into 1639
+    expect(windowState(1630, 1639, w)).toBe("out");      // ends as 1639 begins
+    expect(windowState(1647.9, 1648, w)).toBe("in");     // late in the window's last year
     expect(windowState(null, null, w)).toBe("undated");
-    expect(windowState("1585-01-01", null, w)).toBe("in");            // open end
+    expect(windowState(1645, null, w)).toBe("in");       // open end
   });
 
   it("bounds a life with one end missing by 110 years, as the database does", () => {
     const bhaiGurdas = graph.people.find((p) => p.slug === "bhai-gurdas")!;
-    expect(personSpan(bhaiGurdas)).toEqual({ earliest: "1546-01-01", latest: "1637-12-31" });
-    const tegh = graph.people.find((p) => p.slug === "guru-tegh-bahadur")!;   // born 1621, no death seeded
-    expect(personSpan(tegh)).toEqual({ earliest: "1621-04-01", latest: "1731-04-01" });
+    expect(personSpan(bhaiGurdas)).toEqual({ earliest: 1603, latest: 1695 });
+    const tegh = graph.people.find((p) => p.slug === "guru-tegh-bahadur")!;   // no death seeded
+    expect(personSpan(tegh)).toEqual({ earliest: 1678.0528, latest: 1789.1389 });
     const bhani = graph.people.find((p) => p.slug === "bibi-bhani")!;
     expect(personSpan(bhani)).toEqual({ earliest: null, latest: null });
   });
@@ -111,7 +112,7 @@ describe("family tree", () => {
   });
 
   it("fades people outside the window or undated, and hides undated ones when asked", () => {
-    const late = buildTree(graph, { from: 1650, to: 1670, showUndated: true }, new Set());
+    const late = buildTree(graph, { from: 1700, to: 1720, showUndated: true }, new Set());
     expect(node(late.elements, "guru-ram-das").classes).toContain("out");
     expect(node(late.elements, "guru-har-rai").classes).not.toContain("out");
     expect(node(late.elements, "bibi-bhani").classes).toContain("undated");
@@ -130,18 +131,19 @@ describe("timeline", () => {
   });
 
   it("draws a lifespan with faded ends where its dates are fuzzy", () => {
-    const ramDas = tl.items.find((i) => i.id === "life:guru-ram-das")!;
-    expect(ramDas.fade).toEqual({ start: 0, end: 0 });                  // exact birth and death
-    const gurditta = tl.items.find((i) => i.id === "life:baba-gurditta")!;   // 1613~ to 1638~
+    const harRai = tl.items.find((i) => i.id === "life:guru-har-rai")!;     // born on a known day
+    expect(harRai.fade.start).toBeLessThan(0.01);
+    const gurditta = tl.items.find((i) => i.id === "life:baba-gurditta")!;  // c. 1670 to c. 1695
     expect(gurditta.fade.start).toBeGreaterThan(0.1);
     expect(gurditta.fade.end).toBeGreaterThan(0.1);
-    const tegh = tl.items.find((i) => i.id === "life:guru-tegh-bahadur")!;   // no death: fades out
-    expect(tegh.fade.end).toBe(1);
+    const tegh = tl.items.find((i) => i.id === "life:guru-tegh-bahadur")!;  // no death: fades out
+    expect(tegh.fade.end).toBeGreaterThan(0.95);
     expect(tegh.open).toBe("end");
+    expect(tegh.title).toMatch(/Vaisakh vadi 5, Samvat 1678/);
   });
 
   it("shows only what overlaps the window, and lists undated people apart", () => {
-    const late = buildTimeline(graph, { from: 1645, to: 1670, showUndated: true });
+    const late = buildTimeline(graph, { from: 1700, to: 1720, showUndated: true });
     expect(late.items.map((i) => i.id)).not.toContain("life:guru-ram-das");
     expect(late.items.map((i) => i.id)).toContain("life:guru-har-rai");
     expect(late.undated.map((u) => u.slug)).toContain("bibi-bhani");
@@ -149,11 +151,12 @@ describe("timeline", () => {
   });
 
   it("draws an event within one year as a point", () => {
-    expect(tl.items.find((i) => i.id === "compilation-adi-granth")).toMatchObject({ type: "point", start: "1604-01-01", end: null });
+    expect(tl.items.find((i) => i.id === "compilation-adi-granth")).toMatchObject({ type: "point", start: 1661, end: null });
     expect(tl.items.find((i) => i.id === "detention-gwalior")).toMatchObject({ type: "range" });
   });
 
-  it("shows the source's own date (Bikrami) in the event's title", () => {
+  it("titles events with their Bikrami date", () => {
+    expect(tl.items.find((i) => i.id === "battle-kartarpur")?.title).toBe("Battle of Kartarpur · Samvat 1692");
     const g = { ...graph, events: graph.events.map((e) => (e.slug === "battle-kartarpur" ? { ...e, date_label: "Katak sudi 5, Samvat 1692" } : e)) };
     expect(buildTimeline(g, ALL).items.find((i) => i.id === "battle-kartarpur")?.title).toMatch(/Katak sudi 5, Samvat 1692/);
     const m = buildMap(g, ALL).features.find((f) => f.properties.slug === "kartarpur")!;
@@ -176,8 +179,8 @@ describe("map", () => {
   });
 
   it("drops places whose events all fall outside the window", () => {
-    const m = buildMap(graph, { from: 1655, to: 1670, showUndated: true });
-    expect(m.features.map((f) => f.properties.slug)).toContain("kiratpur");       // Guru Har Rai, 1661
+    const m = buildMap(graph, { from: 1712, to: 1720, showUndated: true });
+    expect(m.features.map((f) => f.properties.slug)).toContain("kiratpur");       // Guru Har Rai, Samvat 1718
     expect(m.features.map((f) => f.properties.slug)).not.toContain("gwalior");
   });
 
@@ -256,7 +259,7 @@ describe("who's who network", () => {
   });
 
   it("fades neighbours outside the window", () => {
-    const late = buildNetwork(whos["guru-hargobind"], graph, { from: 1650, to: 1670, showUndated: true }, ON);
+    const late = buildNetwork(whos["guru-hargobind"], graph, { from: 1700, to: 1720, showUndated: true }, ON);
     expect(node(late, "guru-arjan-dev").classes).toContain("out");
   });
 });

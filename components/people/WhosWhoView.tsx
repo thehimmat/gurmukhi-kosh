@@ -10,8 +10,6 @@ import { cy as cytoscapeLib, STYLE } from "./cy";
 // beside, children below, associates in a side column). Family and associates can each be hidden.
 // Tap a neighbour to move to them.
 
-const yr = (d: string | null | undefined) => (d ? d.slice(0, 4) : "?");
-const span = (a: string | null | undefined, b: string | null | undefined) => (yr(a) === yr(b) || !b ? yr(a) : `${yr(a)}–${yr(b)}`);
 
 export default function WhosWhoView({ graph, who, win, onOpen }: {
   graph: PeopleGraph; who: WhosWho | null; win: TimeWindow; onOpen: (slug: string) => void;
@@ -89,7 +87,7 @@ function Card({ who, win, onOpen }: { who: WhosWho; win: TimeWindow; onOpen: (sl
       <p className="people-meta">
         {others.join(" · ")}
         {others.length ? <br /> : null}
-        {ls ? <>Born {span(ls.earliest, ls.birth_latest)} · died {span(ls.death_earliest, ls.latest)}</> : "No dates yet"}
+        {ls ? <>Born {ls.birth_label ?? "?"} · died {ls.death_label ?? "?"}</> : "No dates yet"}
         {ls && windowState(ls.earliest, ls.latest, win) === "out" && <em> (outside the window)</em>}
         <br />
         <span className={`people-status ${who.person.review_status}`}>{status}</span>
@@ -115,7 +113,7 @@ function Card({ who, win, onOpen }: { who: WhosWho; win: TimeWindow; onOpen: (sl
             <div key={u.id} className="people-union">
               <p>
                 with {u.partners.length ? u.partners.map((p, i) => <span key={p.slug}>{i ? ", " : ""}{link(p.slug, p.label)}</span>) : <em>partner not named</em>}
-                {u.dates.length > 0 && <span className="people-dim"> · {u.dates.map((d) => d.edtf).join(", ")}</span>}
+                {u.dates.length > 0 && <span className="people-dim"> · {u.dates.map((d) => d.label).join(", ")}</span>}
               </p>
               {u.children.length > 0 && (
                 <p className="people-children">children: {u.children.map((c, i) => <span key={c.slug}>{i ? ", " : ""}{link(c.slug, c.label)}</span>)}</p>
@@ -149,7 +147,7 @@ function Card({ who, win, onOpen }: { who: WhosWho; win: TimeWindow; onOpen: (sl
           <ul>
             {who.events.map((e) => (
               <li key={`${e.slug}:${e.role}`} className={windowState(e.earliest, e.latest, win) === "out" ? "people-out" : ""}>
-                {e.date_label && !/^[0-9X.[\]~?%/,-]+$/.test(e.date_label) ? <>{e.date_label} <span className="people-dim">(c. {span(e.earliest, e.latest)})</span></> : span(e.earliest, e.latest)} · {e.label}
+                {e.date_label ?? "undated"} · {e.label}
                 {e.place && <span className="people-dim"> · {e.place.label}</span>}
                 {e.role !== "subject" && <span className="people-dim"> · {e.role}</span>}
               </li>

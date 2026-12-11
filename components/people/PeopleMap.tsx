@@ -35,7 +35,7 @@ export default function PeopleMap({ graph, win }: { graph: PeopleGraph; win: Tim
       el.className = `people-marker ${p.state}`;
       el.innerHTML = `<span class="people-marker-dot"></span><span class="people-marker-label">${esc(p.label)}</span>`;
       const events = p.events.length
-        ? `<ul>${p.events.map((e) => `<li>${esc(e.date_label ?? e.years)} · ${esc(e.label)}</li>`).join("")}</ul>`
+        ? `<ul>${p.events.map((e) => `<li>${esc(e.date_label ?? "undated")} · ${esc(e.label)}</li>`).join("")}</ul>`
         : `<p><em>No dated events here yet.</em></p>`;
       const names = [p.modern_name, ...p.former].filter(Boolean).map((n) => esc(n!)).join(" · ");
       const popup = new maplibregl.Popup({ offset: 12, maxWidth: "300px" }).setHTML(

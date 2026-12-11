@@ -504,6 +504,7 @@ a:hover {
 .people-timeline .vis-item.disputed { outline: 1px dashed #b8860b; }
 .people-timeline .vis-item.vis-selected { outline: 2px solid var(--accent); }
 .people-timeline .vis-labelset .vis-label { color: var(--text-secondary); font-family: "Inter", sans-serif; font-size: 0.8rem; }
+.people-axis-note { margin: 0 0 0.3rem; font-size: 0.75rem; }
 .people-undated-list { margin-top: 0.5rem; padding: 0.4rem 0.6rem; border: 1px dashed var(--border); border-radius: 4px; opacity: 0.75; }
 .people-undated-list h3 { margin: 0; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); }
 .people-map { flex: 1; display: flex; flex-direction: column; min-width: 0; }
