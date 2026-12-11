@@ -26,7 +26,7 @@ describe("102 people seed", () => {
     const people = (await rows<{ slug: string }>("select slug from kg_concepts where type = 'person' order by slug")).map((r) => r.slug);
     expect(people).toEqual(expect.arrayContaining([
       "guru-ram-das", "guru-arjan-dev", "guru-hargobind", "guru-har-rai", "baba-gurditta", "guru-tegh-bahadur",
-      "mata-damodari", "mata-nanaki", "mata-marvahi", "bhai-bidhi-chand", "bhai-bidhi-chand-son", "bhai-gurdas",
+      "mata-damodari", "mata-nanaki", "mata-marvahi", "bhai-bidhi-chand", "lal-chand", "bhai-gurdas",
     ]));
     const places = await rows<{ slug: string; lat: number | null }>(
       "select c.slug, p.lat from kg_concepts c left join kg_places p on p.concept_id = c.id where c.type = 'place' order by c.slug");
@@ -35,23 +35,65 @@ describe("102 people seed", () => {
     }
   });
 
-  it("marks every claim unverified and cites the curator seed", async () => {
+  it("keeps the seed's claims as drafted (ai_draft), with the curator's review applied", async () => {
     for (const t of CLAIM_TABLES) {
-      const [r] = await rows<{ n: number; ok: number }>(`
-        select count(*)::int as n,
-               count(*) filter (where source_id = 'curator:seed' and provenance = 'ai_draft'
-                                  and review_status = 'unreviewed')::int as ok from ${t}`);
+      const [r] = await rows<{ n: number; drafted: number }>(`
+        select count(*)::int as n, count(*) filter (where provenance = 'ai_draft')::int as drafted
+          from ${t} where source_id = 'curator:seed'`);
       expect(r.n, t).toBeGreaterThan(0);
-      expect(r.ok, t).toBe(r.n);
+      expect(r.drafted, t).toBe(r.n);
     }
-    const [rel] = await rows<{ n: number; ok: number }>(`
-      select count(*)::int as n, count(*) filter (where provenance = 'ai_draft' and review_status = 'unreviewed')::int as ok
-        from kg_relations where source_id = 'curator:seed'`);
-    expect(rel.n).toBeGreaterThan(0);
-    expect(rel.ok).toBe(rel.n);
-    const [places] = await rows<{ bad: number }>(
-      "select count(*)::int as bad from kg_places where provenance <> 'ai_draft' or review_status <> 'unreviewed'");
-    expect(places.bad).toBe(0);
+    // every seed date was reviewed: Correct -> approved, Unsure -> needs_work
+    const [left] = await rows<{ n: number }>(
+      "select count(*)::int as n from kg_dates where source_id = 'curator:seed' and review_status = 'unreviewed'");
+    expect(left.n).toBe(0);
+    const status = async (slug: string) =>
+      (await rows<{ s: string }>(`select d.review_status as s from kg_dates d join kg_concepts c on c.id = d.concept_id
+                                   where c.slug = $1 and d.source_id = 'curator:seed'`, [slug]))[0].s;
+    expect(await status("birth-guru-arjan-dev")).toBe("approved");
+    expect(await status("birth-guru-har-rai")).toBe("needs_work");
+    expect(await status("death-bhai-gurdas")).toBe("needs_work");
+  });
+
+  it("cites each web source the curator checked, with its URL", async () => {
+    const web = await rows<{ source_id: string; url: string }>("select source_id, url from kg_sources where kind = 'web'");
+    expect(web.length).toBeGreaterThanOrEqual(10);
+    expect(web.every((w) => w.url.startsWith("https://"))).toBe(true);
+  });
+
+  it("keeps each source's date side by side where they disagree", async () => {
+    const dates = await rows<{ source_id: string; label: string; review_status: string }>(`
+      select d.source_id, kg_date_label(d) as label, d.review_status from kg_dates d join kg_concepts c on c.id = d.concept_id
+       where c.slug = 'birth-guru-har-rai' order by d.source_id`);
+    expect(dates).toEqual([
+      { source_id: "curator:seed", label: "Magh sudi 13, Samvat 1686", review_status: "needs_work" },
+      { source_id: "web:basicsofsikhi-guru-har-rai", label: "Magh sudi 14, Samvat 1687", review_status: "needs_work" },
+      { source_id: "web:sikhnet-98036", label: "Magh sudi 13, Samvat 1687", review_status: "needs_work" },
+    ]);
+    const gurdas = await rows<{ label: string }>(`
+      select kg_date_label(d) as label from kg_dates d join kg_concepts c on c.id = d.concept_id
+       where c.slug = 'death-bhai-gurdas' and d.source_id = 'web:searchgurbani-guru-hargobind'`);
+    expect(gurdas).toEqual([{ label: "Bhadon sudi 5, Samvat 1686" }]);
+  });
+
+  it("records Ani Rai's disputed mother as one claim per source", async () => {
+    const r = await rows<{ key: string; source_id: string }>(`
+      select u.key, k.source_id from kg_union_children k join kg_unions u on u.id = k.union_id join kg_concepts c on c.id = k.child_id
+       where c.slug = 'ani-rai' order by k.source_id`);
+    expect(r).toEqual([
+      { key: "hargobind-marvahi", source_id: "web:basicsofsikhi-guru-hargobind" },
+      { key: "hargobind-nanaki", source_id: "web:searchgurbani-guru-hargobind" },
+    ]);
+  });
+
+  it("adds what the review found: Lal Chand, Mata Ananti, Dhir Mal, Guru ki Wadali", async () => {
+    const [lal] = await rows<{ label: string }>("select label from kg_concepts where slug = 'lal-chand'");
+    expect(lal.label).toBe("ਲਾਲ ਚੰਦ");
+    const { kg_whos_who: w } = (await rows<{ kg_whos_who: any }>("select kg_whos_who('guru-har-rai')"))[0];
+    expect(w.parents.flatMap((u: any) => u.members.map((m: any) => m.slug)).sort()).toEqual(["baba-gurditta", "mata-ananti"]);
+    expect(w.siblings).toContainEqual(expect.objectContaining({ slug: "dhir-mal", kind: "full" }));
+    const { kg_whos_who: h } = (await rows<{ kg_whos_who: any }>("select kg_whos_who('guru-hargobind')"))[0];
+    expect(h.events.find((e: any) => e.slug === "birth-guru-hargobind").place.slug).toBe("guru-ki-wadali");
   });
 
   it("gives Guru Hargobind three unions, each child hanging off its own", async () => {
@@ -71,20 +113,18 @@ describe("102 people seed", () => {
     expect(await sib("baba-gurditta")).toMatchObject({ "guru-tegh-bahadur": "half" });
   });
 
-  it("leaves unsure names unknown rather than guessing", async () => {
-    // Baba Gurditta's wife and Bhai Bidhi Chand's son's name are not seeded
-    const { kg_whos_who: w } = (await rows<{ kg_whos_who: any }>("select kg_whos_who('baba-gurditta')"))[0];
+  it("leaves an unknown name unknown rather than guessing", async () => {
+    // no source checked names Bhai Bidhi Chand's wife
+    const { kg_whos_who: w } = (await rows<{ kg_whos_who: any }>("select kg_whos_who('bhai-bidhi-chand')"))[0];
     expect(w.unions).toHaveLength(1);
     expect(w.unions[0].partners).toEqual([]);
-    expect(w.unions[0].children.map((c: any) => c.slug)).toEqual(["guru-har-rai"]);
-    const [son] = await rows<{ notes: string }>("select notes from kg_concepts where slug = 'bhai-bidhi-chand-son'");
-    expect(son.notes).toMatch(/name/i);
+    expect(w.unions[0].children.map((c: any) => c.slug)).toEqual(["lal-chand"]);
   });
 
-  it("uses Gurmukhi only for names it knows, and English for placeholders and event titles", async () => {
+  it("uses Gurmukhi only for names with a known spelling, and English otherwise and for event titles", async () => {
     const GURMUKHI = /[\u0A00-\u0A7F]/;
-    const [son] = await rows<{ label: string }>("select label from kg_concepts where slug = 'bhai-bidhi-chand-son'");
-    expect(son.label).toBe("Bhai Bidhi Chand's son");
+    const [ananti] = await rows<{ label: string }>("select label from kg_concepts where slug = 'mata-ananti'");
+    expect(ananti.label).toBe("Mata Ananti");   // no source spells her name in Gurmukhi yet
     const events = await rows<{ slug: string; label: string }>(
       "select c.slug, c.label from kg_concepts c join kg_events e on e.concept_id = c.id");
     expect(events.length).toBeGreaterThan(0);
