@@ -214,8 +214,8 @@ create index if not exists kg_event_places_place_idx on kg_event_places (place_i
 --   1574/1581, 1600/.., ../1600       an interval, possibly open at one end
 --   [1609..1612], [1609,1617]         one of a range or a set of dates
 -- earliest/latest bound every reading; solid_from/solid_to is the part that is certain (the middle
--- of an interval; the day itself for an exact date), or null. Dates are proleptic Gregorian:
--- converting a source's Bikrami or Julian date is the curator's call, kept in bikrami/notes.
+-- of an interval; the day itself for an exact date), or null. Dates are proleptic Gregorian.
+-- Bikrami and Julian dates: see "Other calendars" below.
 create or replace function kg_edtf_point(p text, out lo date, out hi date, out exact boolean)
 language plpgsql immutable strict
 set search_path = public
@@ -325,7 +325,7 @@ begin
 end;
 $$;
 
--- Scalar wrappers, for the generated columns.
+-- Scalar wrappers.
 create or replace function kg_edtf_earliest(edtf text) returns date
 language sql immutable strict set search_path = public as $$ select earliest from kg_edtf_bounds(edtf) $$;
 create or replace function kg_edtf_latest(edtf text) returns date
@@ -335,16 +335,111 @@ language sql immutable strict set search_path = public as $$ select solid_from f
 create or replace function kg_edtf_solid_to(edtf text) returns date
 language sql immutable strict set search_path = public as $$ select solid_to from kg_edtf_bounds(edtf) $$;
 
+-- ── Other calendars ───────────────────────────────────────────────────────────────────────────
+-- Most dates in Sikh sources are Bikrami, and converting them to the modern calendar is disputed:
+-- the year may start at Chet or Kartik, a vadi date shifts by a month between the purnimanta and
+-- amanta month systems, leap (adhik) months intervene, and dates before 1752 should go to the
+-- Julian calendar, not the Gregorian. So the date as the source gives it is the record; a
+-- conversion is a separate, labelled claim about it (kg_date_conversions), and earliest/latest
+-- are derived, for filtering and drawing only.
+--
+--   calendar        gregorian or julian: the date is the EDTF.
+--                   bikrami_lunar: samvat, month, adhik, sudi/vadi and tithi, as far as given.
+--                   bikrami_solar: samvat, month and pravishte (day of the solar month).
+--   year_start      chet, kartik or unknown: which month the source's samvat starts with.
+--   month_system    purnimanta, amanta or unknown.
+--   weekday         if the source names one (0 = Sunday): it often decides between conversions.
+--   as_written      the source's own words for the date, in its script.
+--
+-- earliest/latest: for EDTF, its bounds (a Julian EDTF converted to Gregorian); for Bikrami, the
+-- span of the conversion candidates still standing (not rejected, weekday not contradicted), or,
+-- with none yet, a rough window from the samvat and month alone. Dates are proleptic Gregorian.
+
+-- Julian calendar date to Julian Day Number, and back (Fliegel and Van Flandern).
+create or replace function kg_julian_to_jdn(y int, m int, d int) returns int
+language sql immutable strict set search_path = public as $$
+  select d + (153 * (m + 12 * ((14 - m) / 12) - 3) + 2) / 5
+           + 365 * (y + 4800 - (14 - m) / 12) + (y + 4800 - (14 - m) / 12) / 4 - 32083
+$$;
+create or replace function kg_jdn_to_julian(jdn int) returns text
+language plpgsql immutable strict set search_path = public as $$
+declare
+  c int := jdn + 32082;
+  d int := (4 * c + 3) / 1461;
+  e int := c - (1461 * d) / 4;
+  m int := (5 * e + 2) / 153;
+begin
+  return format('%s-%s-%s', lpad((d - 4800 + m / 10)::text, 4, '0'), lpad((m + 3 - 12 * (m / 10))::text, 2, '0'),
+                lpad((e - (153 * m + 2) / 5 + 1)::text, 2, '0'));
+end;
+$$;
+-- Gregorian date of a Julian Day Number, and of a Julian calendar date.
+create or replace function kg_jdn_to_gregorian(jdn int) returns date
+language sql immutable strict set search_path = public as $$ select date '4714-11-24 BC' + jdn $$;
+create or replace function kg_julian_to_gregorian(y int, m int, d int) returns date
+language sql immutable strict set search_path = public as $$ select kg_jdn_to_gregorian(kg_julian_to_jdn(y, m, d)) $$;
+create or replace function kg_julian_date_to_gregorian(d date) returns date
+language sql immutable strict set search_path = public as $$
+  select kg_julian_to_gregorian(extract(year from d)::int, extract(month from d)::int, extract(day from d)::int)
+$$;
+
+-- A rough Gregorian window for a Bikrami samvat and month, before any precise conversion. Month 1
+-- is Chet, 12 Phaggan. For a samvat counted from Chet, Chet-Poh fall in samvat - 57 and Magh and
+-- Phaggan early in the next year; counted from Kartik, Chet-Assu fall a year later. The window is
+-- wide on purpose: it covers either month system, a leap month and the drift of the Bikrami year
+-- against the seasons. With no month, the whole year.
+create or replace function kg_bikrami_bounds(samvat int, bk_month int, year_start text,
+  out earliest date, out latest date)
+language plpgsql immutable set search_path = public as $$
+declare
+  g int := samvat - 57;
+  shift boolean := year_start is distinct from 'chet';     -- kartik or unknown: may be a year later
+  only_shift boolean := year_start = 'kartik';
+begin
+  if bk_month is null then
+    earliest := make_date(g, 2, 15);
+    latest := make_date(g + 1, 4, 30);
+    if year_start = 'kartik' then
+      earliest := make_date(g, 9, 15);
+      latest := make_date(g + 1, 11, 30);
+    elsif shift then
+      latest := make_date(g + 1, 11, 30);
+    end if;
+    return;
+  end if;
+  earliest := (make_date(g, 2, 15) + ((bk_month - 1) * 29.5)::int);
+  latest := (make_date(g, 4, 30) + (bk_month * 29.5)::int);
+  if bk_month <= 7 and shift then
+    latest := (latest + interval '1 year')::date;
+    if only_shift then
+      earliest := (earliest + interval '1 year')::date;
+    end if;
+  end if;
+end;
+$$;
+
 create table if not exists kg_dates (
   id            bigserial primary key,
   concept_id    bigint references kg_concepts (id) on delete cascade,   -- an event
   union_id      bigint references kg_unions (id) on delete cascade,
-  edtf          text not null,
-  bikrami       text,                       -- the source's own date, as written
-  earliest      date generated always as (kg_edtf_earliest(edtf)) stored,
-  latest        date generated always as (kg_edtf_latest(edtf)) stored,
-  solid_from    date generated always as (kg_edtf_solid_from(edtf)) stored,
-  solid_to      date generated always as (kg_edtf_solid_to(edtf)) stored,
+  calendar      text not null default 'gregorian'
+                  check (calendar in ('gregorian', 'julian', 'bikrami_lunar', 'bikrami_solar')),
+  edtf          text,
+  samvat        int check (samvat between 1 and 3000),
+  bk_month      int check (bk_month between 1 and 12),
+  adhik         boolean not null default false,
+  paksha        text check (paksha in ('sudi', 'vadi')),
+  tithi         int check (tithi between 1 and 15),
+  pravishte     int check (pravishte between 1 and 32),
+  weekday       int check (weekday between 0 and 6),
+  year_start    text check (year_start in ('chet', 'kartik', 'unknown')),
+  month_system  text check (month_system in ('purnimanta', 'amanta', 'unknown')),
+  as_written    text,                       -- the source's own words for the date
+  date_key      text not null,              -- what makes two dates the same date (set by trigger)
+  earliest      date,                       -- derived (see above), never typed
+  latest        date,
+  solid_from    date,
+  solid_to      date,
   source_id     text not null references kg_sources (source_id) on delete cascade,
   passage_id    text references kg_passages (passage_id) on delete cascade,
   notes         text,
@@ -353,11 +448,140 @@ create table if not exists kg_dates (
   review_status text not null default 'unreviewed'
                   check (review_status in ('unreviewed', 'approved', 'needs_work', 'rejected')),
   check (num_nonnulls(concept_id, union_id) = 1),
-  unique nulls not distinct (concept_id, union_id, edtf, source_id, passage_id)
+  check (case when calendar in ('gregorian', 'julian')
+              then edtf is not null and num_nonnulls(samvat, bk_month, paksha, tithi, pravishte, year_start, month_system) = 0
+              else edtf is null and samvat is not null end),
+  check (calendar = 'bikrami_lunar' or (paksha is null and tithi is null and not adhik)),
+  check (calendar = 'bikrami_solar' or pravishte is null),
+  check ((tithi is null) or (paksha is not null and bk_month is not null)),
+  check ((pravishte is null) or bk_month is not null),
+  unique nulls not distinct (concept_id, union_id, date_key, source_id, passage_id)
 );
 create index if not exists kg_dates_concept_idx on kg_dates (concept_id) where concept_id is not null;
 create index if not exists kg_dates_union_idx on kg_dates (union_id) where union_id is not null;
 create index if not exists kg_dates_range_idx on kg_dates (earliest, latest);
+
+-- One candidate Gregorian/Julian day for a Bikrami date, under one reading of its ambiguities
+-- (reading: year_start, month_system, adhik...), worked out by a named method. A converter or the
+-- curator adds them; rejecting one, or a weekday that contradicts the source, takes it out of the
+-- date's bounds.
+create table if not exists kg_date_conversions (
+  id              bigserial primary key,
+  date_id         bigint not null references kg_dates (id) on delete cascade,
+  jdn             int not null,                   -- Julian Day Number: the day itself, calendar-free
+  gregorian       date not null,                  -- set from jdn
+  julian          text not null,                  -- set from jdn, as YYYY-MM-DD
+  weekday         int not null,                   -- set from jdn, 0 = Sunday
+  weekday_matches boolean,                        -- against the source's weekday, if it gives one
+  reading         jsonb not null default '{}',
+  method          text not null check (btrim(method) <> ''),
+  notes           text,
+  provenance      text not null
+                    check (provenance in ('scraped', 'imported', 'rule_derived', 'computed', 'ai_draft', 'human_verified')),
+  review_status   text not null default 'unreviewed'
+                    check (review_status in ('unreviewed', 'approved', 'needs_work', 'rejected')),
+  unique (date_id, jdn, method)
+);
+create index if not exists kg_date_conversions_date_idx on kg_date_conversions (date_id);
+
+-- Keeps a date's key and bounds in step with what it holds and with its conversions.
+create or replace function kg_dates_derive() returns trigger
+language plpgsql
+set search_path = public
+as $$
+declare
+  b   record;
+  c   record;
+begin
+  new.date_key := case
+    when new.calendar in ('gregorian', 'julian') then new.calendar || ':' || new.edtf
+    else concat_ws(':', new.calendar, new.samvat, coalesce(new.bk_month::text, '-'), case when new.adhik then 'adhik' end,
+                   coalesce(new.paksha, '-'), coalesce(new.tithi::text, '-'), coalesce(new.pravishte::text, '-'),
+                   coalesce(new.year_start, 'unknown'))
+  end;
+  new.solid_from := null;
+  new.solid_to := null;
+  if new.calendar = 'gregorian' then
+    b := kg_edtf_bounds(new.edtf);
+    new.earliest := b.earliest; new.latest := b.latest; new.solid_from := b.solid_from; new.solid_to := b.solid_to;
+  elsif new.calendar = 'julian' then
+    b := kg_edtf_bounds(new.edtf);
+    new.earliest := kg_julian_date_to_gregorian(b.earliest);
+    new.latest := kg_julian_date_to_gregorian(b.latest);
+    new.solid_from := kg_julian_date_to_gregorian(b.solid_from);
+    new.solid_to := kg_julian_date_to_gregorian(b.solid_to);
+  else
+    select min(x.gregorian) as lo, max(x.gregorian) as hi into c
+      from kg_date_conversions x
+     where x.date_id = new.id and x.review_status <> 'rejected' and x.weekday_matches is not false;
+    if c.lo is not null then
+      new.earliest := c.lo; new.latest := c.hi;
+      if c.lo = c.hi then new.solid_from := c.lo; new.solid_to := c.hi; end if;
+    else
+      b := kg_bikrami_bounds(new.samvat, new.bk_month, coalesce(new.year_start, 'unknown'));
+      new.earliest := b.earliest; new.latest := b.latest;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists kg_dates_derive on kg_dates;
+create trigger kg_dates_derive before insert or update on kg_dates
+  for each row execute function kg_dates_derive();
+
+create or replace function kg_date_conversions_derive() returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if tg_op <> 'DELETE' then
+    new.gregorian := kg_jdn_to_gregorian(new.jdn);
+    new.julian := kg_jdn_to_julian(new.jdn);
+    new.weekday := (new.jdn + 1) % 7;
+    new.weekday_matches := (select case when d.weekday is null then null else d.weekday = (new.jdn + 1) % 7 end
+                              from kg_dates d where d.id = new.date_id);
+    return new;
+  end if;
+  return old;
+end;
+$$;
+drop trigger if exists kg_date_conversions_derive on kg_date_conversions;
+create trigger kg_date_conversions_derive before insert or update on kg_date_conversions
+  for each row execute function kg_date_conversions_derive();
+
+-- A conversion added, changed or removed re-derives its date's bounds.
+create or replace function kg_date_conversions_touch() returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  update kg_dates set id = id where id = coalesce(new.date_id, old.date_id);
+  if tg_op = 'UPDATE' and new.date_id <> old.date_id then
+    update kg_dates set id = id where id = old.date_id;
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists kg_date_conversions_touch on kg_date_conversions;
+create trigger kg_date_conversions_touch after insert or update or delete on kg_date_conversions
+  for each row execute function kg_date_conversions_touch();
+
+-- How a date reads, in English: "Poh sudi 7, Samvat 1723", "23 Poh, Samvat 1723",
+-- "1704-12-22 (Julian)", or the EDTF.
+create or replace function kg_date_label(d kg_dates) returns text
+language sql stable set search_path = public as $$
+  select case d.calendar
+    when 'gregorian' then d.edtf
+    when 'julian' then d.edtf || ' (Julian)'
+    else concat_ws(', ',
+      nullif(concat_ws(' ',
+        case when d.calendar = 'bikrami_solar' then d.pravishte::text end,
+        case when d.adhik then 'Adhik' end,
+        (array['Chet', 'Vaisakh', 'Jeth', 'Harh', 'Savan', 'Bhadon', 'Assu', 'Katak', 'Maghar', 'Poh', 'Magh', 'Phaggan'])[d.bk_month],
+        d.paksha, d.tithi::text), ''),
+      'Samvat ' || d.samvat)
+  end
+$$;
 
 -- ── Type triggers ─────────────────────────────────────────────────────────────────────────────
 create or replace function kg_people_check_types() returns trigger
@@ -527,7 +751,7 @@ begin
   -- dates
   delete from kg_dates m
    where m.union_id = p_from
-     and exists (select 1 from kg_dates x where x.union_id = p_into and x.edtf = m.edtf
+     and exists (select 1 from kg_dates x where x.union_id = p_into and x.date_key = m.date_key
                     and x.source_id = m.source_id and x.passage_id is not distinct from m.passage_id);
   get diagnostics n = row_count; dropped := dropped + n;
   update kg_dates set union_id = p_into where union_id = p_from;
@@ -556,7 +780,7 @@ as $$
            case when bool_or(latest is null) then null else max(latest) end as hi,
            min(solid_from) as sf, max(solid_to) as st,
            count(distinct source_id)::int as sources,
-           count(distinct edtf) > 1 as disputed
+           count(distinct date_key) > 1 as disputed
       from kg_dates
      where review_status <> 'rejected'
      group by concept_id, union_id),
@@ -632,7 +856,7 @@ begin
                                 from (select child_id, min(birth_order) as o, count(*)::int as n from kg_union_children
                                        where union_id = u.id and review_status <> 'rejected' group by child_id) x
                                 join kg_concepts c on c.id = x.child_id),
-                 'dates', (select coalesce(jsonb_agg(jsonb_build_object('edtf', d.edtf, 'bikrami', d.bikrami,
+                 'dates', (select coalesce(jsonb_agg(jsonb_build_object('edtf', d.edtf, 'label', kg_date_label(d), 'as_written', d.as_written,
                                                      'earliest', d.earliest, 'latest', d.latest, 'source_id', d.source_id)
                                                      order by d.earliest), '[]')
                              from kg_dates d where d.union_id = u.id and d.review_status <> 'rejected')) as obj
@@ -677,7 +901,7 @@ begin
     'events', (
       select coalesce(jsonb_agg(jsonb_build_object(
                 'slug', c.slug, 'label', c.label, 'event_type', e.event_type, 'role', p.role,
-                'earliest', w.earliest, 'latest', w.latest,
+                'earliest', w.earliest, 'latest', w.latest, 'date_label', w.label,
                 'place', (select jsonb_build_object('slug', pl.slug, 'label', pl.label, 'lat', kp.lat, 'lng', kp.lng)
                             from kg_event_places ep join kg_concepts pl on pl.id = ep.place_id
                             left join kg_places kp on kp.concept_id = pl.id
@@ -688,7 +912,8 @@ begin
                where person_id = me.id and review_status <> 'rejected' order by event_id, role) p
         join kg_concepts c on c.id = p.event_id
         join kg_events e on e.concept_id = c.id
-        left join lateral (select min(d.earliest) as earliest, max(d.latest) as latest from kg_dates d
+        left join lateral (select min(d.earliest) as earliest, max(d.latest) as latest,
+                                  string_agg(distinct kg_date_label(d), '; ') as label from kg_dates d
                             where d.concept_id = c.id and d.review_status <> 'rejected') w on true
        where e.review_status <> 'rejected'),
     'passages', (
@@ -754,7 +979,7 @@ as $$
       select coalesce(jsonb_agg(jsonb_build_object(
                'slug', c.slug, 'label', c.label, 'event_type', e.event_type, 'review_status', e.review_status,
                'earliest', w.lo, 'latest', w.hi, 'solid_from', w.sf, 'solid_to', w.st,
-               'sources', coalesce(w.n, 0), 'disputed', coalesce(w.disputed, false),
+               'sources', coalesce(w.n, 0), 'disputed', coalesce(w.disputed, false), 'date_label', w.label,
                'place', (select pl.slug from kg_event_places ep join kg_concepts pl on pl.id = ep.place_id
                           where ep.event_id = c.id and ep.review_status <> 'rejected' order by ep.id limit 1),
                'participants', (select coalesce(jsonb_agg(jsonb_build_object('slug', p.slug, 'role', x.role)
@@ -766,7 +991,8 @@ as $$
         from kg_events e join kg_concepts c on c.id = e.concept_id
         left join lateral (select min(d.earliest) as lo, max(d.latest) as hi, min(d.solid_from) as sf,
                                   max(d.solid_to) as st, count(distinct d.source_id)::int as n,
-                                  count(distinct d.edtf) > 1 as disputed
+                                  count(distinct d.date_key) > 1 as disputed,
+                                  string_agg(distinct kg_date_label(d), '; ') as label
                              from kg_dates d where d.concept_id = c.id and d.review_status <> 'rejected') w on true
        where e.review_status <> 'rejected'),
     'associations', (
@@ -791,19 +1017,28 @@ alter table kg_event_participants enable row level security;
 alter table kg_event_places       enable row level security;
 alter table kg_dates              enable row level security;
 alter table kg_relation_types     enable row level security;
-revoke all on kg_relation_types, kg_places, kg_events, kg_unions, kg_union_members, kg_union_children, kg_union_merges,
+alter table kg_date_conversions   enable row level security;
+revoke all on kg_date_conversions, kg_relation_types, kg_places, kg_events, kg_unions, kg_union_members, kg_union_children, kg_union_merges,
               kg_event_participants, kg_event_places, kg_dates, kg_person_lifespans
   from anon, authenticated;
 revoke all on sequence kg_unions_id_seq, kg_union_members_id_seq, kg_union_children_id_seq, kg_union_merges_id_seq,
-                       kg_event_participants_id_seq, kg_event_places_id_seq, kg_dates_id_seq
+                       kg_event_participants_id_seq, kg_event_places_id_seq, kg_dates_id_seq, kg_date_conversions_id_seq
   from anon, authenticated;
 revoke execute on function kg_require_type(bigint, text, text), kg_people_check_types(),
+                           kg_dates_derive(), kg_date_conversions_derive(), kg_date_conversions_touch(),
+                           kg_julian_to_jdn(int, int, int), kg_jdn_to_julian(int), kg_jdn_to_gregorian(int),
+                           kg_julian_to_gregorian(int, int, int), kg_julian_date_to_gregorian(date),
+                           kg_bikrami_bounds(int, int, text), kg_date_label(kg_dates),
+                          
                            kg_edtf_point(text), kg_edtf_bounds(text), kg_edtf_earliest(text), kg_edtf_latest(text),
                            kg_edtf_solid_from(text), kg_edtf_solid_to(text),
                            kg_siblings(text), kg_merge_union(bigint, bigint), kg_in_window(date, date, boolean),
                            kg_whos_who(text), kg_people_graph()
   from public, anon, authenticated;
 grant execute on function kg_require_type(bigint, text, text),
+                          kg_julian_to_jdn(int, int, int), kg_jdn_to_julian(int), kg_jdn_to_gregorian(int),
+                           kg_julian_to_gregorian(int, int, int), kg_julian_date_to_gregorian(date),
+                           kg_bikrami_bounds(int, int, text), kg_date_label(kg_dates),
                           kg_edtf_point(text), kg_edtf_bounds(text), kg_edtf_earliest(text), kg_edtf_latest(text),
                           kg_edtf_solid_from(text), kg_edtf_solid_to(text),
                           kg_siblings(text), kg_merge_union(bigint, bigint), kg_in_window(date, date, boolean),
