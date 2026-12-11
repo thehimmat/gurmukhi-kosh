@@ -91,7 +91,7 @@ insert into kg_places_seed values
   ('gwalior',   'ਗਵਾਲੀਅਰ',   'Gwalior',   26.2183, 78.1828, 'Gwalior',         array[]::text[],
                 'Gwalior Fort itself is about 26.231, 78.169.'),
   ('guru-ki-wadali', 'Guru ki Wadali', 'Guru ki Wadali', null, null, null, array[]::text[],
-                'Near Amritsar. Coordinates and Gurmukhi spelling to add.');
+                'About 7 km west of Amritsar; Gurdwara Chheharta Sahib is about 1 km to its north-west. Gurmukhi spelling to add.');
 
 insert into kg_concepts (slug, type, label, notes, provenance)
 select slug, 'place', label, notes, 'ai_draft' from kg_places_seed
@@ -341,6 +341,13 @@ select u.id, c.id, v.ord, v.src, 'human_verified', v.status, v.notes
                ('hargobind-nanaki',   'atal-rai',          null, 'curator:review-2026-12-11', 'needs_work', 'Source to cite.')) v (key, child, ord, src, status, notes)
   join kg_unions u on u.key = v.key join kg_concepts c on c.slug = v.child
 on conflict do nothing;
+
+-- Guru ki Wadali: placed from Gurdwara Chheharta Sahib (31.6222, 74.7945), which lies about
+-- 1 km north-west of the village. Approximate until checked.
+insert into kg_places (concept_id, lat, lng, modern_name, precision, provenance, review_status)
+select c.id, 31.615, 74.8, 'Guru ki Wadali', 'approximate', 'human_verified', 'needs_work'
+  from kg_concepts c where c.slug = 'guru-ki-wadali'
+on conflict (concept_id) do nothing;
 
 -- Places of events.
 insert into kg_event_places (event_id, place_id, source_id, provenance, review_status)
