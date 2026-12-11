@@ -94,9 +94,16 @@ describe("102 people seed", () => {
     expect(guru.label).toMatch(GURMUKHI);
   });
 
+  it("dates everything in Bikrami: lifespans and guruships in Samvat", async () => {
+    const { kg_whos_who: w } = (await rows<{ kg_whos_who: any }>("select kg_whos_who('guru-arjan-dev')"))[0];
+    expect(w.lifespan).toMatchObject({ birth_label: "Vaisakh vadi 7, Samvat 1620", death_label: "Jeth sudi 4, Samvat 1663" });
+    const [g] = await rows<{ l: string }>("select kg_event_date_label(id) as l from kg_concepts where slug = 'guruship-guru-arjan-dev'");
+    expect(g.l).toBe("from Samvat 1638 to Samvat 1663");
+  });
+
   it("puts four guruship bands on the timeline", async () => {
     const r = await rows<{ slug: string }>(
-      "select slug from kg_in_window('1500-01-01', '1700-01-01', false) where event_type = 'guruship'");
+      "select slug from kg_in_window(1557, 1757, false) where event_type = 'guruship'");
     expect(r).toHaveLength(4);
   });
 
