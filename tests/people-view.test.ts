@@ -153,6 +153,13 @@ describe("timeline", () => {
     expect(tl.items.find((i) => i.id === "detention-gwalior")).toMatchObject({ type: "range" });
   });
 
+  it("shows the source's own date (Bikrami) in the event's title", () => {
+    const g = { ...graph, events: graph.events.map((e) => (e.slug === "battle-kartarpur" ? { ...e, date_label: "Katak sudi 5, Samvat 1692" } : e)) };
+    expect(buildTimeline(g, ALL).items.find((i) => i.id === "battle-kartarpur")?.title).toMatch(/Katak sudi 5, Samvat 1692/);
+    const m = buildMap(g, ALL).features.find((f) => f.properties.slug === "kartarpur")!;
+    expect(m.properties.events.find((e) => e.slug === "battle-kartarpur")?.date_label).toBe("Katak sudi 5, Samvat 1692");
+  });
+
   it("marks events whose sources give different dates", () => {
     const g = { ...graph, events: graph.events.map((e) => (e.slug === "battle-kartarpur" ? { ...e, disputed: true, sources: 3 } : e)) };
     expect(buildTimeline(g, ALL).items.find((i) => i.id === "battle-kartarpur")?.title).toMatch(/sources differ \(3\)/);

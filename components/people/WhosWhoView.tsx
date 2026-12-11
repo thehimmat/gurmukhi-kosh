@@ -149,7 +149,7 @@ function Card({ who, win, onOpen }: { who: WhosWho; win: TimeWindow; onOpen: (sl
           <ul>
             {who.events.map((e) => (
               <li key={`${e.slug}:${e.role}`} className={windowState(e.earliest, e.latest, win) === "out" ? "people-out" : ""}>
-                {span(e.earliest, e.latest)} · {e.label}
+                {e.date_label && !/^[0-9X.[\]~?%/,-]+$/.test(e.date_label) ? <>{e.date_label} <span className="people-dim">(c. {span(e.earliest, e.latest)})</span></> : span(e.earliest, e.latest)} · {e.label}
                 {e.place && <span className="people-dim"> · {e.place.label}</span>}
                 {e.role !== "subject" && <span className="people-dim"> · {e.role}</span>}
               </li>

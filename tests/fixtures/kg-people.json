@@ -10,6 +10,7 @@
     "disputed": false,
     "earliest": "1534-09-24",
     "solid_to": "1534-09-24",
+    "date_label": "1534-09-24",
     "event_type": "birth",
     "solid_from": "1534-09-24",
     "participants": [
@@ -29,6 +30,7 @@
     "disputed": false,
     "earliest": "1546-01-01",
     "solid_to": null,
+    "date_label": "1551?",
     "event_type": "birth",
     "solid_from": null,
     "participants": [
@@ -48,6 +50,7 @@
     "disputed": false,
     "earliest": "1563-04-15",
     "solid_to": "1563-04-15",
+    "date_label": "1563-04-15",
     "event_type": "birth",
     "solid_from": "1563-04-15",
     "participants": [
@@ -67,6 +70,7 @@
     "disputed": false,
     "earliest": "1570-01-01",
     "solid_to": null,
+    "date_label": "157X",
     "event_type": "founding",
     "solid_from": null,
     "participants": [
@@ -86,6 +90,7 @@
     "disputed": false,
     "earliest": "1574-01-01",
     "solid_to": "1581-01-01",
+    "date_label": "1574/1581",
     "event_type": "guruship",
     "solid_from": "1574-12-31",
     "participants": [
@@ -105,6 +110,7 @@
     "disputed": false,
     "earliest": "1581-01-01",
     "solid_to": "1606-01-01",
+    "date_label": "1581/1606",
     "event_type": "guruship",
     "solid_from": "1581-12-31",
     "participants": [
@@ -124,6 +130,7 @@
     "disputed": false,
     "earliest": "1581-09-01",
     "solid_to": "1581-09-01",
+    "date_label": "1581-09-01",
     "event_type": "death",
     "solid_from": "1581-09-01",
     "participants": [
@@ -143,6 +150,7 @@
     "disputed": false,
     "earliest": "1590-01-01",
     "solid_to": null,
+    "date_label": "159X",
     "event_type": "founding",
     "solid_from": null,
     "participants": [
@@ -162,6 +170,7 @@
     "disputed": false,
     "earliest": "1595-06-19",
     "solid_to": "1595-06-19",
+    "date_label": "1595-06-19",
     "event_type": "birth",
     "solid_from": "1595-06-19",
     "participants": [
@@ -181,6 +190,7 @@
     "disputed": false,
     "earliest": "1604-01-01",
     "solid_to": null,
+    "date_label": "1604",
     "event_type": "composition",
     "solid_from": null,
     "participants": [
@@ -204,6 +214,7 @@
     "disputed": false,
     "earliest": "1606-01-01",
     "solid_to": "1644-01-01",
+    "date_label": "1606/1644",
     "event_type": "guruship",
     "solid_from": "1606-12-31",
     "participants": [
@@ -223,6 +234,7 @@
     "disputed": false,
     "earliest": "1606-05-30",
     "solid_to": "1606-05-30",
+    "date_label": "1606-05-30",
     "event_type": "death",
     "solid_from": "1606-05-30",
     "participants": [
@@ -242,6 +254,7 @@
     "disputed": false,
     "earliest": "1609-01-01",
     "solid_to": null,
+    "date_label": "[1609..1619]",
     "event_type": "imprisonment",
     "solid_from": null,
     "participants": [
@@ -261,6 +274,7 @@
     "disputed": false,
     "earliest": "1611-01-01",
     "solid_to": null,
+    "date_label": "1613~",
     "event_type": "birth",
     "solid_from": null,
     "participants": [
@@ -280,6 +294,7 @@
     "disputed": false,
     "earliest": "1621-04-01",
     "solid_to": "1621-04-01",
+    "date_label": "1621-04-01",
     "event_type": "birth",
     "solid_from": "1621-04-01",
     "participants": [
@@ -299,6 +314,7 @@
     "disputed": false,
     "earliest": "1630-01-16",
     "solid_to": "1630-01-16",
+    "date_label": "1630-01-16",
     "event_type": "birth",
     "solid_from": "1630-01-16",
     "participants": [
@@ -318,6 +334,7 @@
     "disputed": false,
     "earliest": "1635-01-01",
     "solid_to": null,
+    "date_label": "1635",
     "event_type": "battle",
     "solid_from": null,
     "participants": [
@@ -337,6 +354,7 @@
     "disputed": false,
     "earliest": "1636-01-01",
     "solid_to": null,
+    "date_label": "1638~",
     "event_type": "death",
     "solid_from": null,
     "participants": [
@@ -356,6 +374,7 @@
     "disputed": false,
     "earliest": "1636-01-01",
     "solid_to": null,
+    "date_label": "[1636,1637]",
     "event_type": "death",
     "solid_from": null,
     "participants": [
@@ -375,6 +394,7 @@
     "disputed": false,
     "earliest": "1644-01-01",
     "solid_to": "1661-01-01",
+    "date_label": "1644/1661",
     "event_type": "guruship",
     "solid_from": "1644-12-31",
     "participants": [
@@ -394,6 +414,7 @@
     "disputed": false,
     "earliest": "1644-03-03",
     "solid_to": "1644-03-03",
+    "date_label": "1644-03-03",
     "event_type": "death",
     "solid_from": "1644-03-03",
     "participants": [
@@ -413,6 +434,7 @@
     "disputed": false,
     "earliest": "1661-10-06",
     "solid_to": "1661-10-06",
+    "date_label": "1661-10-06",
     "event_type": "death",
     "solid_from": "1661-10-06",
     "participants": [
@@ -928,6 +950,7 @@
      "place": null,
      "latest": "1615-12-31",
      "earliest": "1611-01-01",
+     "date_label": "1613~",
      "event_type": "birth"
     },
     {
@@ -937,6 +960,7 @@
      "place": null,
      "latest": "1640-12-31",
      "earliest": "1636-01-01",
+     "date_label": "1638~",
      "event_type": "death"
     }
    ],
@@ -1166,6 +1190,7 @@
      "place": null,
      "latest": "1556-12-31",
      "earliest": "1546-01-01",
+     "date_label": "1551?",
      "event_type": "birth"
     },
     {
@@ -1180,6 +1205,7 @@
      },
      "latest": "1604-12-31",
      "earliest": "1604-01-01",
+     "date_label": "1604",
      "event_type": "composition"
     },
     {
@@ -1189,6 +1215,7 @@
      "place": null,
      "latest": "1637-12-31",
      "earliest": "1636-01-01",
+     "date_label": "[1636,1637]",
      "event_type": "death"
     }
    ],
@@ -1347,6 +1374,7 @@
      },
      "latest": "1563-04-15",
      "earliest": "1563-04-15",
+     "date_label": "1563-04-15",
      "event_type": "birth"
     },
     {
@@ -1356,6 +1384,7 @@
      "place": null,
      "latest": "1606-12-31",
      "earliest": "1581-01-01",
+     "date_label": "1581/1606",
      "event_type": "guruship"
     },
     {
@@ -1370,6 +1399,7 @@
      },
      "latest": "1599-12-31",
      "earliest": "1590-01-01",
+     "date_label": "159X",
      "event_type": "founding"
     },
     {
@@ -1384,6 +1414,7 @@
      },
      "latest": "1604-12-31",
      "earliest": "1604-01-01",
+     "date_label": "1604",
      "event_type": "composition"
     },
     {
@@ -1398,6 +1429,7 @@
      },
      "latest": "1606-05-30",
      "earliest": "1606-05-30",
+     "date_label": "1606-05-30",
      "event_type": "death"
     }
    ],
@@ -1529,6 +1561,7 @@
      },
      "latest": "1630-01-16",
      "earliest": "1630-01-16",
+     "date_label": "1630-01-16",
      "event_type": "birth"
     },
     {
@@ -1538,6 +1571,7 @@
      "place": null,
      "latest": "1661-12-31",
      "earliest": "1644-01-01",
+     "date_label": "1644/1661",
      "event_type": "guruship"
     },
     {
@@ -1552,6 +1586,7 @@
      },
      "latest": "1661-10-06",
      "earliest": "1661-10-06",
+     "date_label": "1661-10-06",
      "event_type": "death"
     }
    ],
@@ -1610,6 +1645,7 @@
      "place": null,
      "latest": "1595-06-19",
      "earliest": "1595-06-19",
+     "date_label": "1595-06-19",
      "event_type": "birth"
     },
     {
@@ -1619,6 +1655,7 @@
      "place": null,
      "latest": "1644-12-31",
      "earliest": "1606-01-01",
+     "date_label": "1606/1644",
      "event_type": "guruship"
     },
     {
@@ -1633,6 +1670,7 @@
      },
      "latest": "1619-12-31",
      "earliest": "1609-01-01",
+     "date_label": "[1609..1619]",
      "event_type": "imprisonment"
     },
     {
@@ -1647,6 +1685,7 @@
      },
      "latest": "1635-12-31",
      "earliest": "1635-01-01",
+     "date_label": "1635",
      "event_type": "battle"
     },
     {
@@ -1661,6 +1700,7 @@
      },
      "latest": "1644-03-03",
      "earliest": "1644-03-03",
+     "date_label": "1644-03-03",
      "event_type": "death"
     }
    ],
@@ -1832,6 +1872,7 @@
      },
      "latest": "1534-09-24",
      "earliest": "1534-09-24",
+     "date_label": "1534-09-24",
      "event_type": "birth"
     },
     {
@@ -1846,6 +1887,7 @@
      },
      "latest": "1579-12-31",
      "earliest": "1570-01-01",
+     "date_label": "157X",
      "event_type": "founding"
     },
     {
@@ -1855,6 +1897,7 @@
      "place": null,
      "latest": "1581-12-31",
      "earliest": "1574-01-01",
+     "date_label": "1574/1581",
      "event_type": "guruship"
     },
     {
@@ -1869,6 +1912,7 @@
      },
      "latest": "1581-09-01",
      "earliest": "1581-09-01",
+     "date_label": "1581-09-01",
      "event_type": "death"
     }
    ],
@@ -1969,6 +2013,7 @@
      },
      "latest": "1621-04-01",
      "earliest": "1621-04-01",
+     "date_label": "1621-04-01",
      "event_type": "birth"
     }
    ],

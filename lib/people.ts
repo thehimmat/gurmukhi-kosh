@@ -53,6 +53,8 @@ export interface PeopleEvent {
   solid_to: Iso | null;
   sources: number;
   disputed: boolean;
+  /** The date as its sources give it ("Poh sudi 7, Samvat 1723", or an EDTF); several joined by "; ". */
+  date_label: string | null;
   place: string | null;
   participants: { slug: string; role: string }[];
 }
@@ -82,6 +84,7 @@ export interface WhosWho {
   associations: { slug: string; label: string; concept_type: string; type: string; direction: "in" | "out"; sources: number;
                   relation: string; category: "association" | "concept"; symmetric: boolean }[];
   events: { slug: string; label: string; event_type: string; role: string; earliest: Iso | null; latest: Iso | null;
+            date_label: string | null;
             place: { slug: string; label: string; lat: number | null; lng: number | null } | null }[];
   passages: { passage_id: string; source_id: string; title: string; person: string | null; text: string; locator: unknown }[];
 }
@@ -316,6 +319,8 @@ function fadeShares(earliest: Iso, latest: Iso, solidFrom: Iso | null, solidTo: 
 }
 
 const disputedNote = (e: PeopleEvent) => (e.disputed ? ` · sources differ (${e.sources})` : "");
+/** The source's own date, when it is not just the EDTF years already shown (a Bikrami or Julian date). */
+const sourceDate = (e: { date_label?: string | null }) => (e.date_label && !/^[0-9X.[\]~?%/,-]+$/.test(e.date_label) ? e.date_label : null);
 
 export function buildTimeline(g: PeopleGraph, w: TimeWindow): Timeline {
   const items: TimelineItem[] = [];
@@ -353,7 +358,7 @@ export function buildTimeline(g: PeopleGraph, w: TimeWindow): Timeline {
     const isRange = year(e.earliest!) !== year(e.latest!);
     items.push({
       id: e.slug, group: e.event_type === "guruship" ? "guruship" : "event", content: e.label,
-      title: `${e.label} · ${e.earliest?.slice(0, 4)}${isRange ? `–${e.latest?.slice(0, 4)}` : ""}${disputedNote(e)}`,
+      title: `${e.label} · ${sourceDate(e) ? `${sourceDate(e)} (c. ` : ""}${e.earliest?.slice(0, 4)}${isRange ? `–${e.latest?.slice(0, 4)}` : ""}${sourceDate(e) ? ")" : ""}${disputedNote(e)}`,
       start: e.earliest!, end: isRange ? e.latest : null, type: isRange ? "range" : "point",
       fade: isRange ? fadeShares(e.earliest!, e.latest!, e.solid_from, e.solid_to) : { start: 0, end: 0 }, open: null,
       className: `${e.event_type} ${e.disputed ? "disputed" : ""} ${e.review_status === "approved" ? "approved" : "draft"}`.trim(),
@@ -377,7 +382,7 @@ export interface PlaceFeature {
   geometry: { type: "Point"; coordinates: [number, number] };
   properties: {
     slug: string; label: string; modern_name: string | null; former: string[]; precision: string | null;
-    state: "in" | "undated"; events: { slug: string; label: string; years: string }[];
+    state: "in" | "undated"; events: { slug: string; label: string; years: string; date_label: string | null }[];
   };
 }
 export interface MapData {
@@ -409,7 +414,7 @@ export function buildMap(g: PeopleGraph, w: TimeWindow): MapData {
       properties: {
         slug: pl.slug, label: pl.label, modern_name: pl.modern_name, former: pl.former, precision: pl.precision, state,
         events: inWindow.map((e) => ({
-          slug: e.slug, label: e.label,
+          slug: e.slug, label: e.label, date_label: sourceDate(e),
           years: e.earliest === e.latest || !e.latest ? `${e.earliest?.slice(0, 4)}` : `${e.earliest?.slice(0, 4)}–${e.latest.slice(0, 4)}`,
         })),
       },
