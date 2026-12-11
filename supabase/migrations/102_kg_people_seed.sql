@@ -8,8 +8,9 @@
 -- the source curator:seed and is ai_draft and unreviewed: confirm, correct or reject each one in
 -- the curator view. Where the draft was unsure, the name or date is left out (a union with no
 -- known partner, a person with no name, an event with no place) rather than guessed; the PR that
--- adds this lists what needs checking. Dates are given in EDTF as commonly cited (Gregorian);
--- no Bikrami dates are seeded.
+-- adds this lists what needs checking. Dates are the commonly cited Gregorian conversions, in
+-- EDTF. The sources' own Bikrami dates are not seeded: the curator adds each as a bikrami_lunar
+-- or bikrami_solar date (101) once checked, and the Gregorian guesses can then be rejected.
 --
 -- Labels: English is the working language and Gurmukhi the reference to the source. A concept's
 -- label is in Gurmukhi only when it is a real name whose spelling a source gives (people, places);

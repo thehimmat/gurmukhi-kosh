@@ -23,7 +23,7 @@ const SRC2 = "curator:test2";
 
 const TABLES = [
   "kg_places", "kg_unions", "kg_union_members", "kg_union_children", "kg_union_merges", "kg_events",
-  "kg_event_places", "kg_event_participants", "kg_dates", "kg_relation_types",
+  "kg_event_places", "kg_event_participants", "kg_dates", "kg_relation_types", "kg_date_conversions",
 ];
 const FUNCTIONS = [
   "kg_edtf_bounds('1580')", "kg_siblings('ann')", "kg_whos_who('ann')", "kg_in_window('1500-01-01', '1700-01-01', true)",
@@ -77,7 +77,7 @@ async function seed(db: PGlite) {
       select e.id, p.id, '${SRC}', 'human_verified' from kg_concepts e, kg_concepts p
        where e.slug = 'ann-birth' and p.slug = 'ghar';
 
-    insert into kg_dates (concept_id, edtf, bikrami, source_id, provenance)
+    insert into kg_dates (concept_id, edtf, as_written, source_id, provenance)
       select c.id, v.d, v.b, '${SRC}', 'human_verified'
         from (values ('ann-birth', '1563-04-15', 'ਵੈਸਾਖ ਵਦੀ 7, 1620'), ('ann-death', '1606', null),
                      ('ben-birth', '1600', null), ('fuzzy-battle', '1580~', null), ('decade-event', '163X', null))
@@ -272,9 +272,9 @@ describe("101 time: EDTF bounds", () => {
 
   it("fills a date's earliest and latest from its EDTF and keeps the Bikrami date as given", async () => {
     expect(
-      await one(`select d.earliest::text, d.latest::text, d.bikrami from kg_dates d join kg_concepts c on c.id = d.concept_id
+      await one(`select d.earliest::text, d.latest::text, d.as_written from kg_dates d join kg_concepts c on c.id = d.concept_id
                   where c.slug = 'ann-birth'`),
-    ).toEqual({ earliest: "1563-04-15", latest: "1563-04-15", bikrami: "ਵੈਸਾਖ ਵਦੀ 7, 1620" });
+    ).toEqual({ earliest: "1563-04-15", latest: "1563-04-15", as_written: "ਵੈਸਾਖ ਵਦੀ 7, 1620" });
     await expect(db.exec(`insert into kg_dates (concept_id, edtf, source_id, provenance)
       select id, 'circa then', '${SRC}', 'ai_draft' from kg_concepts where slug = 'undated-event'`)).rejects.toThrow();
   });
@@ -445,5 +445,100 @@ describe("101 people graph (for the views)", () => {
     expect(g.places).toContainEqual(expect.objectContaining({ slug: "ghar", lat: 31.62, lng: 74.88 }));
     expect(g.events.find((e) => e.slug === "ann-birth")).toMatchObject({ place: "ghar", participants: [{ slug: "ann", role: "subject" }] });
     expect(g.associations).toContainEqual(expect.objectContaining({ from: "ann", to: "pita", type: "served", sources: 2 }));
+  });
+});
+
+describe("101 Bikrami dates: the source's date is the record", () => {
+  // Each test gets its own event, so the window tests above are untouched.
+  const event = async (slug: string) => {
+    await db.exec(`insert into kg_concepts (slug, type, label) values ('${slug}', 'event', '${slug}');
+                   insert into kg_events (concept_id, event_type, provenance) select id, 'other', 'ai_draft' from kg_concepts where slug = '${slug}';`);
+  };
+  const addDate = async (slug: string, cols: Record<string, unknown>) => {
+    const keys = Object.keys(cols);
+    const vals = keys.map((k) => cols[k]);
+    const r = await db.query<{ id: number }>(
+      `insert into kg_dates (concept_id, ${keys.join(", ")}, source_id, provenance)
+       select id, ${keys.map((_, i) => `$${i + 2}`).join(", ")}, '${SRC}', 'ai_draft' from kg_concepts where slug = $1 returning id::int`,
+      [slug, ...vals],
+    );
+    return r.rows[0].id;
+  };
+  const bounds = async (id: number) =>
+    one<{ earliest: string; latest: string }>("select earliest::text, latest::text from kg_dates where id = $1", [id]);
+
+  it("stores a lunar Bikrami date as given, with no EDTF, and gives it rough Gregorian bounds", async () => {
+    await event("bk-poh");
+    const id = await addDate("bk-poh", {
+      calendar: "bikrami_lunar", samvat: 1723, bk_month: 10, paksha: "sudi", tithi: 7, year_start: "chet",
+      as_written: "ਪੋਹ ਸੁਦੀ 7, 1723",
+    });
+    const b = await bounds(id);
+    expect(b.earliest <= "1666-12-22" && b.latest >= "1667-01-05").toBe(true);   // wide enough
+    expect(b.latest < "1667-06-01" && b.earliest > "1666-06-01").toBe(true);     // but only a few months
+    expect(await one("select kg_date_label(d) as l from kg_dates d where id = $1", [id])).toEqual({ l: "Poh sudi 7, Samvat 1723" });
+  });
+
+  it("widens Chet to Assu by a year when the year's start (Chet or Kartik) is unknown", async () => {
+    await event("bk-vaisakh");
+    const known = await addDate("bk-vaisakh", { calendar: "bikrami_lunar", samvat: 1620, bk_month: 2, paksha: "vadi", tithi: 7, year_start: "chet" });
+    const unknown = await addDate("bk-vaisakh", { calendar: "bikrami_lunar", samvat: 1620, bk_month: 2, paksha: "vadi", tithi: 7, year_start: "unknown" });
+    expect((await bounds(known)).latest < "1564-01-01").toBe(true);
+    expect((await bounds(unknown)).latest > "1564-04-01").toBe(true);
+    expect((await bounds(unknown)).earliest).toBe((await bounds(known)).earliest);
+  });
+
+  it("stores a solar date (pravishte) and a date with only a year", async () => {
+    await event("bk-solar");
+    const solar = await addDate("bk-solar", { calendar: "bikrami_solar", samvat: 1723, bk_month: 10, pravishte: 23, year_start: "chet" });
+    expect(await one("select kg_date_label(d) as l from kg_dates d where id = $1", [solar])).toEqual({ l: "23 Poh, Samvat 1723" });
+    const yearOnly = await addDate("bk-solar", { calendar: "bikrami_lunar", samvat: 1700, year_start: "unknown" });
+    const b = await bounds(yearOnly);
+    expect(b.earliest.slice(0, 4)).toBe("1643");
+    expect(Number(b.latest.slice(0, 4))).toBe(1644);
+  });
+
+  it("refuses a Bikrami date that mixes lunar and solar days, lacks a samvat, or is out of range", async () => {
+    await event("bk-bad");
+    await expect(addDate("bk-bad", { calendar: "bikrami_lunar", samvat: 1723, bk_month: 10, paksha: "sudi", tithi: 7, pravishte: 23 })).rejects.toThrow();
+    await expect(addDate("bk-bad", { calendar: "bikrami_lunar", bk_month: 10 })).rejects.toThrow();
+    await expect(addDate("bk-bad", { calendar: "bikrami_lunar", samvat: 1723, bk_month: 13 })).rejects.toThrow();
+    await expect(addDate("bk-bad", { calendar: "bikrami_lunar", samvat: 1723, bk_month: 10, paksha: "sudi", tithi: 16 })).rejects.toThrow();
+    await expect(addDate("bk-bad", { calendar: "bikrami_lunar", samvat: 1723, edtf: "1666" })).rejects.toThrow();
+    await expect(addDate("bk-bad", { calendar: "gregorian" })).rejects.toThrow();   // a Gregorian date needs its EDTF
+  });
+
+  it("narrows the bounds to the conversion candidates, skipping rejected ones and weekday mismatches", async () => {
+    await event("bk-conv");
+    const id = await addDate("bk-conv", { calendar: "bikrami_lunar", samvat: 1723, bk_month: 10, paksha: "sudi", tithi: 7, weekday: 6 });
+    const coarse = await bounds(id);
+    // two readings: 22 Dec 1666 (Julian) = 1 Jan 1667 (Gregorian), a Saturday; and a day later, a Sunday
+    await db.query(`insert into kg_date_conversions (date_id, jdn, reading, method, provenance)
+                    values ($1, 2329920, '{"month_system":"purnimanta"}', 'test', 'computed'),
+                           ($1, 2329921, '{"month_system":"amanta"}', 'test', 'computed')`, [id]);
+    expect(await one("select gregorian::text, julian, weekday, weekday_matches from kg_date_conversions where date_id = $1 and jdn = 2329920", [id]))
+      .toEqual({ gregorian: "1667-01-01", julian: "1666-12-22", weekday: 6, weekday_matches: true });
+    // the Sunday candidate contradicts the source's Saturday, so only 1 Jan counts
+    expect(await bounds(id)).toEqual({ earliest: "1667-01-01", latest: "1667-01-01" });
+    await db.query("update kg_date_conversions set review_status = 'rejected' where date_id = $1 and jdn = 2329920", [id]);
+    expect(await bounds(id)).toEqual(coarse);   // nothing usable left: back to the rough bounds
+  });
+
+  it("converts a Julian date to Gregorian bounds", async () => {
+    await event("bk-julian");
+    const id = await addDate("bk-julian", { calendar: "julian", edtf: "1704-12-22" });
+    expect(await bounds(id)).toEqual({ earliest: "1705-01-02", latest: "1705-01-02" });
+    expect(await one("select kg_date_label(d) as l from kg_dates d where id = $1", [id])).toEqual({ l: "1704-12-22 (Julian)" });
+    expect(await one("select kg_julian_to_gregorian(1699, 3, 29)::text as g")).toEqual({ g: "1699-04-08" });
+  });
+
+  it("labels Bikrami dates in who's who and the people graph", async () => {
+    await db.exec(`insert into kg_event_participants (event_id, person_id, role, source_id, provenance)
+                     select e.id, p.id, 'subject', '${SRC}', 'ai_draft' from kg_concepts e, kg_concepts p
+                      where e.slug = 'bk-poh' and p.slug = 'loner'`);
+    const { w } = await one<{ w: Record<string, any> }>("select kg_whos_who('loner') as w");
+    expect(w.events.find((e: any) => e.slug === "bk-poh").date_label).toBe("Poh sudi 7, Samvat 1723");
+    const { g } = await one<{ g: Record<string, any[]> }>("select kg_people_graph() as g");
+    expect(g.events.find((e: any) => e.slug === "bk-poh").date_label).toBe("Poh sudi 7, Samvat 1723");
   });
 });
