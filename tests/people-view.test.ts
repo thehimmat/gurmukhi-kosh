@@ -43,7 +43,7 @@ describe("the shared time window, in Samvat years", () => {
 
   it("bounds a life with one end missing by 110 years, as the database does", () => {
     const bhaiGurdas = graph.people.find((p) => p.slug === "bhai-gurdas")!;
-    expect(personSpan(bhaiGurdas)).toEqual({ earliest: 1603, latest: 1695 });
+    expect(personSpan(bhaiGurdas)).toEqual({ earliest: 1606, latest: 1695 });   // born 1608~ (±2)
     const tegh = graph.people.find((p) => p.slug === "guru-tegh-bahadur")!;   // no death seeded
     expect(personSpan(tegh)).toEqual({ earliest: 1678.0528, latest: 1789.1389 });
     const bhani = graph.people.find((p) => p.slug === "bibi-bhani")!;
@@ -64,8 +64,8 @@ describe("family tree", () => {
   });
 
   it("shows an unnamed partner as a '?' node", () => {
-    const gurditta = graph.unions.find((u) => u.key === "gurditta-wife")!;
-    expect(node(tree.elements, `unknown:${gurditta.id}`)?.data.label).toBe("?");
+    const bidhi = graph.unions.find((u) => u.key === "bidhi-chand-wife")!;   // his wife is unknown
+    expect(node(tree.elements, `unknown:${bidhi.id}`)?.data.label).toBe("?");
   });
 
   it("gives a placeholder union an unknown parent", () => {
@@ -83,7 +83,7 @@ describe("family tree", () => {
     expect(tree.main.has("guru-har-rai")).toBe(true);
     expect(tree.main.has("bhai-gurdas")).toBe(false);
     const bidhi = tree.clusters.find((c) => c.ids.includes("bhai-bidhi-chand"))!;
-    expect(bidhi.ids).toContain("bhai-bidhi-chand-son");
+    expect(bidhi.ids).toContain("lal-chand");
     expect(bidhi.anchor).toBe("guru-arjan-dev");   // its first association into the main tree
     const assoc = tree.elements.filter((e) => e.group === "edges" && e.data.kind === "association");
     expect(assoc.length).toBe(graph.associations.length);
@@ -94,7 +94,7 @@ describe("family tree", () => {
     const gurditta = graph.unions.find((u) => u.key === "gurditta-wife")!;
     const bidhi = graph.unions.find((u) => u.key === "bidhi-chand-wife")!;
     expect(node(tree.elements, `union:${gurditta.id}`).data.group).toBe("main");
-    expect(node(tree.elements, `unknown:${gurditta.id}`).data.group).toBe("main");
+    expect(node(tree.elements, "mata-ananti").data.group).toBe("main");
     const cluster = node(tree.elements, "bhai-bidhi-chand").data.group;
     expect(cluster).toMatch(/^cluster:/);
     expect(node(tree.elements, `union:${bidhi.id}`).data.group).toBe(cluster);
@@ -131,8 +131,8 @@ describe("timeline", () => {
   });
 
   it("draws a lifespan with faded ends where its dates are fuzzy", () => {
-    const harRai = tl.items.find((i) => i.id === "life:guru-har-rai")!;     // born on a known day
-    expect(harRai.fade.start).toBeLessThan(0.01);
+    const arjan = tl.items.find((i) => i.id === "life:guru-arjan-dev")!;     // born on a known day
+    expect(arjan.fade.start).toBeLessThan(0.01);
     const gurditta = tl.items.find((i) => i.id === "life:baba-gurditta")!;  // c. 1670 to c. 1695
     expect(gurditta.fade.start).toBeGreaterThan(0.1);
     expect(gurditta.fade.end).toBeGreaterThan(0.1);
@@ -243,7 +243,7 @@ describe("who's who network", () => {
     const gurdas = net.find((e: any) => e.group === "edges" && e.data.kind === "association" && e.data.target === "bhai-gurdas");
     expect(gurdas?.data.label).toBe("served by");
     const bidhi = net.filter((e: any) => e.group === "edges" && e.data.target === "bhai-bidhi-chand").map((e: any) => e.data.label);
-    expect(bidhi.sort()).toEqual(["fought alongside", "served by"]);
+    expect(bidhi.sort()).toEqual(["fought alongside · 2 sources", "served by · 2 sources"]);
   });
 
   it("names half siblings", () => {
