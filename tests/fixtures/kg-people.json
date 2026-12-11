@@ -762,15 +762,15 @@
     "review_status": "approved"
    },
    {
-    "lat": null,
-    "lng": null,
+    "lat": 31.615,
+    "lng": 74.8,
     "slug": "guru-ki-wadali",
     "label": "Guru ki Wadali",
     "former": [],
     "translit": null,
-    "precision": null,
-    "modern_name": null,
-    "review_status": null
+    "precision": "approximate",
+    "modern_name": "Guru ki Wadali",
+    "review_status": "needs_work"
    },
    {
     "lat": 26.2183,
@@ -2088,8 +2088,8 @@
      "slug": "birth-guru-hargobind",
      "label": "Birth of Guru Hargobind",
      "place": {
-      "lat": null,
-      "lng": null,
+      "lat": 31.615,
+      "lng": 74.8,
       "slug": "guru-ki-wadali",
       "label": "Guru ki Wadali"
      },
