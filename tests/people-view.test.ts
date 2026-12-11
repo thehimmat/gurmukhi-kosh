@@ -131,8 +131,9 @@ describe("timeline", () => {
   });
 
   it("draws a lifespan with faded ends where its dates are fuzzy", () => {
-    const arjan = tl.items.find((i) => i.id === "life:guru-arjan-dev")!;     // born on a known day
-    expect(arjan.fade.start).toBeLessThan(0.01);
+    // born on a known day; the fade is only the year's start being unknown (Chet or Kartik)
+    const arjan = tl.items.find((i) => i.id === "life:guru-arjan-dev")!;
+    expect(arjan.fade.start).toBeLessThan(0.05);
     const gurditta = tl.items.find((i) => i.id === "life:baba-gurditta")!;  // c. 1670 to c. 1695
     expect(gurditta.fade.start).toBeGreaterThan(0.1);
     expect(gurditta.fade.end).toBeGreaterThan(0.1);
