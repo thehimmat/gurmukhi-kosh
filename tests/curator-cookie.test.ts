@@ -8,7 +8,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ADMIN_COOKIE, adminCookieOptions, adminKeyExchange } from "../lib/curator";
+import { ADMIN_COOKIE, CURATOR_MARKER, adminCookieOptions, adminKeyExchange, curatorMarkerOptions, curatorRedirectScript, safeNext } from "../lib/curator";
 
 beforeEach(() => vi.stubEnv("ADMIN_KEY", "s3cret"));
 afterEach(() => vi.unstubAllEnvs());
@@ -83,5 +83,41 @@ describe("adminKey / requireAdmin", () => {
     await expect(requireAdmin()).rejects.toThrow("Unauthorized");
     jar.set(ADMIN_COOKIE, "s3cret");
     await expect(requireAdmin()).resolves.toBeUndefined();
+  });
+});
+
+// "Authenticate once, stay in curator mode": a second, non-secret marker cookie tells the CDN-cached
+// public /word page (which can't read the httpOnly key) to hop to its /admin copy. The real check
+// is still the httpOnly cookie on /admin, so a forged marker only lands on a 404.
+describe("the curator marker cookie", () => {
+  it("is readable by script, site-wide, and lives as long as the key cookie", () => {
+    const o = curatorMarkerOptions();
+    expect(CURATOR_MARKER).toMatch(/^[a-z_]+$/);
+    expect(CURATOR_MARKER).not.toBe(ADMIN_COOKIE);
+    expect(o).toMatchObject({ httpOnly: false, path: "/", sameSite: "lax" });
+    expect(o.maxAge).toBe(adminCookieOptions().maxAge);
+  });
+});
+
+describe("curatorRedirectScript", () => {
+  const run = (cookie: string, pathname: string, search = "") => {
+    const replaced: string[] = [];
+    new Function("document", "location", curatorRedirectScript())({ cookie }, { pathname, search, replace: (u: string) => replaced.push(u) });
+    return replaced;
+  };
+  it("sends a public word page to its curator copy, keeping the query", () => {
+    expect(run(`a=1; ${CURATOR_MARKER}=1`, "/word/%E0%A8%B9", "?tab=usage")).toEqual(["/admin/word/%E0%A8%B9?tab=usage"]);
+  });
+  it("does nothing without the marker, or already under /admin", () => {
+    expect(run("a=1", "/word/x")).toEqual([]);
+    expect(run(`${CURATOR_MARKER}=1`, "/admin/word/x")).toEqual([]);
+  });
+});
+
+describe("safeNext", () => {
+  it("keeps same-site /admin and /word paths, and refuses everything else", () => {
+    expect(safeNext("/admin/flags?x=1")).toBe("/admin/flags?x=1");
+    expect(safeNext("/word/x")).toBe("/word/x");
+    for (const bad of ["//evil.com", "https://evil.com", "/\\evil.com", "/other", "", undefined, null]) expect(safeNext(bad)).toBe("/admin/flags");
   });
 });
