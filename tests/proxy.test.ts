@@ -22,6 +22,13 @@ describe("proxy", () => {
     expect(cookie).toMatch(/^kosh_admin=s3cret;/);
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/Path=\/admin/);
+    expect(res.cookies.get("kosh_curator")?.value).toBe("1");
+  });
+
+  it("logging out clears the key cookie and the marker", () => {
+    const res = proxy(req("/admin/logout"));
+    expect(res.cookies.get("kosh_admin")?.value).toBe("");
+    expect(res.cookies.get("kosh_curator")?.value).toBe("");
   });
 
   it("redirects a /word page with the key to /admin/word, setting the cookie", () => {

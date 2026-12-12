@@ -9,7 +9,7 @@ import { asParsedSense, collectXrefTargets, nfdNormalize } from "@/lib/mahan-kos
 import { entryLink, secondaryGloss, splitPointerRows } from "@/lib/definition-display";
 import { parseMkPointer } from "@/lib/padarth/mk-pointer";
 import { homographMark, seeTargets, splitShackleGloss } from "@/lib/shackle-display";
-import { curatorDb, isCurator, isPublicOrigin } from "@/lib/curator";
+import { curatorDb, curatorRedirectScript, isCurator, isPublicOrigin } from "@/lib/curator";
 import { curatorHref } from "@/lib/curator-href";
 import { DEFINITION_COLUMNS, fetchFormOf, fetchMorphVariants, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
 import { ProvenanceBadge } from "@/components/word/ProvenanceBadge";
@@ -384,6 +384,8 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
 
   return (
     <div style={{ maxWidth: "860px", margin: "0 auto", padding: "3rem 1.5rem" }}>
+      {/* Signed in as curator (/admin/login): this page is CDN-cached and can't see the httpOnly key, so hop to the curator copy. */}
+      {!curator && <script dangerouslySetInnerHTML={{ __html: curatorRedirectScript() }} />}
 
       {/* ── Back nav ── */}
       <a href="/" style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.875rem", color: "var(--text-secondary)", textDecoration: "none", display: "inline-block", marginBottom: "2rem" }}>
