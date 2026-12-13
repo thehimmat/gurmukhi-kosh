@@ -25,7 +25,7 @@ export type FormOfGroup = {
 };
 
 // Shackle, Signs and abbreviations, pp. xxvii-xxx.
-const CONTEXT_PHRASE: Record<string, string> = {
+export const CONTEXT_PHRASE: Record<string, string> = {
   a: "only as alliterative form",
   d: "only in the Dakhana style",
   r: "only in rhyme",
