@@ -9,8 +9,8 @@ export type SiblingFormRow = {
   source_code: string | null;
   label_raw: string | null;
   /** word_forms.features; `headword: true` marks the source's own stem row. */
-  features?: { headword?: boolean } | null;
-  words: { gurmukhi: string } | null;
+  features?: Record<string, unknown> | null;
+  words: { gurmukhi: string; frequency?: number | null } | null;
 };
 
 export type MorphVariant = {

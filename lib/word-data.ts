@@ -56,6 +56,15 @@ export async function fetchMorphVariants(
   word: string,
   db: SupabaseClient = supabase,
 ): Promise<MorphVariant[]> {
+  return toMorphVariants(await fetchFormRows(wordId, db), word);
+}
+
+/**
+ * Every source-asserted form row of every lexeme the word belongs to (the word
+ * itself included), with each spelling's corpus frequency. The flat related-forms
+ * list and the forms table (#455) are both built from these.
+ */
+export async function fetchFormRows(wordId: number, db: SupabaseClient = supabase): Promise<SiblingFormRow[]> {
   const { data: memberships } = await db
     .from("word_forms")
     .select("lexeme_id")
@@ -68,11 +77,11 @@ export async function fetchMorphVariants(
 
   const { data: formRows } = await db
     .from("word_forms")
-    .select("source_code, label_raw, features, words(gurmukhi)")
+    .select("source_code, label_raw, features, words(gurmukhi, frequency)")
     .in("lexeme_id", lexemeIds)
     .not("source_code", "is", null)
     .order("id", { ascending: true });
-  return toMorphVariants((formRows ?? []) as unknown as SiblingFormRow[], word);
+  return (formRows ?? []) as unknown as SiblingFormRow[];
 }
 
 /**

@@ -11,7 +11,10 @@ import { parseMkPointer } from "@/lib/padarth/mk-pointer";
 import { homographMark, seeTargets, splitShackleGloss } from "@/lib/shackle-display";
 import { curatorDb, curatorRedirectScript, isCurator, isPublicOrigin } from "@/lib/curator";
 import { curatorHref } from "@/lib/curator-href";
-import { DEFINITION_COLUMNS, fetchFormOf, fetchMorphVariants, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
+import FormsTable from "@/components/word/FormsTable";
+import { buildFormsTable } from "@/lib/forms-table";
+import { toMorphVariants } from "@/lib/morph-variants";
+import { DEFINITION_COLUMNS, fetchFormOf, fetchFormRows, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
 import { ProvenanceBadge } from "@/components/word/ProvenanceBadge";
 import { ParsedSenseChips } from "@/components/word/ParsedSenseChips";
 import { TabNav } from "@/components/word/TabNav";
@@ -174,7 +177,7 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
 
   // Sibling inflected forms (overview) and the Usage tab's data need only the
   // word id, so they join this batch rather than waiting for it (#201).
-  const [defsResult, etymResult, occsResult, examplesResult, corpusStatsResult, morphForms, formOf, usageData, dictLinks] = await Promise.all([
+  const [defsResult, etymResult, occsResult, examplesResult, corpusStatsResult, formRows, formOf, usageData, dictLinks] = await Promise.all([
     // Definitions with source info (parsed = structured Mahan Kosh layer, #34)
     needsDefs
       ? db
@@ -235,7 +238,7 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
     // Sibling inflected forms, across every lexeme this word belongs to, from
     // source-asserted memberships only (lib/word-data.ts — shared with the JSON
     // API). Each label is the source's own wording.
-    needsForms ? fetchMorphVariants(wordId, word, db) : Promise.resolve([]),
+    needsForms ? fetchFormRows(wordId, db) : Promise.resolve([]),
     needsForms ? fetchFormOf(wordId, db) : Promise.resolve([]),
 
     // Usage tab: common phrases (bigrams) + statistical collocations + writer
@@ -245,6 +248,18 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
     // Dictionaries tab (curator only): every dictionary entry linked to the word (089, 092).
     curator && tab === "dictionaries" ? fetchDictEntryLinks(db, wordId) : Promise.resolve([]),
   ]);
+
+  // Sibling forms: the flat list (fallback) and the paradigm table (#455), both
+  // from the same source-asserted rows.
+  const morphForms = toMorphVariants(formRows, word);
+  const formsTable = buildFormsTable(
+    formRows.flatMap((r) =>
+      r.words?.gurmukhi
+        ? [{ gurmukhi: r.words.gurmukhi, labelRaw: r.label_raw, features: r.features ?? null, frequency: r.words.frequency ?? null }]
+        : [],
+    ),
+    word,
+  );
 
   const definitions = (defsResult.data ?? []) as unknown as DefinitionWithSource[];
   const etymology = (etymResult.data ?? []) as Etymology[];
@@ -493,7 +508,14 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
         </section>
       )}
 
-      {tab === "overview" && morphForms.length > 0 && (
+      {tab === "overview" && morphForms.length > 0 && formsTable.hasGrid && (
+        <section style={{ marginBottom: "2rem" }}>
+          <SectionHeading>Forms</SectionHeading>
+          <FormsTable model={formsTable} />
+        </section>
+      )}
+
+      {tab === "overview" && morphForms.length > 0 && !formsTable.hasGrid && (
         <section style={{ marginBottom: "2rem" }}>
           <SectionHeading>Forms</SectionHeading>
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
