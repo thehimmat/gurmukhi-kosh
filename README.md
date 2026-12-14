@@ -21,6 +21,8 @@ word-by-word reference that makes Gurbani readable for learners, not just search
 Next.js (App Router), TypeScript, Tailwind CSS, backed by a Postgres (Supabase) database. An
 ingestion pipeline builds the corpus and dictionary tables from public Gurbani data sources.
 
+Claude can search the dictionaries through an MCP server at `/mcp/<token>`. See [docs/mcp.md](docs/mcp.md).
+
 ## Run locally
 
 ```bash
