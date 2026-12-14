@@ -68,7 +68,7 @@ export async function fetchMorphVariants(
 
   const { data: formRows } = await db
     .from("word_forms")
-    .select("source_code, label_raw, words(gurmukhi)")
+    .select("source_code, label_raw, features, words(gurmukhi)")
     .in("lexeme_id", lexemeIds)
     .not("source_code", "is", null)
     .order("id", { ascending: true });

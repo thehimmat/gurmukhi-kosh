@@ -509,14 +509,17 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
                 style={{ color: "var(--accent)", textDecoration: "none", fontSize: "1.1rem" }}
               >
                 {f.gurmukhi}
-                {f.label && (
+                {(f.label || f.isHeadword) && (
                   <span style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.75rem", color: "var(--text-secondary)", marginLeft: "0.3rem" }}>
-                    {f.label}
+                    {f.label || "stem"}
                   </span>
                 )}
               </a>
             ))}
           </div>
+          <p style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.78rem", color: "var(--text-secondary)", margin: "0.6rem 0 0" }}>
+            Forms recorded by a source (such as Shackle&rsquo;s Guru Nanak Glossary). Not a complete paradigm, and not every form found in the corpus.
+          </p>
         </section>
       )}
 
