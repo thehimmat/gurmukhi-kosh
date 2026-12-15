@@ -5,12 +5,12 @@ Companion to [predicted-forms-pilot.md](predicted-forms-pilot.md). The pilot che
 ## Method
 
 - Lexemes: every Shackle headword the classifier can place in a class the generator knows. 726 lexemes qualify; 428 more get no predictions (feminine nouns, -ai verbs, AIII adjectives and other pronouns; see #463).
-- Sample: per class, the 12 least frequent lexemes plus 14 spread evenly over the rest by frequency (fewer where a class has fewer lexemes). 177 lexemes in all; 98 of them have a corpus frequency under 10. ਸਭੁ is the only pronominal lexeme, so its class has one lexeme.
+- Sample: per class, the 12 least frequent lexemes plus 14 spread evenly over the rest by frequency (fewer where a class has fewer lexemes). 177 lexemes in all; 113 of them have a corpus frequency under 10. ਸਭੁ is the only pronominal lexeme, so its class has one lexeme.
 - Prediction: `generatePredictions` exactly as the word page runs it, 4,657 (form, cell) pairs.
 - Attestation: a predicted form counts as attested if its spelling (or a spelling variant) occurs in SGGS, Bhai Gurdas, Dasam or Sarbloh, using the same `fetchAttestation` as the page. As in the pilot this is attestation by spelling, not by grammatical function, so homographs inflate it.
 - Recorded but unpredicted: forms Shackle itself records for the lexeme that no rule produced.
 - Suffix gaps: corpus words (3 or more tokens) that start with a sampled stem and that neither a rule nor Shackle accounts for, grouped by what follows the stem. This is a search for missing rules, and it also catches unrelated words that share letters.
-- Script: `pipeline/predicted-forms/trial.ts` (read-only). Re-run with `npx tsx pipeline/predicted-forms/trial.ts --out=trial.json`; the logic it uses is unit tested in `tests/predicted-forms-trial.test.ts`.
+- Script: `pipeline/predicted-forms/trial.ts` (read-only). Re-run with `npm run trial:predicted-forms -- --out=trial.json`; the logic it uses is unit tested in `tests/predicted-forms-trial.test.ts`.
 
 ## How to read the rates
 
