@@ -71,7 +71,7 @@ describe("predicted forms in the table", () => {
     expect(t.rulesUsed.find((r) => r.id === "V-PR-VL-1S")!.cite).toEqual({ section: "051", page: 43 });
   });
   it("leave a lexeme with an unknown class exactly as recorded", () => {
-    const lai = rows(40, 3, "ਲੈ", [["ਲੈ", "abs."]]);
+    const lai = rows(40, 3, "ਕੈ", [["ਕੈ", "abs."]]);
     const preds = new Map(predictionInputs(lai, grammar).map((i) => [i.lexemeId, generatePredictions(i)]));
     const a = buildFormsTables(lai, grammar, undefined, preds)[0];
     const b = buildFormsTables(lai, grammar)[0];
