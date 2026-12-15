@@ -403,7 +403,7 @@ The trial was re-run with the Viakaran-sourced rules added (`npm run trial:predi
 | After (SLS and Viakaran rules) | 6,678 | 2,507 | 37.5% |
 | Of which pairs a Viakaran rule produced | 1,286 | 201 | 15.6% |
 
-The overall rate falls because the Viakaran endings are rare, not because they are wrong: the SLS paradigm cells are unchanged, and the 1,286 new pairs are mostly low-frequency variants (a Viakaran noun plural -ah/-an/-ani is attested for 12 to 19 of 26 sampled nouns, the -gu/-gi/-go futures for 0 to 2 of 26). Attested forms rise by 176. Per class: noun-m1 64% to 43%, verb-consonant 24% to 20%, verb-vowel 25% to 23%, ਸਭੁ 100% to 94%.
+The overall rate falls because the Viakaran endings are rare, not because they are wrong: the SLS paradigm cells are unchanged, and the 1,286 new pairs are mostly low-frequency variants (Viakaran noun plurals: 12 of 52 direct and 19 of 78 oblique pairs attested; the -gu/-gi/-go futures: 2 of 104 pairs). Attested forms rise by 176. Per class: noun-m1 64% to 43%, verb-consonant 24% to 20%, verb-vowel 25% to 23%, ਸਭੁ 100% to 94%.
 
 Attested but unpredicted: the noun-m1 suffix gap `-ਨ` (ਨੇਤ੍ਰਨ, 6 forms, 199 tokens) is closed; no other row of the top-40 gap table changed (one row at the cut-off, noun-m2 `-ਿ`, entered). Checked directly against the corpus: ਮਨਹਿ (98 tokens) is now predicted for ਮਨੁ (oblique singular, by N-M1-VK-SO, and in the direct, locative and ablative cells), ਕੀਅਉ (13) for ਕਰਿ, ਦੀਅਉ (9) for ਦੇ, ਭਇਅ (1) for ਹੋਇ, ਸਭਸੈ (28) as a Viakaran oblique beside SLS's locative reading.
 
