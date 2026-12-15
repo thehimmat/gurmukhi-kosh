@@ -21,7 +21,7 @@ Read from the SLS scan (Shackle 1983, clean searchable v3), page images, not the
 | ਨਾਉ plural oblique | 141 p.89 | the mark after ਨਾਵ is too small to read (ਨਾਵਾਂ or ਨਾਵ with a bindi); the Glossary records ਨਾਵਾ, which is not an SLS citation |
 | IV plural direct and oblique (ਦੇਹ) | 142 p.90 | a raised mark after ਦੇਹ that could be ਿ or a nasal; not legible |
 | ਜੀਉ type (-īu) | 090, 141 | SLS prints only ਨਾਉ; extending to ਜੀਉ would be analogy |
-| f. V and f. VII ambiguity for headwords in -ī | 142 p.90 heading | SLS says declension V can have sd in -ī; plural then -īṁ (V) or -īāṁ (VII). Both are not predicted, VII only, with a note on each rule |
+| f. V and f. VII ambiguity for headwords in -ī | 142 p.90 heading | the heading of V says its nouns may end in -ī (plural -īṁ), so a feminine in -ī may follow V or VII. Headwords in -ī are predicted as VII only, and each VII rule carries a note saying so |
 | f. VIII (abstract nouns in -ā) | 142 p.91 | indeclinable: nothing to predict, classified with a reason |
 | AIII beyond -ī | 150 p.95 | SLS says "mostly" in -ī; no other ending is stated |
 | ਲੈ and ਪੈ persons other than 3s, 3p, and ਲੈ/ਪੈ future and participles | 151 p.95 | SLS prints no other forms; the regular rules are not applied to an irregular stem |
