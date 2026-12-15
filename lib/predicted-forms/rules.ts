@@ -17,6 +17,13 @@ export type Cls =
   | "noun-m1"
   | "noun-m2"
   | "noun-m3"
+  | "noun-m1-au"
+  | "noun-f4"
+  | "noun-f5"
+  | "noun-f6"
+  | "noun-f7"
+  | "adj-aiii"
+  | "verb-ai"
   | "adj-ai"
   | "adj-aii"
   | "pron-sabh";
@@ -189,10 +196,10 @@ add("V-GER-VL", "Gerundive, vowel stem with -v-", "180", 116, V, "long", vf("Ger
 add("V-GER-VS", "Gerundive, vowel stem without -v-", "180", 116, V, "short", vf("Gerundive"), ["ਣਾ"], { nVariant: true });
 
 // ---- Nouns, masculine (090 p.62, 110 p.72, 120 p.78, 141 pp.88-89). Feminine nouns are not yet covered.
-const N = (n: string, k: string) => `${n}, masculine ${k}`;
-const noun = (cls: Cls, k: string, rows: [string, CaseRow, Num, string[], string, number, RuleKind?, string?][]) => {
+const N = (n: string, k: string, g = "masculine") => `${n}, ${g} ${k}`;
+const noun = (cls: Cls, k: string, rows: [string, CaseRow, Num, string[], string, number, RuleKind?, string?][], g = "masculine") => {
   for (const [id, row, num, endings, section, page, kind, note] of rows)
-    add(`N-${id}`, N(`${row} ${num === "s" ? "singular" : "plural"}`, k), section, page, [cls], "stem", cs(row, null, num), endings, { kind, note });
+    add(`N-${id}`, N(`${row} ${num === "s" ? "singular" : "plural"}`, k, g), section, page, [cls], "stem", cs(row, null, num), endings, { kind, note });
 };
 noun("noun-m1", "declension I (ਮਨੁ)", [
   ["M1-SD", "Direct", "s", ["ੁ", "ੋ"], "141", 88],
@@ -281,6 +288,65 @@ sabh("MDS", "Direct", "m", "s", ["ੁ"], "022", 27);
 sabh("MDSE", "Direct", "m", "s", ["ੋ"], "163", 105, "emphatic");
 sabh("FDS", "Direct", "f", "s", [""], "032", 32);
 sabh("FDSE", "Direct", "f", "s", ["ਾ"], "163", 105, "emphatic");
+
+// ---- #463: classes added after the pilot. Each rule was read off the SLS page image.
+// Masculine I in -āu (141 p.89): ਨਾਉ. The plural oblique mark is not legible and the vocative
+// does not occur (SLS), so neither is encoded. ਜੀਉ is not printed by SLS and stays unclassified.
+noun("noun-m1-au", "declension I in -āu (ਨਾਉ)", [
+  ["M1AU-SD", "Direct", "s", ["ਉ"], "141", 89],
+  ["M1AU-SO", "Oblique", "s", ["ਵ", "ਵੈ"], "141", 89],
+  ["M1AU-SL", "Locative", "s", ["ਇ", "ਏ", "ਈ"], "141", 89],
+  ["M1AU-SA", "Ablative", "s", ["ਵਹੁ"], "141", 89],
+  ["M1AU-PD", "Direct", "p", ["ਵ"], "141", 89],
+  ["M1AU-PL", "Locative", "p", ["ਈਂ|ਈ"], "141", 89],
+]);
+// Feminine declensions (142 pp.90-91). The raised mark after the plural direct and oblique of IV
+// is not legible, so those cells are left out. VIII (abstract nouns in -ā) is indeclinable.
+noun("noun-f4", "declension IV (ਦੇਹ)", [
+  ["F4-SD", "Direct", "s", [""], "142", 90],
+  ["F4-SO", "Oblique", "s", [""], "142", 90],
+  ["F4-SL", "Locative", "s", ["ਿ", "ੈ"], "142", 90],
+  ["F4-SV", "Vocative", "s", ["ੇ"], "142", 90],
+  ["F4-SA", "Ablative", "s", ["ਹੁ"], "142", 90],
+  ["F4-PL", "Locative", "p", ["ੀਂ|ੀ"], "142", 90],
+], "feminine");
+noun("noun-f5", "declension V (ਰਾਤਿ)", [
+  ["F5-SD", "Direct", "s", ["ਿ"], "142", 90],
+  ["F5-SO", "Oblique", "s", ["ਿ"], "142", 90],
+  ["F5-SL", "Locative", "s", ["ਿ"], "142", 90],
+  ["F5-PD", "Direct", "p", ["ੀਂ|ੀ"], "142", 90],
+  ["F5-PO", "Oblique", "p", ["ੀਂ|ੀ"], "142", 90],
+  ["F5-PL", "Locative", "p", ["ੀਂ|ੀ"], "142", 90],
+], "feminine");
+noun("noun-f6", "declension VI (ਵਸਤੁ)", [
+  ["F6-SD", "Direct", "s", ["ੁ"], "142", 90],
+  ["F6-SO", "Oblique", "s", ["ੁ"], "142", 90],
+  ["F6-PD", "Direct", "p", ["ੂ"], "142", 90],
+  ["F6-PO", "Oblique", "p", ["ੂ"], "142", 90],
+], "feminine");
+const f7Note = "a feminine in -ī may instead follow declension V (plural -īṁ): SLS 142 p.90 heading";
+noun("noun-f7", "declension VII (ਸਖੀ)", [
+  ["F7-SD", "Direct", "s", ["ੀ"], "142", 91, "standard", f7Note],
+  ["F7-SO", "Oblique", "s", ["ੀ"], "142", 91, "standard", f7Note],
+  ["F7-SL", "Locative", "s", ["ੀ"], "142", 91, "standard", f7Note],
+  ["F7-SV", "Vocative", "s", ["ੀ", "ੀਏ"], "142", 91, "standard", f7Note],
+  ["F7-PD", "Direct", "p", ["ੀਆ"], "142", 91, "standard", f7Note],
+  ["F7-PO", "Oblique", "p", ["ੀਆ"], "142", 91, "standard", f7Note],
+  ["F7-PL", "Locative", "p", ["ੀਈਂ|ੀਈ"], "142", 91, "standard", f7Note],
+  ["F7-PV", "Vocative", "p", ["ੀਹੋ"], "142", 91, "standard", f7Note],
+], "feminine");
+
+// AIII (150 p.95): adjectives "mostly ending in -ī" are not inflected, so every cell is the headword.
+for (const [row, g, num] of (["Direct", "Oblique", "Locative"] as CaseRow[]).flatMap((r) => (["m", "f"] as Gender[]).flatMap((g) => (["s", "p"] as Num[]).map((n) => [r, g, n] as const))))
+  add(`A-AIII-${row[0]}${g.toUpperCase()}${num.toUpperCase()}`, `${row} ${g === "m" ? "masculine" : "feminine"} ${num === "s" ? "singular" : "plural"}, adjective AIII (no change)`, "150", 95, ["adj-aiii"], "stem", cs(row, g, num), ["ੀ"]);
+
+// -ai verbs (151 p.95): SLS says there is ਲੈ and "one other", ਪੈ. Only the present 3s and 3p are printed.
+const AIV = (id: string, who: string, p: 3, n: Num, endings: string[], only: string) =>
+  add(`V-AI-${id}`, `Present ${p}${n}, ${who} (-ai stem)`, "151", 95, ["verb-ai"], "stem", fin("Present", p, n), endings, { onlyFor: [only] });
+AIV("LAI-3S", "ਲੈ", 3, "s", ["ਏ", "ੇਇ"], "ਲੈ");
+AIV("LAI-3P", "ਲੈ", 3, "p", ["ੈਨ੍ਹਿ", "ਵਹਿ", "ੇਹਿ"], "ਲੈ");
+AIV("PAI-3S", "ਪੈ", 3, "s", ["ਾਇ", "ਵੈ"], "ਪੈ");
+AIV("PAI-3P", "ਪੈ", 3, "p", ["ਾਹਿ", "ਵਹਿ"], "ਪੈ");
 
 export const RULES: readonly Rule[] = rules;
 

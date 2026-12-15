@@ -31,10 +31,10 @@ describe("lexeme class from the headword (verbs in the absolutive)", () => {
     expect(classifyLexeme({ headword: "ਪੀ", kind: "verb", genders: [] })).toMatchObject({ cls: "verb-vowel", stem: "ਪੀ" });
     expect(classifyLexeme({ headword: "ਦੇ", kind: "verb", genders: [] })).toMatchObject({ cls: "verb-vowel", stem: "ਦੇ" });
   });
-  it("-ai stems (SLS 151) and unrecognised shapes get no predictions, with a reason", () => {
-    const lai = classifyLexeme({ headword: "ਲੈ", kind: "verb", genders: [] });
-    expect(lai.cls).toBeNull();
-    expect(lai.reason).toMatch(/151/);
+  it("-ai stems (SLS 151) other than ਲੈ and ਪੈ, and unrecognised shapes, get no predictions, with a reason", () => {
+    const other = classifyLexeme({ headword: "ਕੈ", kind: "verb", genders: [] });
+    expect(other.cls).toBeNull();
+    expect(other.reason).toMatch(/151/);
     expect(classifyLexeme({ headword: "ਕਰ", kind: "verb", genders: [] }).cls).toBeNull();
   });
   it("nouns need one stated gender; masculine declension follows the final vowel", () => {
@@ -42,15 +42,16 @@ describe("lexeme class from the headword (verbs in the absolutive)", () => {
     expect(classifyLexeme({ headword: "ਮੰਗਤਾ", kind: "noun", genders: ["m"] }).cls).toBe("noun-m2");
     expect(classifyLexeme({ headword: "ਪਾਪੀ", kind: "noun", genders: ["m"] }).cls).toBe("noun-m3");
     expect(classifyLexeme({ headword: "ਮਨੁ", kind: "noun", genders: [] }).cls).toBeNull();
-    expect(classifyLexeme({ headword: "ਨਾਰੀ", kind: "noun", genders: ["f"] }).cls).toBeNull();
-    expect(classifyLexeme({ headword: "ਨਾਉ", kind: "noun", genders: ["m"] }).cls).toBeNull();
+    expect(classifyLexeme({ headword: "ਮਨੁ", kind: "noun", genders: ["m", "f"] }).cls).toBeNull();
+    expect(classifyLexeme({ headword: "ਪਿਤਾ", kind: "noun", genders: ["m"] }).cls).toBe("noun-m2");
   });
   it("adjectives: AI in -u, AII in -aa; ਸਭੁ is the pronominal adjective whatever Shackle's pos says", () => {
     expect(classifyLexeme({ headword: "ਨਿਰਮਲੁ", kind: "adjective", genders: [] }).cls).toBe("adj-ai");
     expect(classifyLexeme({ headword: "ਕੂੜਾ", kind: "adjective", genders: [] }).cls).toBe("adj-aii");
     expect(classifyLexeme({ headword: "ਸਭੁ", kind: "adjective", genders: [] }).cls).toBe("pron-sabh");
     expect(classifyLexeme({ headword: "ਸਭੁ", kind: "other", genders: [] }).cls).toBe("pron-sabh");
-    expect(classifyLexeme({ headword: "ਪਾਪੀ", kind: "adjective", genders: [] }).cls).toBeNull();
+    expect(classifyLexeme({ headword: "ਪਾਪੀ", kind: "adjective", genders: [] }).cls).toBe("adj-aiii");
+    expect(classifyLexeme({ headword: "ਅਗਮ", kind: "adjective", genders: [] }).cls).toBeNull();
   });
 });
 
