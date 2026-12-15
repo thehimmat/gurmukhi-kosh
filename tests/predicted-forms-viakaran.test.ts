@@ -33,6 +33,11 @@ describe("Viakaran cross-check data", () => {
     }
   });
 
+  it("records the encoded extras exactly for the families that have Viakaran-sourced rules", () => {
+    const withVk = new Set(RULES.filter((r) => r.source === "viakaran").map((r) => familyOf(r.id)));
+    for (const [f, v] of Object.entries(VIAKARAN)) expect(!!v.encoded, f).toBe(withVk.has(f));
+  });
+
   it("derives families from rule ids", () => {
     expect(familyOf("N-M1-SD")).toBe("N-M1");
     expect(familyOf("N-M1AU-SO")).toBe("N-M1AU");

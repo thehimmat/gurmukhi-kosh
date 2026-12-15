@@ -2,7 +2,9 @@
 
 The rules in `lib/predicted-forms/rules.ts` come from Shackle, *An Introduction to the Sacred Language of the Sikhs* (SLS). This note checks them against Sahib Singh, *Gurbani Viakaran*, an independent scholar working from the same text. Pages are book pages of the clean scan (PDF page equals book page). Each family's verdict is also data in `lib/predicted-forms/viakaran.ts`, with a test that every rule family has one.
 
-Nothing here changes a rule. Where Viakaran differs the difference is listed for the user and the rule stays as SLS gives it (conflicts go to the user; unattested is not wrong; recorded forms always win).
+**Update (#469).** The endings below that Viakaran prints and SLS does not are now encoded as separate rules with `source: "viakaran"` (the Viakaran page is the citation, `cite.section` is empty). They never replace or merge into an SLS rule: a form only Viakaran predicts is marked "V" in the table and cited to "Sahib Singh, Gurbani Viakaran p.N; not in SLS", and where both predict a form the cell cites both. Each ending was checked on the page image first. What is still unencoded is named in the `encoded` field of each family in `lib/predicted-forms/viakaran.ts` and in "Candidate missing rules" below. The text of this note before that section describes the state at #461.
+
+Nothing here changes an SLS rule. Where Viakaran differs the difference is listed for the user and the rule stays as SLS gives it (conflicts go to the user; unattested is not wrong; recorded forms always win).
 
 ## How the comparison works
 
@@ -52,9 +54,25 @@ Table cells in the text layer are garbled, so the glyph tables were read from pa
 4. **N-M3 plural direct.** Viakaran p.127 gives kartā plural -e, -ī and -aṇi for -ī nouns. SLS has the direct plural unchanged and -īī only as a locative. Read from the text layer only.
 5. **ਜੀਉ type (N-M1AU).** Viakaran p.111 shows these with -a (ਜੀਅ, ਪ੍ਰਿਅ), not the -v- of ਨਾਉ. That supports keeping ਜੀਉ unclassified and encoding it as its own type, not extending ਨਾਉ.
 
-## Candidate missing rules Viakaran supports (not encoded)
+## Encoded in #469 (Viakaran-sourced)
 
-Listed, not added (adding a rule from Viakaran is a separate decision):
+| Family | Endings | Viakaran page (image read) |
+|---|---|---|
+| N-M1 | singular -ahi (direct, oblique, locative, ablative); plural -ah, -an (direct), -ah, -an, -ani (oblique), -ah, -hu (locative), -hu (ablative, vocative) | 62-63 |
+| ਸਭੁ | ਸਭਸੁ and ਸਭਸੈ (oblique), ਸਭਿ and ਸਭਨੀ (direct plural), ਸਭਨਾ (oblique plural), ਸਭਾਹੂੰ (ablative plural) | 204 |
+| Present | 3s -i; 3p -ah, -ahe, -ni; 2s -si, -ahe; 1p -ahi, -hā | 216 |
+| Passive | present 3p -iahi, -ianhi/-iani; 3s -ijai; imperative 3s -iau | 273, 275, 276 |
+| Future | 3s, 2s -si; 1s -ugo, -ihau; 3s -bo; -gu, -gi (verbs other than ਹੋਇ), -go | 252, 253, 257, 262 |
+| Past participle | -iau (consonant stems); ਕੀਅਉ ਦੀਅਉ ਪੀਅਉ; plural ਭਇਅ ਗਇਅ | 252 |
+| Imperative | 3s -au (ਜਲਉ) | 275 |
+
+Two label differences are kept as Viakaran prints them, not merged: ਸਭਸੈ is an Oblique (Viakaran lists it under sampradān and sambandh) while SLS p.105 reads a locative, and ਸਭਨੀ is a direct plural (kartā) in Viakaran, a locative in SLS. The page shows both.
+
+Not encoded because the page was unclear or it is a labelling difference, not an ending: the -ī plural of masculine -ī nouns, the -ai kartā label, plural adhikaraṇ -ahi (ਨੈਨਹਿ, example only, not in the mark list), -hī present forms, ਮਿਲਬੋ (printed without the matra), the passive ਫੜੀਅਗੁ, and imperative 2p.
+
+## Candidate missing rules Viakaran supports (not encoded at #461; most now are, see above)
+
+Listed, not added at the time (adding a rule from Viakaran was a separate decision):
 
 - Noun I: -ahi in every singular case; plural -ah, -hu, -an, -ani. This is the pilot's most common unpredicted form (ਮਨਹਿ, 98 tokens).
 - Present tense: 3s -i, 3p -ah/-ahe/-ni/-hī, 2s -si/-ahe/-hī, 1p -ahi/-hā.

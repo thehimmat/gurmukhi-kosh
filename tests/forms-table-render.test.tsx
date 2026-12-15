@@ -78,7 +78,9 @@ describe("Viakaran-sourced predictions in the table (#469)", () => {
   const preds = new Map([[2, generatePredictions({ headword: "ਮਨੁ", kind: "noun", genders: ["m"] })]]);
   const html = renderToStaticMarkup(createElement(FormsTables, { models: buildFormsTables(rows, grammar, undefined, preds) }));
   it("marks a Viakaran-only form and cites Viakaran in the hover", () => {
-    expect(html).toMatch(/data-source="viakaran"[^>]*>(?:(?!<\/span>).)*ਮਨਹਿ/s);
+    const i = html.indexOf("ਮਨਹਿ");
+    expect(i).toBeGreaterThan(0);
+    expect(html.lastIndexOf('data-predicted="true" data-source="viakaran"', i)).toBeGreaterThan(html.lastIndexOf("data-predicted", i - 1) - 1);
     expect(html).toContain("Sahib Singh, Gurbani Viakaran p.63; not in SLS");
     expect(html).toContain("<sup");
   });

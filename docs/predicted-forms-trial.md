@@ -392,3 +392,19 @@ Reading it:
 - Findings are recorded as flags here and in follow-up issues. They are not encoded, because several (the -o variants, the -iyo participle) turn on SLS passages that need to be read first.
 - Turned down: lowering or hiding low-rate predictions on the page. The rule that fills an empty cell is still SLS's; the page already marks them predicted.
 - Open: the suffix-gap list is a lead generator, not a measurement. A tighter version would join to occurrence positions to see whether a stem-sharing word is the same lexeme.
+
+## After #469: Viakaran-sourced rules (same 281 lexemes)
+
+The trial was re-run with the Viakaran-sourced rules added (`npm run trial:predicted-forms`, same sample as before).
+
+| | Predicted (form, cell) pairs | Attested | Rate |
+|---|---|---|---|
+| Before (SLS rules only) | 5,450 | 2,331 | 42.8% |
+| After (SLS and Viakaran rules) | 6,678 | 2,507 | 37.5% |
+| Of which pairs a Viakaran rule produced | 1,286 | 201 | 15.6% |
+
+The overall rate falls because the Viakaran endings are rare, not because they are wrong: the SLS paradigm cells are unchanged, and the 1,286 new pairs are mostly low-frequency variants (a Viakaran noun plural -ah/-an/-ani is attested for 12 to 19 of 26 sampled nouns, the -gu/-gi/-go futures for 0 to 2 of 26). Attested forms rise by 176. Per class: noun-m1 64% to 43%, verb-consonant 24% to 20%, verb-vowel 25% to 23%, ਸਭੁ 100% to 94%.
+
+Attested but unpredicted: the noun-m1 suffix gap `-ਨ` (ਨੇਤ੍ਰਨ, 6 forms, 199 tokens) is closed; no other row of the top-40 gap table changed (one row at the cut-off, noun-m2 `-ਿ`, entered). Checked directly against the corpus: ਮਨਹਿ (98 tokens) is now predicted for ਮਨੁ (oblique singular, by N-M1-VK-SO, and in the direct, locative and ablative cells), ਕੀਅਉ (13) for ਕਰਿ, ਦੀਅਉ (9) for ਦੇ, ਭਇਅ (1) for ਹੋਇ, ਸਭਸੈ (28) as a Viakaran oblique beside SLS's locative reading.
+
+A form predicted by a Viakaran rule is a candidate, labelled with its Viakaran page. It is not an SLS claim, and unattested does not mean wrong.
