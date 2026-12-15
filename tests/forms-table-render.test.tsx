@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import FormsTables from "../components/word/FormsTable";
 import { buildFormsTables } from "../lib/forms-table";
+import { generatePredictions } from "../lib/predicted-forms/generate";
 
 // Server-render smoke test: the table markup for a small adjective, no browser needed.
 describe("FormsTables render", () => {
@@ -33,5 +34,37 @@ describe("FormsTables render", () => {
     expect(html).toContain("Ablative");
     expect(html).not.toContain("as pronoun");
     expect(html).not.toContain("All slots");
+  });
+});
+
+describe("FormsTables render with predicted forms (#460)", () => {
+  const rows = [
+    { gurmukhi: "ਹੋਇ", lexemeId: 1, labelRaw: null, features: { headword: true, definition_id: 3 }, frequency: null },
+    { gurmukhi: "ਹੋਇ", lexemeId: 1, labelRaw: "pres. 3s.", features: { shackle_tags: ["pres.", "3s."], definition_id: 3 }, frequency: 2472 },
+  ];
+  const grammar = new Map([[3, { pos: "intransitive verb", gender: null as string | null }]]);
+  const preds = new Map([[1, generatePredictions({ headword: "ਹੋਇ", kind: "verb", genders: [] })]]);
+  const att = new Map([
+    ["ਹੋਵਾ", { total: 18, bySource: { 1: 18 }, spellings: ["ਹੋਵਾ", "ਹੋਵਾਂ"] }],
+    ["ਹੋਵਹ", { total: 0, bySource: {}, spellings: [] }],
+  ]);
+  const html = renderToStaticMarkup(createElement(FormsTables, { models: buildFormsTables(rows, grammar, undefined, preds, att) }));
+
+  it("marks predicted forms apart from recorded ones, with rule, page and counts on hover", () => {
+    expect(html).toContain('data-predicted="true"');
+    expect(html).toContain("Predicted, not recorded by Shackle.");
+    expect(html).toContain("SLS §051, p.43");
+    expect(html).toContain("Found 18 times");
+    expect(html).toContain("Not found in the corpus");
+  });
+  it("explains itself: legend, toggle and rule list", () => {
+    expect(html).toContain("Show predicted forms");
+    expect(html).toContain("Rules behind the predicted forms");
+    expect(html).toContain("not a claim that any line uses it");
+  });
+  it("lists the recorded 3s form without the predicted marker", () => {
+    const recorded = html.split('data-predicted="true"').length - 1;
+    expect(recorded).toBeGreaterThan(20);
+    expect(html).toContain("2,472 occurrences of this spelling");
   });
 });

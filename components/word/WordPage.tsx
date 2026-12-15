@@ -12,7 +12,9 @@ import { homographMark, seeTargets, splitShackleGloss } from "@/lib/shackle-disp
 import { curatorDb, curatorRedirectScript, isCurator, isPublicOrigin } from "@/lib/curator";
 import { curatorHref } from "@/lib/curator-href";
 import FormsTables from "@/components/word/FormsTable";
-import { buildFormsTables } from "@/lib/forms-table";
+import { buildFormsTables, predictionInputs } from "@/lib/forms-table";
+import { generatePredictions } from "@/lib/predicted-forms/generate";
+import { fetchAttestation } from "@/lib/predicted-forms/fetch";
 import { toMorphVariants } from "@/lib/morph-variants";
 import { DEFINITION_COLUMNS, fetchFormOf, fetchFormRows, fetchHeadGrammar, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
 import { ProvenanceBadge } from "@/components/word/ProvenanceBadge";
@@ -257,7 +259,11 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
       ? [{ gurmukhi: r.words.gurmukhi, lexemeId: r.lexeme_id, labelRaw: r.label_raw, features: r.features ?? null, frequency: r.words.frequency ?? null }]
       : [],
   );
-  const formsTables = buildFormsTables(tableRows, await fetchHeadGrammar(formRows, db), word);
+  const headGrammar = await fetchHeadGrammar(formRows, db);
+  // Predicted forms (#460): SLS rules fill the cells Shackle does not record, checked against the corpus.
+  const predictions = new Map(predictionInputs(tableRows, headGrammar).map((i) => [i.lexemeId, generatePredictions(i)]));
+  const attestation = await fetchAttestation(db, [...predictions.values()].flat());
+  const formsTables = buildFormsTables(tableRows, headGrammar, word, predictions, attestation);
   const hasFormsGrid = formsTables.some((t) => t.hasGrid);
 
   const definitions = (defsResult.data ?? []) as unknown as DefinitionWithSource[];
