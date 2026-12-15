@@ -1,0 +1,46 @@
+// Which paradigm a lexeme follows, from what Shackle already records about it:
+// the headword (verbs in the absolutive, nouns in the direct singular, adjectives in
+// the masculine direct singular: SLS/Glossary preface p. vi), its part of speech and
+// its gender. Nothing is guessed: a word whose class cannot be fixed gets no predictions.
+
+import type { Cls } from "./rules";
+
+export type LexemeInput = { headword: string; kind: "verb" | "noun" | "adjective" | "other"; genders: ("m" | "f")[] };
+export type Classified = { cls: Cls; stem: string; reason?: undefined } | { cls: null; stem?: undefined; reason: string };
+
+const MATRAS = "ਾਿੀੁੂੇੈੋੌ";
+const INDEPENDENT = "ਆਇਈਉਊਏਐਓਔ";
+export const endsInVowel = (s: string) => s.length > 0 && (MATRAS.includes(s[s.length - 1]) || INDEPENDENT.includes(s[s.length - 1]));
+
+/** Pronominal adjectives with a paradigm of their own (SLS 163). */
+const PRONOMINAL = new Set(["ਸਭੁ"]);
+
+const none = (reason: string): Classified => ({ cls: null, reason });
+
+export function classifyLexeme(l: LexemeInput): Classified {
+  const h = l.headword.normalize("NFC");
+  const last = h[h.length - 1];
+  if (PRONOMINAL.has(h) && l.kind !== "verb") return { cls: "pron-sabh", stem: h.slice(0, -1) };
+
+  if (l.kind === "verb") {
+    if (last === "ਿ") return { cls: "verb-consonant", stem: h.slice(0, -1) };
+    if (last === "ਇ" && endsInVowel(h.slice(0, -1))) return { cls: "verb-vowel", stem: h.slice(0, -1) };
+    if (last === "ੈ") return none("stem in -ai: special rules (SLS 151), not yet encoded");
+    if ("ਾੀੇੋ".includes(last)) return { cls: "verb-vowel", stem: h };
+    return none("headword is not an absolutive in -i or a bare long vowel");
+  }
+  if (l.kind === "noun") {
+    if (l.genders.length !== 1) return none("gender not stated by the source");
+    if (l.genders[0] !== "m") return none("feminine declensions not yet encoded");
+    if (last === "ੁ") return { cls: "noun-m1", stem: h.slice(0, -1) };
+    if (last === "ਾ") return { cls: "noun-m2", stem: h.slice(0, -1) };
+    if (last === "ੀ") return { cls: "noun-m3", stem: h.slice(0, -1) };
+    return none("masculine noun not in -u, -ā or -ī (ਨਾਉ, ਜੀਉ types not yet encoded)");
+  }
+  if (l.kind === "adjective") {
+    if (last === "ੁ") return { cls: "adj-ai", stem: h.slice(0, -1) };
+    if (last === "ਾ") return { cls: "adj-aii", stem: h.slice(0, -1) };
+    return none("adjective not in -u or -ā (declension AIII is invariable)");
+  }
+  return none("part of speech not covered");
+}

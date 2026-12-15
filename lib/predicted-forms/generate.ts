@@ -1,0 +1,82 @@
+// Generate every paradigm form SLS's rules give a lexeme (#460). Pure: no database. Each
+// predicted form carries the rules that produced it, one entry per paradigm cell, so a
+// spelling that fills two cells (ਹੋਇ: 3s present and 2s imperative) is listed in both.
+
+import { classifyLexeme, endsInVowel, type LexemeInput } from "./classify";
+import { IRREGULAR_PP, RULES, type Cell, type Rule, type RuleRef } from "./rules";
+import { matchKey } from "./spelling";
+
+export type PredictedForm = { form: string; variants: string[]; cell: Cell; rules: RuleRef[] };
+
+const INDEPENDENT_OF: Record<string, string> = { "ਾ": "ਆ", "ਿ": "ਇ", "ੀ": "ਈ", "ੁ": "ਉ", "ੂ": "ਊ", "ੇ": "ਏ", "ੈ": "ਐ", "ੋ": "ਓ", "ੌ": "ਔ" };
+
+/** Append an ending to a base. "~X": a matra after a consonant, the independent letter after a vowel. */
+function join(base: string, ending: string): string {
+  if (!ending.startsWith("~")) return base + ending;
+  const v = ending[1];
+  return base + (endsInVowel(base) ? INDEPENDENT_OF[v] ?? v : v) + ending.slice(2);
+}
+
+function bases(cls: string, stem: string): { stem: string; short: string; long: string; any: string } {
+  const vowel = cls === "verb-vowel";
+  return { stem, short: stem, long: vowel ? stem + "ਵ" : stem, any: stem };
+}
+
+const refOf = (r: Rule): RuleRef => ({ id: r.id, title: r.title, cite: r.cite, kind: r.kind, ...(r.note ? { note: r.note } : {}) });
+
+/** The AII inflection of an irregular participle's msd: -ā to -e, -ī, -īā (SLS 190 p.121), by analogy. */
+function inflectAII(msd: string): [string, string, string] {
+  if (msd.endsWith("ਇਆ") || msd.endsWith("ਿਆ")) {
+    const cut = msd.endsWith("ਇਆ") ? msd.slice(0, -2) : msd.slice(0, -2);
+    const indep = msd.endsWith("ਇਆ");
+    return indep ? [cut + "ਏ", cut + "ਈ", cut + "ਈਆ"] : [cut + "ੇ", cut + "ੀ", cut + "ੀਆ"];
+  }
+  if (msd.endsWith("ਆ")) { const c = msd.slice(0, -1); return [c + "ਏ", c + "ਈ", c + "ਈਆ"]; }
+  const c = msd.slice(0, -1); // final ਾ after a consonant
+  return [c + "ੇ", c + "ੀ", c + "ੀਆ"];
+}
+
+export function generatePredictions(l: LexemeInput): PredictedForm[] {
+  const c = classifyLexeme(l);
+  if (!c.cls) return [];
+  const h = l.headword.normalize("NFC");
+  const b = bases(c.cls, c.stem);
+  const out = new Map<string, PredictedForm>();
+  const put = (form: string, variants: string[], cell: Cell, rule: RuleRef) => {
+    const key = JSON.stringify(cell) + "|" + matchKey(form);
+    const seen = out.get(key);
+    if (!seen) { out.set(key, { form, variants: variants.filter((v) => v !== form), cell, rules: [rule] }); return; }
+    if (!seen.rules.some((r) => r.id === rule.id)) seen.rules.push(rule);
+    for (const v of variants) if (v !== seen.form && !seen.variants.includes(v)) seen.variants.push(v);
+  };
+
+  const irregular = c.cls === "verb-consonant" || c.cls === "verb-vowel" ? IRREGULAR_PP[h] : undefined;
+  for (const r of RULES) {
+    if (!r.classes.includes(c.cls)) continue;
+    if (r.onlyFor && !r.onlyFor.includes(h)) continue;
+    if (r.stemEnds && !c.stem.endsWith(r.stemEnds)) continue;
+    if (irregular && r.id.startsWith("V-PP-REG")) continue;
+    const base = b[r.base];
+    for (const e of r.endings) {
+      const [primary, ...alts] = e.split("|");
+      const form = join(base, primary);
+      const variants = alts.map((a) => join(base, a));
+      if (r.nVariant) variants.push(form.replace(/ਣ(?=[ੁਾ]$)/, "ਨ"));
+      put(form, variants, r.cell, refOf(r));
+    }
+  }
+
+  if (irregular) {
+    const cite = irregular.cite;
+    const ref = (id: string, kind: "standard" | "analogy", title: string, note?: string): RuleRef => ({ id, title, cite, kind, ...(note ? { note } : {}) });
+    for (const msd of irregular.forms) {
+      put(msd, [], { t: "participle", row: "Past", gender: "m", num: "s" }, ref("V-PP-IRR-MSD", "standard", "Past participle msd, irregular (listed by SLS)"));
+      const [mp, fs, fp] = inflectAII(msd);
+      const note = "SLS lists the msd only; the other genders follow the AII pattern (190)";
+      put(mp, [], { t: "participle", row: "Past", gender: "m", num: "p" }, ref("V-PP-IRR-MPD", "analogy", "Past participle mpd, irregular verb", note));
+      put(fs, [], { t: "participle", row: "Past", gender: "f", num: "s" }, ref("V-PP-IRR-FSD", "analogy", "Past participle fsd, irregular verb", note));
+      put(fp, [], { t: "participle", row: "Past", gender: "f", num: "p" }, ref("V-PP-IRR-FPD", "analogy", "Past participle fpd, irregular verb", note));
+    }
+  }
+  return [...out.values()];
+}
