@@ -49,7 +49,7 @@ Classes needed by the pilot: **vowel-stem verb**, **noun m. I**, **pronominal ad
 | V-PR-1P-LONG / SHORT | present 1p | -vaṁha ਹੋਵਹ / -ṁha ਹੋਹ | §051 p.43; §060 p.47 |
 | V-PR-2P-LONG / SHORT | present 2p | -vahu ਹੋਵਹੁ / -hu ਹੋਹੁ | §051 p.43; §060 p.47 |
 | V-PR-3P-LONG / SHORT | present 3p | -vanhi ਹੋਵਨ੍ਹਿ, -vaṁhi ਹੋਵਹਿ / -nhi ਹੋਨ੍ਹਿ, -ṁhi ਹੋਹਿ | §051 p.43; §060 p.47 |
-| V-PR-3P-*-EXT | present 3p | -vanhī, -vaṁhī (ਹੋਵਨ੍ਹੀ ਹੋਵਹੀ) / -nhī, -ṁhī (ਹੋਨ੍ਹੀ ਹੋਹੀ) | §052 p.44; §060 p.48 |
+| V-PR-3P-*-EXT | present 3p | long: -vanhī, -vaṁhī (ਹੋਵਨ੍ਹੀ ਹੋਵਹੀ), §052 p.44. Short: -ṁhī ਹੋਹੀ, §060 p.48. Short -nhī ਹੋਨ੍ਹੀ is **by analogy**: p.48 lists only ਹੋਈ and ਹੋਹੀ | §052 p.44; §060 p.48 |
 | V-IMP-2P | imperative 2p | ਹੋਹੁ (given for ਹੋਇ), ਹੋਵਹੁ (vowel-stem rule) | §112 pp.73-74 |
 | V-IMP-2S | imperative 2s | ਹੋਉ, ਹੋਇ **by analogy** with ਆਉ/ਪਾਇ; ਹੋਇ's own 2s is not listed | §112 p.74 |
 | V-FUT-S-1S..3P | S-future | -sāṁ -saṁhi -sī -saṁha -sahu -sanhi/-saṁhi added directly to ਹੋ- (ਹੋਸਾ ਹੋਸਹਿ ਹੋਸੀ ਹੋਸਹ ਹੋਸਹੁ ਹੋਸਨ੍ਹਿ/ਹੋਸਹਿ) | §130 p.83 |
@@ -73,7 +73,7 @@ Classes needed by the pilot: **vowel-stem verb**, **noun m. I**, **pronominal ad
 | (none) | m. I pv. | no form: "pv. forms hardly occur" | §110 p.72 |
 | P2-MSD | PII msd | ਸਭੁ, emphatic ਸਭੋ | §022 p.27; §163 p.105 |
 | P2-FSD | PII fsd | ਸਭ, emphatic ਸਭਾ | §032 p.32; §163 p.105 |
-| P2-SO / SL | PII so. / sl. | ਸਭ = ਸਭਸੁ / ਸਭ = ਸਭਤੈ; "no special form for sl.(ag.)" | §163 p.105 |
+| P2-SO / SL | PII so. / sl. | ਸਭ = ਸਭਸੁ / ਸਭ = ਸਭਸੈ (sl. read as ਸਭਸੈ, visually confirmed on the scan, moderate confidence; the transcription's ਸਭਤੈ was a misreading); "no special form for sl.(ag.)" | §163 p.105 |
 | P2-PD | PII pd. | ਸਭ = ਸਭਿ, emphatic ਸਭੇ | §022 p.27; §163 p.105 |
 | P2-PO / PL | PII po. / pl. | ਸਭ = ਸਭਨਾ / ਸਭ = ਸਭਨੀ | §163 p.105 |
 
@@ -341,7 +341,7 @@ Shackle-recorded spellings not predicted by these rules: ਸਭਸੈ (pr. so., 
    (§150) does not. A generator that treats it as AI would miss all four, all attested and
    mostly already Shackle-recorded. So a pronominal-adjective class is needed in the rule data,
    and Shackle's pos tag alone will not select it.
-6. **Shackle's Glossary and SLS disagree at the margins** (ਮਨਹਿ sl., ਹੋਆ pp., ਸਭਸੈ). These are
+6. **Shackle's Glossary and SLS disagree at the margins** (ਮਨਹਿ sl., ਹੋਆ pp.). ਸਭਸੈ is not one: SLS §163 reads it too. These are
    recorded forms, and a recorded form always wins. Surface them as "recorded, no SLS rule".
 7. **Noun and adjective cells are all attested** (ਮਨੁ 11/11, ਸਭੁ 10/10), as expected for
    high-frequency words. The pilot cannot test the noun rules against a thin corpus; a
