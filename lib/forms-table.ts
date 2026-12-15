@@ -13,6 +13,10 @@
 // not a slot (emphatic, extended, rhyme) is kept for hover only.
 
 import { CONTEXT_PHRASE } from "./form-of";
+import type { Attestation } from "./predicted-forms/attest";
+import type { LexemeInput } from "./predicted-forms/classify";
+import type { PredictedForm } from "./predicted-forms/generate";
+import type { RuleRef } from "./predicted-forms/rules";
 
 export type FormsTableRow = {
   gurmukhi: string;
@@ -34,6 +38,9 @@ export type CellEntry = {
   doubtful?: boolean;
   /** This is the word the page is showing. */
   current?: boolean;
+  /** Set only on a form no source recorded: it was predicted from SLS rules (#460). `attestation`
+   *  is null when the corpus was not checked. */
+  predicted?: { rules: RuleRef[]; attestation: Attestation | null };
 };
 export type TableSection = {
   title: string;
@@ -53,6 +60,8 @@ export type FormsTable = {
   genderNote: boolean;
   /** True when at least one form other than the headword landed in a table. */
   hasGrid: boolean;
+  /** Every rule behind a predicted form in these tables, once each (#460). */
+  rulesUsed: RuleRef[];
 };
 
 type Gender = "m" | "f";
@@ -203,7 +212,26 @@ function section(title: string, rowLabels: string[], grid: Grid, genders: Gender
   };
 }
 
-function buildOne(lexemeId: number, rows: FormsTableRow[], grammar: HeadGrammar, currentWord?: string): FormsTable {
+/** What the predictor needs of each lexeme: the headword and the source's part of speech and gender. */
+export function predictionInputs(rows: FormsTableRow[], grammar: HeadGrammar): (LexemeInput & { lexemeId: number })[] {
+  const byLexeme = new Map<number, FormsTableRow[]>();
+  for (const r of rows) byLexeme.set(r.lexemeId, [...(byLexeme.get(r.lexemeId) ?? []), r]);
+  return [...byLexeme].flatMap(([lexemeId, list]) => {
+    const head = list.find((r) => r.features?.headword === true);
+    if (!head) return [];
+    const info = headInfo(list, grammar);
+    return [{ lexemeId, headword: head.gurmukhi, kind: info.kind, genders: info.genders }];
+  });
+}
+
+function buildOne(
+  lexemeId: number,
+  rows: FormsTableRow[],
+  grammar: HeadGrammar,
+  currentWord?: string,
+  predictions: PredictedForm[] = [],
+  attestation?: Map<string, Attestation> | null,
+): FormsTable {
   const info = headInfo(rows, grammar);
   const head = rows.find((r) => r.features?.headword === true);
   const classified = rows.filter((r) => r.features?.headword !== true).map((r) => ({ r, ...classify(r) }));
@@ -267,6 +295,31 @@ function buildOne(lexemeId: number, rows: FormsTableRow[], grammar: HeadGrammar,
     }
   }
 
+  // Predicted forms (#460) fill only cells the source left empty: a recorded form always wins.
+  for (const p of predictions) {
+    const c = p.cell;
+    let list: CellEntry[];
+    if (c.t === "case") list = slot(cases, c.row, caseColumn(c.gender, c.num));
+    else if (c.t === "participle") list = slot(participles, c.row, c.gender + c.num);
+    else if (c.t === "verbform") list = slot(verbForms, c.row, "forms");
+    else {
+      const grid: Grid = tenses.get(c.tense) ?? new Map();
+      tenses.set(c.tense, grid);
+      list = slot(grid, PERSON_ROWS[c.person - 1], (c.gender === "f" ? "f" : "") + c.num);
+    }
+    if (list.some((e) => !e.predicted)) continue;
+    push(list, {
+      gurmukhi: p.form,
+      frequency: null,
+      details: [],
+      ...(p.form === currentWord ? { current: true } : {}),
+      predicted: { rules: p.rules, attestation: attestation ? (attestation.get(p.form) ?? null) : null },
+    });
+  }
+  const rulesUsed = new Map<string, RuleRef>();
+  for (const g of [cases, participles, verbForms, ...tenses.values()])
+    for (const cols of g.values()) for (const es of cols.values()) for (const e of es) for (const r of e.predicted?.rules ?? []) rulesUsed.set(r.id, r);
+
   const sections: TableSection[] = [];
   // The five cases always show; the pronominal row only where a source records one.
   const caseRows = CASE_ROWS.filter((row) => row !== PRONOMINAL || cases.has(row));
@@ -298,16 +351,23 @@ function buildOne(lexemeId: number, rows: FormsTableRow[], grammar: HeadGrammar,
     extras: EXTRA_TITLES.flatMap((title) => (extras.has(title) ? [{ title, entries: extras.get(title)! }] : [])),
     genderNote,
     hasGrid: placedForms > 0,
+    rulesUsed: [...rulesUsed.values()],
   };
 }
 
 /** One table per lexeme, in the order the lexemes first appear. */
-export function buildFormsTables(rows: FormsTableRow[], grammar: HeadGrammar, currentWord?: string): FormsTable[] {
+export function buildFormsTables(
+  rows: FormsTableRow[],
+  grammar: HeadGrammar,
+  currentWord?: string,
+  predictions?: Map<number, PredictedForm[]>,
+  attestation?: Map<string, Attestation> | null,
+): FormsTable[] {
   const byLexeme = new Map<number, FormsTableRow[]>();
   for (const r of rows) {
     const list = byLexeme.get(r.lexemeId) ?? [];
     byLexeme.set(r.lexemeId, list);
     list.push(r);
   }
-  return [...byLexeme].map(([id, list]) => buildOne(id, list, grammar, currentWord));
+  return [...byLexeme].map(([id, list]) => buildOne(id, list, grammar, currentWord, predictions?.get(id), attestation));
 }
