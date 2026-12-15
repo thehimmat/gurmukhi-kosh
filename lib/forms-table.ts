@@ -17,6 +17,7 @@ import type { Attestation } from "./predicted-forms/attest";
 import type { LexemeInput } from "./predicted-forms/classify";
 import type { PredictedForm } from "./predicted-forms/generate";
 import type { RuleRef } from "./predicted-forms/rules";
+import { matchKey } from "./predicted-forms/spelling";
 
 export type FormsTableRow = {
   gurmukhi: string;
@@ -308,6 +309,12 @@ function buildOne(
       list = slot(grid, PERSON_ROWS[c.person - 1], (c.gender === "f" ? "f" : "") + c.num);
     }
     if (list.some((e) => !e.predicted)) continue;
+    // A predicted oblique equal to a form recorded in the "Oblique (as pronoun)" row says nothing new.
+    if (c.t === "case" && c.row === "Oblique") {
+      const col = caseColumn(c.gender, c.num);
+      const key = matchKey(p.form);
+      if (cases.get(PRONOMINAL)?.get(col)?.some((e) => !e.predicted && matchKey(e.gurmukhi) === key)) continue;
+    }
     push(list, {
       gurmukhi: p.form,
       frequency: null,

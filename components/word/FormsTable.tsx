@@ -14,7 +14,12 @@ const small = { fontFamily: '"Inter", sans-serif', fontSize: "0.78rem", color: "
 const cellBase = { padding: "0.4rem 0.7rem", border: "1px solid var(--border, #e6dfd2)", verticalAlign: "top", textAlign: "left" } as const;
 const headCell = { ...cellBase, ...small, fontWeight: 600 } as const;
 
-const ruleText = (r: RuleRef) => `${r.title} (SLS §${r.cite.section}, p.${r.cite.page}${r.kind === "standard" ? "" : `; ${r.kind}`})${r.note ? `: ${r.note}` : ""}`;
+const kindText = (r: RuleRef) => (r.kind === "standard" ? "" : `; ${r.kind}`);
+// A rule is cited to its own source: Shackle's SLS, or Sahib Singh's Gurbani Viakaran (#469).
+const citeText = (r: RuleRef) =>
+  r.source === "viakaran" ? `Sahib Singh, Gurbani Viakaran p.${r.cite.page}; not in SLS` : `SLS §${r.cite.section}, p.${r.cite.page}`;
+const ruleText = (r: RuleRef) => `${r.title} (${citeText(r)}${kindText(r)})${r.note ? `: ${r.note}` : ""}`;
+const viakaranOnly = (rules: RuleRef[]) => rules.length > 0 && rules.every((r) => r.source === "viakaran");
 
 function attestationText(e: CellEntry): string {
   const a = e.predicted?.attestation;
@@ -27,14 +32,15 @@ function attestationText(e: CellEntry): string {
 
 function PredictedEntry({ e }: { e: CellEntry }) {
   const p = e.predicted!;
-  const title = ["Predicted, not recorded by Shackle.", ...p.rules.map(ruleText), attestationText(e)].join(" ");
+  const vk = viakaranOnly(p.rules);
+  const title = [vk ? "Predicted from Gurbani Viakaran, not from SLS; not recorded by Shackle." : "Predicted, not recorded by Shackle.", ...p.rules.map(ruleText), attestationText(e)].join(" ");
   const found = p.attestation && p.attestation.total > 0;
   const style = {
     color: "var(--text-secondary)", fontStyle: "italic", fontSize: "1.15rem", textDecoration: "underline dotted",
     textUnderlineOffset: "0.25em", fontWeight: e.current ? 700 : 400,
   } as const;
   return (
-    <span title={title} data-predicted="true" style={{ whiteSpace: "nowrap" }}>
+    <span title={title} data-predicted="true" data-source={vk ? "viakaran" : p.rules.some((r) => r.source === "viakaran") ? "sls+viakaran" : "sls"} style={{ whiteSpace: "nowrap" }}>
       {found ? (
         <a href={`/word/${encodeURIComponent(p.attestation!.spellings[0] ?? e.gurmukhi)}`} className="gurmukhi" style={{ ...style, textDecorationColor: "var(--accent)" }}>
           {e.gurmukhi}
@@ -44,6 +50,7 @@ function PredictedEntry({ e }: { e: CellEntry }) {
       )}
       {p.attestation && p.attestation.total > 0 && <sup style={small}>{p.attestation.total.toLocaleString()}</sup>}
       {p.rules.some((r) => r.kind === "analogy") && <sup style={small}>a</sup>}
+      {vk && <sup style={small}>V</sup>}
     </span>
   );
 }
@@ -135,7 +142,10 @@ function RulesUsed({ rules }: { rules: RuleRef[] }) {
       <summary style={{ cursor: "pointer" }}>Rules behind the predicted forms ({rules.length})</summary>
       <ul style={{ margin: "0.4rem 0 0", paddingLeft: "1.1rem" }}>
         {rules.map((r) => (
-          <li key={r.id}>{ruleText(r)}</li>
+          <li key={r.id} data-source={r.source}>
+            {r.source === "viakaran" && <strong>Viakaran: </strong>}
+            {ruleText(r)}
+          </li>
         ))}
       </ul>
     </details>
@@ -203,7 +213,7 @@ export default function FormsTables({ models }: { models: FormsTable[] }) {
       {models.map((t) => <Lexeme key={t.lexemeId} t={t} all={all} showPredicted={showPredicted} />)}
       <p style={{ ...small, margin: "0.4rem 0 0", maxWidth: "46rem" }}>
         {hasPredicted && showPredicted
-          ? "Forms in plain type are recorded by Shackle. Italic dotted forms are not recorded: they are predicted from the rules of Shackle's Introduction to the Sacred Language of the Sikhs (hover for the rule and page), and the small number is how often that spelling occurs in the corpus. 'a' marks a form extended by analogy, not tabled by Shackle. A prediction is a candidate form for the paradigm, not a claim that any line uses it."
+          ? "Forms in plain type are recorded by Shackle. Italic dotted forms are not recorded: they are predicted from the rules of Shackle's Introduction to the Sacred Language of the Sikhs (hover for the rule and page), and the small number is how often that spelling occurs in the corpus. 'a' marks a form extended by analogy, not tabled by Shackle. 'V' marks a form predicted only from Sahib Singh's Gurbani Viakaran, not from Shackle; where both predict a form, the hover cites both. A prediction is a candidate form for the paradigm, not a claim that any line uses it."
           : "Recorded forms only; an empty cell does not mean the form cannot exist."}
         {models.some((t) => t.genderNote) && " Forms not marked feminine are listed as masculine."}
       </p>

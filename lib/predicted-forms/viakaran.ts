@@ -20,7 +20,13 @@ export type Verdict =
   /** the relevant Viakaran pages were not read first-hand in this pass */
   | "not-checked";
 
-export type ViakaranEntry = { verdict: Verdict; pages: number[]; note: string };
+export type ViakaranEntry = {
+  verdict: Verdict;
+  pages: number[];
+  note: string;
+  /** #469: the extra endings now encoded as Viakaran-sourced rules ("" if none); the rest of `note` is still unencoded. */
+  encoded?: string;
+};
 
 /** The rule family of a rule id: "N-M1-SD" is N-M1, "V-FUT-G-C3S-M" is V-FUT-G, "P2-MDS" is P2. */
 export function familyOf(id: string): string {
@@ -33,6 +39,8 @@ export function familyOf(id: string): string {
 export const VIAKARAN: Record<string, ViakaranEntry> = {
   "N-M1": {
     verdict: "agree-with-extras",
+    encoded:
+      "singular -ahi in kartā, sambandh, adhikaraṇ and apādān (ਗੁਰਹਿ, ਮਨਹਿ, ਜਲਹਿ, ਪਿਰਹਿ); plural -ah, -an, -ani, -hu (ਭਗਤਹ, ਸੰਤਨ, ਦਾਸਨਿ, ਨੈਨਹੁ, ਭਗਤਹੁ). Still unencoded: plural adhikaraṇ -ahi (ਨੈਨਹਿ) and -āṁ (ਸ਼ਾਹਾਂ).",
     pages: [62, 63],
     note:
       "Every SLS ending has a Viakaran example (sd -u ਕਬੀਰੁ, so bare and -ai ਹੁਕਮੈ, sl -i ਘਰਿ, sv bare/-a ਨਾਨਕ/ਨਾਨਕਾ, sa -hu ਮੁਖਹੁ, pd bare ਗੁਣ, po -a ਸਾਧਾ, pl -i ਨੈਨੀ). Viakaran adds -ahi in every singular case (ਖਸਮਹਿ, ਮਨਹਿ), plural -ah/-hu/-an/-ani (ਭਗਤਹ, ਨੈਨਹੁ, ਸੰਤਨ, ਦਾਸਨਿ), -aan (ਸ਼ਾਹਾਂ). It labels -ai also as locative (ਮਨੈ), where SLS gives -ai only as an oblique.",
@@ -85,42 +93,56 @@ export const VIAKARAN: Record<string, ViakaranEntry> = {
   "A-AIII": { verdict: "not-checked", pages: [], note: "The Viakaran page for adjectives in -ī was not read." },
   P2: {
     verdict: "agree-with-extras",
+    encoded:
+      "ਸਭਸੈ as an oblique (Viakaran labels it sampradān and sambandh; SLS has it as a locative), ਸਭਸੁ, ਸਭਿ, ਸਭਨੀ, ਸਭਨਾ, ਸਭਾਹੂੰ, each cited to p.204 beside SLS where SLS predicts the same form.",
     pages: [204],
     note:
       "Page image read. Karta ਸਭੁ / ਸਭਿ, ਸਭਨੀ; sampradan ਸਭਸੁ, ਸਭਸੈ; sambandh ਸਭਸੈ, ਸਭਨਾ. This is first-hand support for the form ਸਭਸੈ, one of the two readings of the sl. at SLS p.105 (the other is ਸਭਤੈ); not resolved here. Viakaran adds apadan plural ਸਭਾਹੂੰ.",
   },
   "V-PR-C": {
     verdict: "agree-with-extras",
+    encoded:
+      "3s -i, 3p -ah/-ahe/-ni, 2s -si/-ahe, 1p -ahi/-hā, and the passives (3p -iahi, -ianhi/-iani; 3s -ijai). Still unencoded: -hī forms, 3s -e written ਏ, 1s -ū.",
     pages: [216, 232],
     note:
       "Examples for every encoded ending (1s ਕਰਉ/ਜੀਵਾ/ਪੁਕਾਰੀ, 2s ਥੀਵਹਿ, 3s ਲਾਗੈ/ਜੀਵਈ, 1p ਸਰੇਵਹ, 2p ਕਰਹੁ, 3p ਚੁਗਹਿ/ਲਗਾਹੀ). Extras: 3s -i (ਬਸਇ), 3p -ah/-hī/-ahe/-ni (ਪੇਖਹ, ਧਿਆਵਹੇ, ਰਖਨਿ), 2s -si/-ahe/-hī (ਪੜ੍ਹਾਵਸਿ, ਪਾਵਹੇ, ਸੇਵਹੀ), 1p -ahi/-hā (ਵਿਗਾੜਹਿ, ਜਾਣਹਾ), 1s -ū (ਜੀਵਊ).",
   },
-  "V-PR-VL": { verdict: "agree-with-extras", pages: [216, 232], note: "Same table as V-PR-C (the long -v- forms ਜੀਵਈ, ਥੀਵਹਿ, ਸੇਵਹੀ, ਸਰੇਵਹ appear in it); same extras." },
+  "V-PR-VL": { verdict: "agree-with-extras", pages: [216, 232], note: "Same table as V-PR-C (the long -v- forms ਜੀਵਈ, ਥੀਵਹਿ, ਸੇਵਹੀ, ਸਰੇਵਹ appear in it); same extras.", encoded: "3p -ah/-ahe/-ni, 2s -si/-ahe, 1p -ahi/-hā. Still unencoded: -hī forms." },
   "V-PR-VS": {
     verdict: "agree-with-extras",
+    encoded:
+      "the passive 3p -iahi and -ianhi/-iani (ਪਾਈਅਹਿ, ਭਵਾਈਅਹਿ, ਪਾਈਅਨ੍ਹਿ).",
     pages: [216],
     note: "Short forms ਲਏਇ and ਬੁਝਏ are in the table; same extras as V-PR-C.",
   },
   "V-IMP": {
     verdict: "agree-with-extras",
+    encoded:
+      "3s imperative (ਜਲਉ), the passive imperative 3s (ਜਾਲੀਅਉ). Still unencoded: the imperative in other persons, the honorific passive ਲੀਜੀਐ.",
     pages: [263, 264, 265, 266],
     note:
       "Viakaran says the 2s is the bare stem or -u for one group, -i for another, and some verbs have both (ਸੁਨੁ/ਸੁਣਿ, ਕਰੁ/ਕਰਿ, ਦੇਹੁ/ਦੇਹਿ), which is the SLS 'variable' note; a causative is always -i. The 2p -hu was not located. Viakaran also prints the imperative in the 3s (ਜਲਉ, ਜਾਲੀਅਉ) and other persons, which the rules do not encode.",
   },
   "V-FUT-S": {
     verdict: "agree-with-extras",
+    encoded:
+      "3s and 2s -si, 1s -ihau (ਕਰਿਹਉ), 3s -bo (ਪਾਇਬੋ, ਹੋਇਬੋ, ਕਰਿਬੋ). Still unencoded: 2s -ahe, 1s ਲੈਹਉ, the periphrastic ਕਰਿ ਹੈ.",
     pages: [252, 253, 257, 258, 259, 260],
     note:
       "Examples: 3s -sī ਜਾਸੀ, 2s -sahi ਜਾਸਹਿ, 1s -sā ਹੋਸਾ/ਸੇਵਸਾ, 1p -saha ਕਰਸਹ, 3p -sani ਜਾਸਨਿ, -sahi ਚਾਲਸਹਿ. Not exemplified: 2p -sahu (Viakaran shows ਕਰਹੁ/ਪਾਵਹੁ, the present form, as future). Extras: 3s and 2s -si (ਛੂਟਸਿ, ਉਧਰਸਿ), 2s -ahe (ਪਛੁਤਾਵਹੇ), 1s -hau (ਲੈ ਹਉ, ਕਰਿ ਹਉ) and -ugo (ਗਾਵਉਗੋ).",
   },
   "V-FUT-G": {
     verdict: "differs",
+    encoded:
+      "-gu and -gi for verbs other than ਹੋਇ (ਲਹਗੁ, ਢਹਗਿ, ਤਾਰਗਿ, ਵਜਗਿ, ਹੋਵਗਿ), -go (ਜਾਇਗੋ), 1s -ugo (ਗਾਵਉਗੋ). SLS's ਹੋਇ-only rule is unchanged; both are shown. Still unencoded: the passive ਫੜੀਅਗੁ.",
     pages: [253, 257],
     note:
       "Viakaran has 3s -gā (ਜਾਇਗਾ), and -gu and fem -gi for verbs other than ਹੋਇ (ਲਹਗੁ, ਢਹਗਿ, ਤਾਰਗਿ, ਹੋਵਗਿ, ਵਜਗਿ, passive ਫੜੀਅਗੁ), where SLS restricts -gu and -gi to ਹੋਇ. It also has -go (ਜਾਇਗੋ). The rules follow SLS; the scope difference is listed for the user.",
   },
   "V-PP": {
     verdict: "silent",
+    encoded:
+      "-iau on consonant stems (ਪਰਿਅਉ, ਰਹਿਅਉ, ਧਰਿਅਉ, ਕਰਿਯਉ), the irregular ਕੀਅਉ, ਦੀਅਉ, ਪੀਅਉ, and the plurals ਭਇਅ and ਗਇਅ. Still unencoded: the other genders, and -iau on vowel stems.",
     pages: [252],
     note:
       "Viakaran prints the Dasam/Savaiye past in -au/-ai (ਕੀਅਉ, ਦੀਅਉ, ਪੀਅਉ, ਭਇਅ, ਗਇਅ) which the rules do not encode (the largest gap in #462). The regular -iā forms, which are the rule data, were not located in the pages read.",

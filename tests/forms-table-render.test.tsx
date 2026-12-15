@@ -69,3 +69,24 @@ describe("FormsTables render with predicted forms (#460)", () => {
     expect(html).toContain("2,472 occurrences of this spelling");
   });
 });
+
+describe("Viakaran-sourced predictions in the table (#469)", () => {
+  const rows = [
+    { gurmukhi: "ਮਨੁ", lexemeId: 2, labelRaw: null, features: { headword: true, definition_id: 2 }, frequency: null },
+  ];
+  const grammar = new Map([[2, { pos: "masculine, masculine noun", gender: "masculine" }]]);
+  const preds = new Map([[2, generatePredictions({ headword: "ਮਨੁ", kind: "noun", genders: ["m"] })]]);
+  const html = renderToStaticMarkup(createElement(FormsTables, { models: buildFormsTables(rows, grammar, undefined, preds) }));
+  it("marks a Viakaran-only form and cites Viakaran in the hover", () => {
+    const i = html.indexOf("ਮਨਹਿ");
+    expect(i).toBeGreaterThan(0);
+    expect(html.lastIndexOf('data-predicted="true" data-source="viakaran"', i)).toBeGreaterThan(html.lastIndexOf("data-predicted", i - 1) - 1);
+    expect(html).toContain("Sahib Singh, Gurbani Viakaran p.63; not in SLS");
+    expect(html).toContain("<sup");
+  });
+  it("lists Viakaran rules apart from SLS ones, and keeps SLS forms SLS-marked", () => {
+    expect(html).toContain('data-source="viakaran"');
+    expect(html).toContain('<strong>Viakaran: </strong>');
+    expect(html).toContain('data-source="sls"');
+  });
+});
