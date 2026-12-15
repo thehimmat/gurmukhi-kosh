@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import FormsTables from "../components/word/FormsTable";
 import { buildFormsTables } from "../lib/forms-table";
 import { generatePredictions } from "../lib/predicted-forms/generate";
+import type { Attestation } from "../lib/predicted-forms/attest";
 
 // Server-render smoke test: the table markup for a small adjective, no browser needed.
 describe("FormsTables render", () => {
@@ -44,7 +45,7 @@ describe("FormsTables render with predicted forms (#460)", () => {
   ];
   const grammar = new Map([[3, { pos: "intransitive verb", gender: null as string | null }]]);
   const preds = new Map([[1, generatePredictions({ headword: "ਹੋਇ", kind: "verb", genders: [] })]]);
-  const att = new Map([
+  const att = new Map<string, Attestation>([
     ["ਹੋਵਾ", { total: 18, bySource: { 1: 18 }, spellings: ["ਹੋਵਾ", "ਹੋਵਾਂ"] }],
     ["ਹੋਵਹ", { total: 0, bySource: {}, spellings: [] }],
   ]);
