@@ -8,6 +8,7 @@ import { supabase, type PosMapping } from "./supabase";
 import { posMappingsFrom, type PosMap } from "./grammar-view";
 import { buildFormOf, type FormOfGroup, type FormOfRow } from "./form-of";
 import { toMorphVariants, type MorphVariant, type SiblingFormRow } from "./morph-variants";
+import type { HeadGrammar } from "./forms-table";
 
 export type { MorphVariant };
 
@@ -77,11 +78,22 @@ export async function fetchFormRows(wordId: number, db: SupabaseClient = supabas
 
   const { data: formRows } = await db
     .from("word_forms")
-    .select("source_code, label_raw, features, words(gurmukhi, frequency)")
+    .select("lexeme_id, source_code, label_raw, features, words(gurmukhi, frequency)")
     .in("lexeme_id", lexemeIds)
     .not("source_code", "is", null)
     .order("id", { ascending: true });
   return (formRows ?? []) as unknown as SiblingFormRow[];
+}
+
+/** Part of speech and gender of the headword senses the form rows point at (#455). */
+export async function fetchHeadGrammar(rows: SiblingFormRow[], db: SupabaseClient = supabase): Promise<HeadGrammar> {
+  const ids = [
+    ...new Set(rows.flatMap((r) => (typeof r.features?.definition_id === "number" ? [r.features.definition_id] : []))),
+  ];
+  if (ids.length === 0) return new Map();
+  const { data } = await db.from("word_grammar").select("definition_id, pos, gender").in("definition_id", ids);
+  const rowsOut = (data ?? []) as Array<{ definition_id: number; pos: string | null; gender: string | null }>;
+  return new Map(rowsOut.map((g) => [g.definition_id, { pos: g.pos, gender: g.gender }]));
 }
 
 /**

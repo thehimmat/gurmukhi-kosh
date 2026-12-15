@@ -6,6 +6,7 @@
 // source_code is ignored (the retired stem grouping, archived by migration 037).
 
 export type SiblingFormRow = {
+  lexeme_id?: number;
   source_code: string | null;
   label_raw: string | null;
   /** word_forms.features; `headword: true` marks the source's own stem row. */

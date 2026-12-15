@@ -1,128 +1,196 @@
 import { describe, it, expect } from "vitest";
-import { buildFormsTable, type FormsTableRow } from "../lib/forms-table";
+import { buildFormsTables, type FormsTableRow, type FormsTable, type HeadGrammar } from "../lib/forms-table";
 
-// Forms table (#455): Shackle's own tags placed into a paradigm grid. Nothing is
-// derived from a form's ending; a tag the parser does not understand is kept
-// verbatim in `other`, never dropped.
+// Forms table (#455): Shackle's own tags placed into a paradigm a grammarian
+// would recognise. Nothing is derived from a form's ending. The headword's slot
+// follows Shackle's stated convention (2nd ed. p. vi): nouns are listed in the
+// direct singular, adjectives in the masculine direct singular, verbs in the
+// absolutive.
 
-const row = (
-  gurmukhi: string,
-  tags: string[],
-  p: Partial<FormsTableRow> = {},
-): FormsTableRow => ({
-  gurmukhi,
-  labelRaw: tags.length ? tags.join(" ") : null,
-  features: { shackle_tags: tags },
-  frequency: null,
-  ...p,
+const grammar: HeadGrammar = new Map([
+  [1, { pos: "adjective, adjectival", gender: null }],
+  [2, { pos: "masculine, masculine noun", gender: "masculine" }],
+  [3, { pos: "intransitive verb", gender: null }],
+  [4, { pos: "feminine, feminine noun", gender: "feminine" }],
+]);
+
+const make = (lexemeId: number, definitionId: number) => ({
+  head: (g: string): FormsTableRow => ({
+    gurmukhi: g, lexemeId, labelRaw: null, features: { headword: true, definition_id: definitionId }, frequency: null,
+  }),
+  row: (g: string, tags: string, extra: Record<string, unknown> = {}): FormsTableRow => ({
+    gurmukhi: g,
+    lexemeId,
+    labelRaw: tags || null,
+    features: { shackle_tags: tags ? tags.split(" ") : [], definition_id: definitionId, ...extra },
+    frequency: null,
+  }),
 });
-const head = (g: string): FormsTableRow => ({ gurmukhi: g, labelRaw: null, features: { headword: true }, frequency: null });
+const adj = make(10, 1);
+const noun = make(20, 2);
+const verb = make(30, 3);
 
-const cell = (t: ReturnType<typeof buildFormsTable>, section: string, rowLabel: string, col: string) => {
+const names = (es: { gurmukhi: string }[]) => es.map((e) => e.gurmukhi);
+const cell = (t: FormsTable, section: string, rowLabel: string, col: string) => {
   const s = t.sections.find((x) => x.title === section)!;
   const r = s.rows.find((x) => x.label === rowLabel)!;
-  return r.cells[s.columns.indexOf(col)].map((e) => e.gurmukhi);
+  return names(r.cells[s.columns.indexOf(col)]);
 };
+const extra = (t: FormsTable, title: string) => names(t.extras.find((x) => x.title === title)?.entries ?? []);
+const one = (rows: FormsTableRow[], current?: string) => buildFormsTables(rows, grammar, current)[0];
 
-describe("buildFormsTable: verbs", () => {
-  const t = buildFormsTable([
-    head("ਹੋਇ"),
-    row("ਹੋਵੈ", ["pres.", "3s."]),
-    row("ਹੋਈ", ["pres.", "3s."]),
-    row("ਹੋਂਹਿ", ["pres.", "3p."]),
-    row("ਹੋਸੀ", ["fut.", "3s."]),
-    row("ਹੋਆ", ["pp."]),
-    row("ਹੋਇਆ", ["pp."]),
-    row("ਹੋਤਉ", ["pres.", "ptc."]),
+describe("adjective", () => {
+  const t = one([
+    adj.head("ਸਭੁ"),
+    adj.row("ਸਭੋ", "emph.", { emphatic: true }),
+    adj.row("ਸਭ", "fsd."),
+    adj.row("ਸਭਾ", "fsd. emph.", { emphatic: true }),
+    adj.row("ਸਭਿ", "pd."),
+    adj.row("ਸਭਸੈ", "pr. so."),
+    adj.row("ਸਭਸੈ", "pr. so.", { unmarked_in_script: true }),
+    adj.row("ਸਭਨਾਂ", "po."),
+    adj.row("ਸਭਤੈ", "sl."),
   ]);
 
-  it("detects a verb from its tags and keeps the headword as the stem", () => {
-    expect(t.kind).toBe("verb");
-    expect(t.stem.map((e) => e.gurmukhi)).toEqual(["ਹੋਇ"]);
+  it("names the headword and its category", () => {
+    expect([t.headword, t.category]).toEqual(["ਸਭੁ", "Adjective"]);
   });
 
-  it("puts finite forms in tense rows by person and number, same label in one cell", () => {
-    expect(cell(t, "Finite", "Present", "3s.")).toEqual(["ਹੋਵੈ", "ਹੋਈ"]);
-    expect(cell(t, "Finite", "Present", "3p.")).toEqual(["ਹੋਂਹਿ"]);
-    expect(cell(t, "Finite", "Future", "3s.")).toEqual(["ਹੋਸੀ"]);
+  it("lays out masculine and feminine, singular and plural, by case", () => {
+    const d = t.sections[0];
+    expect(d.columns).toEqual(["ms", "mp", "fs", "fp"]);
+    expect(d.columnGroups).toEqual([{ title: "Masculine", span: 2 }, { title: "Feminine", span: 2 }]);
+    expect(cell(t, "Declension", "Direct", "ms")).toEqual(["ਸਭੁ"]);
+    expect(cell(t, "Declension", "Direct", "mp")).toEqual(["ਸਭਿ"]);
+    expect(cell(t, "Declension", "Direct", "fs")).toEqual(["ਸਭ", "ਸਭਾ"]);
+    expect(cell(t, "Declension", "Direct", "fp")).toEqual([]);
+    expect(cell(t, "Declension", "Oblique", "mp")).toEqual(["ਸਭਨਾਂ"]);
+    expect(cell(t, "Declension", "Locative", "ms")).toEqual(["ਸਭਤੈ"]);
   });
 
-  it("puts participles and other non-finite forms in their own rows", () => {
-    expect(cell(t, "Non-finite", "Past participle", "Forms")).toEqual(["ਹੋਆ", "ਹੋਇਆ"]);
-    expect(cell(t, "Non-finite", "Present participle", "Forms")).toEqual(["ਹੋਤਉ"]);
+  it("gives the pronominal oblique its own row, each spelling once", () => {
+    expect(cell(t, "Declension", "Oblique (as pronoun)", "ms")).toEqual(["ਸਭਸੈ"]);
   });
 
-  it("still lists every slot, so the all-slots view can show empty ones", () => {
-    expect(cell(t, "Finite", "Present", "1s.")).toEqual([]);
-    expect(cell(t, "Non-finite", "Infinitive", "Forms")).toEqual([]);
+  it("puts an emphatic form with no case under Emphatic", () => {
+    expect(extra(t, "Emphatic")).toEqual(["ਸਭੋ"]);
+  });
+
+  it("says once that unmarked forms are shown as masculine", () => {
+    expect(t.genderNote).toBe(true);
+  });
+
+  it("never mentions the nasal mark", () => {
+    expect(JSON.stringify(t)).not.toMatch(/nasal/);
   });
 });
 
-describe("buildFormsTable: nominals", () => {
-  const t = buildFormsTable([
-    head("ਮਨੁ"),
-    row("ਮਨ", ["so."]),
-    row("ਮਨ", ["sv."]),
-    row("ਮਨਿ", ["sl."]),
-    row("ਮਨਿ", ["sl."]),
-    row("ਮਨਹੁ", ["sa."]),
-    row("ਮਨਾ", ["sv."]),
+describe("noun", () => {
+  const t = one([
+    noun.head("ਮਨੁ"),
+    noun.row("ਮਨ", "so."),
+    noun.row("ਮਨਿ", "sl."),
+    noun.row("ਮਨਾ", "sv."),
+    noun.row("ਮਨੋ", ""),
   ]);
 
-  it("lays nouns out by case and number", () => {
-    expect(t.kind).toBe("nominal");
-    expect(cell(t, "Cases", "Oblique", "Singular")).toEqual(["ਮਨ"]);
-    expect(cell(t, "Cases", "Locative", "Singular")).toEqual(["ਮਨਿ"]);
-    expect(cell(t, "Cases", "Ablative", "Singular")).toEqual(["ਮਨਹੁ"]);
+  it("shows only the noun's own gender, with the headword as direct singular", () => {
+    expect(t.category).toBe("Masculine noun");
+    expect(t.sections[0].columns).toEqual(["ms", "mp"]);
+    expect(t.sections[0].columnGroups).toEqual([{ title: "Masculine", span: 2 }]);
+    expect(cell(t, "Declension", "Direct", "ms")).toEqual(["ਮਨੁ"]);
+    expect(cell(t, "Declension", "Vocative", "ms")).toEqual(["ਮਨਾ"]);
+    expect(t.genderNote).toBe(false);
   });
 
-  it("lets one spelling sit in two cells, and drops only exact repeats", () => {
-    expect(cell(t, "Cases", "Vocative", "Singular")).toEqual(["ਮਨ", "ਮਨਾ"]);
-    expect(cell(t, "Cases", "Locative", "Singular")).toEqual(["ਮਨਿ"]);
+  it("lists a form with no label under Also recorded", () => {
+    expect(extra(t, "Also recorded")).toEqual(["ਮਨੋ"]);
   });
 
-  it("carries gender onto the entry as a note when the tag gives it", () => {
-    const a = buildFormsTable([row("ਸਭ", ["fsd."]), row("ਸਭਿ", ["pd."])]);
-    const e = a.sections[0].rows.find((r) => r.label === "Direct")!.cells[0][0];
-    expect(e.gurmukhi).toBe("ਸਭ");
-    expect(e.notes).toContain("feminine");
-    expect(cell(a, "Cases", "Direct", "Plural")).toEqual(["ਸਭਿ"]);
+  it("puts a feminine noun in the feminine columns", () => {
+    const f = make(40, 4);
+    const t2 = one([f.head("ਬਾਣੀ"), f.row("ਬਾਣੀਆ", "pd.")]);
+    expect(cell(t2, "Declension", "Direct", "fs")).toEqual(["ਬਾਣੀ"]);
+    expect(cell(t2, "Declension", "Direct", "fp")).toEqual(["ਬਾਣੀਆ"]);
   });
 });
 
-describe("buildFormsTable: modifiers and leftovers", () => {
-  it("notes extended, emphatic, uncertain and context on the entry", () => {
-    const t = buildFormsTable([
-      row("ਹੋਵਈ", ["ext.", "pres.", "3s."], { features: { shackle_tags: ["ext.", "pres.", "3s."], extended: true, context: ["r"] } }),
-      row("ਸਭੋ", ["emph."], { features: { shackle_tags: ["emph."], emphatic: true } }),
-    ]);
-    const e = t.sections[0].rows.find((r) => r.label === "Present")!.cells[2][0];
-    expect(e.notes).toEqual(expect.arrayContaining(["extended", "only in rhyme"]));
+describe("verb", () => {
+  const t = one(
+    [
+      verb.head("ਹੋਇ"),
+      verb.row("ਹੋਵੈ", "pres. 3s."),
+      verb.row("ਹੋਵਹਿ", "pres. 3p.", { unmarked_in_script: true }),
+      verb.row("ਹੋਸੀ", "fut. 3s."),
+      verb.row("ਹੋਗ", "fut. 3s. f."),
+      verb.row("ਹੋਆ", "pp."),
+      verb.row("ਹੋਈ", "pp. fsd."),
+      verb.row("ਹੋਏ", "pp. mpd."),
+      verb.row("ਭਏ", "pp. msl."),
+      verb.row("ਹੋਤਉ", "pres. ptc."),
+      verb.row("ਹੋਇਮੁ", "pp. msd. + 1s. suf."),
+      verb.row("ਸਾ", "3p. f."),
+    ],
+    "ਹੋਵੈ",
+  );
+
+  it("gives each tense its own person by number table", () => {
+    expect(t.category).toBe("Intransitive verb");
+    expect(cell(t, "Present", "3rd person", "s")).toEqual(["ਹੋਵੈ"]);
+    expect(cell(t, "Present", "3rd person", "p")).toEqual(["ਹੋਵਹਿ"]);
+    expect(cell(t, "Present", "1st person", "s")).toEqual([]);
+    expect(cell(t, "Future", "3rd person", "s")).toEqual(["ਹੋਸੀ"]);
   });
 
-  it("keeps unlabelled non-headword forms apart from the grid", () => {
-    const t = buildFormsTable([head("ਮਨੁ"), row("ਮਨੰ", [])]);
-    expect(t.unlabelled.map((e) => e.gurmukhi)).toEqual(["ਮਨੰ"]);
+  it("adds feminine columns only to a tense that records a feminine form", () => {
+    expect(t.sections.find((s) => s.title === "Present")!.columns).toEqual(["s", "p"]);
+    expect(cell(t, "Future", "3rd person", "fs")).toEqual(["ਹੋਗ"]);
   });
 
-  it("keeps a tag it cannot place, verbatim, in other", () => {
-    const t = buildFormsTable([row("ਸਾ", ["3p.", "f."]), row("ਹੋਵੈ", ["pres.", "3s."])]);
-    expect(t.other.map((e) => [e.gurmukhi, e.label])).toEqual([["ਸਾ", "3p. f."]]);
+  it("lays participles out by gender and number, with other cases as rows", () => {
+    expect(cell(t, "Participles", "Past", "ms")).toEqual(["ਹੋਆ"]);
+    expect(cell(t, "Participles", "Past", "fs")).toEqual(["ਹੋਈ"]);
+    expect(cell(t, "Participles", "Past", "mp")).toEqual(["ਹੋਏ"]);
+    expect(cell(t, "Participles", "Past, locative", "ms")).toEqual(["ਭਏ"]);
+    expect(cell(t, "Participles", "Present", "ms")).toEqual(["ਹੋਤਉ"]);
   });
 
-  it("carries corpus frequency through to the entry", () => {
-    const t = buildFormsTable([row("ਹੋਵੈ", ["pres.", "3s."], { frequency: 245 })]);
-    expect(t.sections[0].rows.find((r) => r.label === "Present")!.cells[2][0].frequency).toBe(245);
+  it("puts the headword in the absolutive", () => {
+    expect(cell(t, "Other verb forms", "Absolutive", "forms")).toEqual(["ਹੋਇ"]);
   });
 
-  it("marks the entry for the word the page is showing", () => {
-    const t = buildFormsTable([row("ਹੋਵੈ", ["pres.", "3s."]), row("ਹੋਈ", ["pres.", "3s."])], "ਹੋਵੈ");
-    const cells = t.sections[0].rows.find((r) => r.label === "Present")!.cells[2];
-    expect(cells.map((e) => [e.gurmukhi, e.current === true])).toEqual([["ਹੋਵੈ", true], ["ਹੋਈ", false]]);
+  it("keeps suffixed and unplaceable forms in their own lists", () => {
+    expect(extra(t, "With pronominal suffix")).toEqual(["ਹੋਇਮੁ"]);
+    expect(extra(t, "Also recorded")).toEqual(["ਸਾ"]);
   });
 
-  it("reports no table when nothing placeable exists", () => {
-    expect(buildFormsTable([row("ਸਾ", ["3p."])]).hasGrid).toBe(false);
-    expect(buildFormsTable([row("ਹੋਵੈ", ["pres.", "3s."])]).hasGrid).toBe(true);
+  it("marks the word the page is showing", () => {
+    const e = t.sections.find((s) => s.title === "Present")!.rows[2].cells[0][0];
+    expect(e.current).toBe(true);
+  });
+});
+
+describe("general", () => {
+  it("builds one table per lexeme", () => {
+    const ts = buildFormsTables([noun.head("ਮਨੁ"), noun.row("ਮਨਿ", "sl."), verb.head("ਮੰਨਿ"), verb.row("ਮੰਨੈ", "pres. 3s.")], grammar);
+    expect(ts.map((t) => t.headword)).toEqual(["ਮਨੁ", "ਮੰਨਿ"]);
+  });
+
+  it("keeps detail for hover only and flags doubt", () => {
+    const t = one([verb.row("ਹੋਵਈ", "ext. imp. 3s.?", { extended: true, context: ["r"] })]);
+    const e = t.sections.find((s) => s.title === "Imperative")!.rows[2].cells[0][0];
+    expect(e.details).toEqual(expect.arrayContaining(["extended", "only in rhyme"]));
+    expect(e.doubtful).toBe(true);
+  });
+
+  it("has no grid when only the headword is placeable", () => {
+    expect(one([noun.head("ਮਨੁ"), noun.row("ਮਨੋ", "")]).hasGrid).toBe(false);
+    expect(one([noun.head("ਮਨੁ"), noun.row("ਮਨਿ", "sl.")]).hasGrid).toBe(true);
+  });
+
+  it("does not guess a slot for a headword of another part of speech", () => {
+    const t = one([make(50, 99).head("ਸਾ"), make(50, 99).row("ਤਿਸੁ", "so.")]);
+    expect(cell(t, "Declension", "Direct", "s")).toEqual([]);
+    expect(t.headword).toBe("ਸਾ");
   });
 });

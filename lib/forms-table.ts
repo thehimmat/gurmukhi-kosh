@@ -1,69 +1,79 @@
-// Forms table (#455): a lexeme's source-recorded forms placed in a paradigm grid.
+// Forms tables (#455): a lexeme's source-recorded forms laid out the way a
+// grammar would, by gender, number, case, person and tense.
 //
 // Pure (no Supabase client) so it unit-tests without a database. Placement uses
 // only the source's own tags (Shackle's shackle_tags / label_raw); nothing is
-// derived from a form's ending. A tag this parser cannot place is kept verbatim
-// in `other`, never dropped. Forms that share a cell share a grammatical label,
-// which is not a claim that they are interchangeable (show, don't adjudicate).
+// derived from a form's ending. Two conventions fill what the tags leave out:
+//  - the headword's slot (Shackle, 2nd ed. p. vi): nouns are listed in the
+//    direct singular, adjectives in the masculine direct singular, verbs in the
+//    absolutive;
+//  - a form of an adjective or participle not marked feminine is shown as
+//    masculine, which the table says in a footnote.
+// A form with no slot is listed below the table, never dropped. Detail that is
+// not a slot (emphatic, extended, rhyme) is kept for hover only.
 
 import { CONTEXT_PHRASE } from "./form-of";
 
 export type FormsTableRow = {
   gurmukhi: string;
+  lexemeId: number;
   labelRaw: string | null;
   features: Record<string, unknown> | null;
   /** Corpus frequency of this spelling (words.frequency). */
   frequency: number | null;
 };
 
+/** The source's part of speech and gender for a headword sense, by definition_id. */
+export type HeadGrammar = Map<number, { pos: string | null; gender: string | null }>;
+
 export type CellEntry = {
   gurmukhi: string;
   frequency: number | null;
-  notes: string[];
+  /** Source label and qualifiers, shown on hover only. */
+  details: string[];
+  doubtful?: boolean;
   /** This is the word the page is showing. */
   current?: boolean;
 };
 export type TableSection = {
   title: string;
-  /** Column keys (Shackle's own notation for person/number), with display titles alongside. */
   columns: string[];
   columnTitles: string[];
+  /** Gender headings spanning the columns, when the section distinguishes gender. */
+  columnGroups: { title: string; span: number }[] | null;
   rows: { label: string; cells: CellEntry[][] }[];
 };
-export type OtherEntry = CellEntry & { label: string };
-export type FormsTableModel = {
-  kind: "verb" | "nominal";
-  /** The source's headword(s), the citation form. */
-  stem: CellEntry[];
-  /** Forms the source gives no grammatical label for. */
-  unlabelled: CellEntry[];
+export type FormsTable = {
+  lexemeId: number;
+  headword: string | null;
+  category: string | null;
   sections: TableSection[];
-  other: OtherEntry[];
-  /** True when at least one form landed in the grid. */
+  extras: { title: string; entries: CellEntry[] }[];
+  /** True when some form is shown as masculine without the source saying so. */
+  genderNote: boolean;
+  /** True when at least one form other than the headword landed in a table. */
   hasGrid: boolean;
 };
 
-const PERSONS = ["1s.", "2s.", "3s.", "1p.", "2p.", "3p."];
-const PERSON_TITLE: Record<string, string> = {
-  "1s.": "1st sg.", "2s.": "2nd sg.", "3s.": "3rd sg.", "1p.": "1st pl.", "2p.": "2nd pl.", "3p.": "3rd pl.",
-};
-const TENSE: Record<string, string> = { "pres.": "Present", "fut.": "Future", "imp.": "Imperative" };
-const NONFINITE: Record<string, string> = {
-  "pp.": "Past participle", "inf.": "Infinitive", "ger.": "Gerund", "abs.": "Absolutive",
-};
+type Gender = "m" | "f";
+type Num = "s" | "p";
+
 const CASE: Record<string, string> = { d: "Direct", o: "Oblique", l: "Locative", a: "Ablative", v: "Vocative" };
-const CASE_ORDER = ["Direct", "Oblique", "Locative", "Ablative", "Vocative"];
-const NUMBER: Record<string, string> = { s: "Singular", p: "Plural" };
-const GENDER: Record<string, string> = { m: "masculine", f: "feminine" };
-const NUM_NOTE: Record<string, string> = { s: "singular", p: "plural" };
-const CASE_NOTE: Record<string, string> = { d: "direct", o: "oblique", l: "locative", a: "ablative", v: "vocative" };
+const PRONOMINAL = "Oblique (as pronoun)";
+const CASE_ROWS = ["Direct", "Oblique", PRONOMINAL, "Locative", "Ablative", "Vocative"];
+const GENDER_TITLE: Record<Gender, string> = { m: "Masculine", f: "Feminine" };
+const NUMBER_TITLE: Record<Num, string> = { s: "Singular", p: "Plural" };
+const TENSE: Record<string, string> = { "pres.": "Present", "fut.": "Future", "imp.": "Imperative" };
+const OTHER_VERB: Record<string, string> = { "abs.": "Absolutive", "inf.": "Infinitive", "ger.": "Gerundive" };
+const PERSON_ROWS = ["1st person", "2nd person", "3rd person"];
+const EXTRA_TITLES = ["Emphatic", "With pronominal suffix", "Also recorded"] as const;
 
 type Placed =
-  | { at: "finite"; row: string; col: string }
-  | { at: "nonfinite"; row: string }
-  | { at: "case"; row: string; col: string }
-  | { at: "none"; label: string }
-  | { at: "unlabelled" };
+  | { at: "case"; row: string; gender: Gender | null; num: Num }
+  | { at: "finite"; tense: string; person: number; gender: Gender | null; num: Num }
+  | { at: "participle"; row: string; gender: Gender | null; num: Num }
+  | { at: "verbform"; row: string }
+  | { at: "extra"; title: (typeof EXTRA_TITLES)[number] };
 
 function tokensOf(r: FormsTableRow): string[] {
   const t = r.features?.shackle_tags;
@@ -71,148 +81,233 @@ function tokensOf(r: FormsTableRow): string[] {
   return r.labelRaw ? r.labelRaw.split(/\s+/).filter(Boolean) : [];
 }
 
-function classify(r: FormsTableRow): { placed: Placed; notes: string[] } {
+function classify(r: FormsTableRow): { placed: Placed; details: string[]; doubtful: boolean } {
   const f = r.features ?? {};
-  const notes: string[] = [];
-  const note = (n: string) => { if (!notes.includes(n)) notes.push(n); };
-  if (f.extended === true) note("extended");
-  if (f.emphatic === true) note("emphatic");
-  if (f.doubtful) note("uncertain");
+  const details: string[] = [];
+  const detail = (d: string) => { if (!details.includes(d)) details.push(d); };
+  let doubtful = Boolean(f.doubtful);
+  let emphatic = f.emphatic === true;
+  if (f.extended === true) detail("extended");
   if (Array.isArray(f.context)) {
-    for (const c of f.context) if (typeof c === "string" && CONTEXT_PHRASE[c]) note(CONTEXT_PHRASE[c]);
+    for (const c of f.context) if (typeof c === "string" && CONTEXT_PHRASE[c]) detail(CONTEXT_PHRASE[c]);
   }
-  if (f.unmarked_in_script === true) note("spelling without the nasal mark");
 
-  let toks = tokensOf(r);
-  const plus = toks.indexOf("+");
-  if (plus >= 0) { note("with pronominal suffix"); toks = toks.slice(0, plus); }
-  toks = toks.flatMap((t) => {
-    if (t === "ext.") { note("extended"); return []; }
-    if (t === "emph.") { note("emphatic"); return []; }
-    if (t.endsWith("?")) { note("uncertain"); return [t.slice(0, -1)]; }
-    return [t];
-  });
-  if (toks.length === 0) return { placed: { at: "unlabelled" }, notes };
-
-  let tense: string | null = null;
-  let person: string | null = null;
-  let nonfin: string | null = null;
-  let passive = false;
-  let ptc = false;
-  let g: string | null = null, n: string | null = null, c: string | null = null;
-  const unknown: string[] = [];
-  for (const t of toks) {
+  const all = tokensOf(r);
+  const plus = all.indexOf("+");
+  let tense: string | null = null, participle = false, past = false, otherVerb: string | null = null;
+  let passive = false, pronoun = false, unknown = false;
+  let person: number | null = null;
+  let g: Gender | null = null, n: Num | null = null, c: string | null = null;
+  for (let t of plus >= 0 ? all.slice(0, plus) : all) {
+    if (t.endsWith("?")) { doubtful = true; t = t.slice(0, -1); }
     let m: RegExpMatchArray | null;
-    if (t === "pass.") passive = true;
+    if (t === "ext.") detail("extended");
+    else if (t === "emph.") emphatic = true;
+    else if (t === "pass.") passive = true;
+    else if (t === "pr.") pronoun = true;
+    else if (t === "ptc.") participle = true;
+    else if (t === "pp.") past = true;
     else if (TENSE[t]) tense = t;
-    else if (t === "ptc.") ptc = true;
-    else if (NONFINITE[t]) nonfin = t;
-    else if ((m = t.match(/^([123])([sp])([mf])?\.?$/))) { person = `${m[1]}${m[2]}.`; if (m[3]) g = m[3]; }
-    else if ((m = t.match(/^([mf])?([sp])?([dolav])?\.$/)) && (m[1] || m[2] || m[3])) {
-      g = m[1] ?? g; n = m[2] ?? n; c = m[3] ?? c;
-    } else unknown.push(t);
+    else if (OTHER_VERB[t]) otherVerb = t;
+    else if ((m = t.match(/^([123])([sp])([mf])?\.?$/))) {
+      person = Number(m[1]); n = m[2] as Num; if (m[3]) g = m[3] as Gender;
+    } else if ((m = t.match(/^([mf])?([sp])?([dolav])?\.$/)) && (m[1] || m[2] || m[3])) {
+      g = (m[1] as Gender) ?? g; n = (m[2] as Num) ?? n; c = m[3] ?? c;
+    } else unknown = true;
   }
-  const verbal = tense || person || ptc || nonfin;
-  if (g) note(GENDER[g]);
-  if (verbal) { if (n) note(NUM_NOTE[n]); if (c) note(CASE_NOTE[c]); }
-  const raw = tokensOf(r).join(" ");
-  const none = (): { placed: Placed; notes: string[] } => ({ placed: { at: "none", label: r.labelRaw ?? raw }, notes });
-  if (unknown.length) return none();
+  if (emphatic) detail("emphatic");
 
-  if (verbal) {
-    if (ptc) {
-      if (tense !== "pres.") return none();
-      return { placed: { at: "nonfinite", row: passive ? "Passive present participle" : "Present participle" }, notes };
-    }
-    if (nonfin) return { placed: { at: "nonfinite", row: NONFINITE[nonfin] }, notes };
-    if (tense && person) {
-      return { placed: { at: "finite", row: (passive ? "Passive " : "") + TENSE[tense], col: person }, notes };
-    }
-    return none();
+  const out = (placed: Placed) => ({ placed, details, doubtful });
+  const extra = (title: (typeof EXTRA_TITLES)[number]) => out({ at: "extra", title });
+  if (plus >= 0) return extra("With pronominal suffix");
+  if (unknown) return extra("Also recorded");
+
+  if (past || participle) {
+    if (participle && tense !== "pres.") return extra("Also recorded");
+    const base = past ? "Past" : passive ? "Present passive" : "Present";
+    const row = c && c !== "d" ? `${base}, ${CASE[c].toLowerCase()}` : base;
+    return out({ at: "participle", row, gender: g, num: n ?? "s" });
   }
-  return {
-    placed: { at: "case", row: c ? CASE[c] : "Case not given", col: n ? NUMBER[n] : "Number not given" },
-    notes,
-  };
+  if (otherVerb) return out({ at: "verbform", row: OTHER_VERB[otherVerb] });
+  if (tense) {
+    if (!person || !n) return extra("Also recorded");
+    return out({ at: "finite", tense: TENSE[tense] + (passive ? " passive" : ""), person, gender: g, num: n });
+  }
+  if (!person && c && n) {
+    return out({ at: "case", row: pronoun && c === "o" ? PRONOMINAL : CASE[c], gender: g, num: n });
+  }
+  return extra(emphatic ? "Emphatic" : "Also recorded");
 }
 
+type Kind = "verb" | "noun" | "adjective" | "other";
+
+function headInfo(rows: FormsTableRow[], grammar: HeadGrammar) {
+  const senses = rows.flatMap((r) => {
+    const id = r.features?.definition_id;
+    const s = typeof id === "number" ? grammar.get(id) : undefined;
+    return s ? [s] : [];
+  });
+  const pos = senses.map((s) => s.pos ?? "").join("; ");
+  const genders: Gender[] = [];
+  if (senses.some((s) => s.gender === "masculine") || /\bmasculine\b/.test(pos)) genders.push("m");
+  if (senses.some((s) => s.gender === "feminine") || /\bfeminine\b/.test(pos)) genders.push("f");
+  const kind: Kind = /\bverb\b/.test(pos)
+    ? "verb"
+    : /adjective/.test(pos)
+      ? "adjective"
+      : /noun|masculine|feminine/.test(pos)
+        ? "noun"
+        : "other";
+  const first = pos.split(/[;,]/)[0].trim();
+  const category =
+    kind === "adjective" ? "Adjective"
+    : kind === "noun" ? (genders.length === 1 ? `${GENDER_TITLE[genders[0]]} noun` : "Noun")
+    : first ? first[0].toUpperCase() + first.slice(1)
+    : null;
+  return { kind, genders, category };
+}
+
+/** Exact repeats of a spelling in one slot merge; their details are combined. */
 function push(list: CellEntry[], e: CellEntry) {
-  if (!list.some((x) => x.gurmukhi === e.gurmukhi && x.notes.join("|") === e.notes.join("|"))) list.push(e);
+  const seen = list.find((x) => x.gurmukhi === e.gurmukhi);
+  if (!seen) { list.push(e); return; }
+  for (const d of e.details) if (!seen.details.includes(d)) seen.details.push(d);
 }
 
-export function buildFormsTable(rows: FormsTableRow[], currentWord?: string): FormsTableModel {
-  const stem: CellEntry[] = [];
-  const unlabelled: CellEntry[] = [];
-  const other: OtherEntry[] = [];
-  const finite = new Map<string, Map<string, CellEntry[]>>();
-  const nonfinite = new Map<string, CellEntry[]>();
-  const cases = new Map<string, Map<string, CellEntry[]>>();
+type Grid = Map<string, Map<string, CellEntry[]>>;
+function slot(grid: Grid, row: string, col: string): CellEntry[] {
+  const r = grid.get(row) ?? new Map<string, CellEntry[]>();
+  grid.set(row, r);
+  const c = r.get(col) ?? [];
+  r.set(col, c);
+  return c;
+}
 
-  const cellOf = (grid: Map<string, Map<string, CellEntry[]>>, row: string, col: string) => {
-    const r = grid.get(row) ?? new Map<string, CellEntry[]>();
-    grid.set(row, r);
-    const c = r.get(col) ?? [];
-    r.set(col, c);
-    return c;
+/** A section with gender by number columns, or number columns alone. */
+function section(title: string, rowLabels: string[], grid: Grid, genders: Gender[], unmarkedTitle: string | null): TableSection {
+  const nums: Num[] = ["s", "p"];
+  const keys: { key: string; title: string }[] = [];
+  const groups: { title: string; span: number }[] = [];
+  const addGroup = (prefix: string, heading: string | null) => {
+    for (const n of nums) keys.push({ key: prefix + n, title: NUMBER_TITLE[n] });
+    if (heading) groups.push({ title: heading, span: nums.length });
   };
+  if (genders.length === 0 || unmarkedTitle) addGroup("", unmarkedTitle);
+  for (const g of genders) addGroup(g, GENDER_TITLE[g]);
+  return {
+    title,
+    columns: keys.map((k) => k.key),
+    columnTitles: keys.map((k) => k.title),
+    columnGroups: groups.length ? groups : null,
+    rows: rowLabels.map((label) => ({ label, cells: keys.map((k) => grid.get(label)?.get(k.key) ?? []) })),
+  };
+}
 
-  for (const r of rows) {
-    const entry = (notes: string[]): CellEntry => ({
-      gurmukhi: r.gurmukhi,
-      frequency: r.frequency,
-      notes,
-      ...(r.gurmukhi === currentWord ? { current: true } : {}),
-    });
-    if (r.features?.headword === true) { push(stem, entry([])); continue; }
-    const { placed, notes } = classify(r);
-    const e = entry(notes);
-    if (placed.at === "unlabelled") push(unlabelled, e);
-    else if (placed.at === "none") {
-      if (!other.some((x) => x.gurmukhi === e.gurmukhi && x.label === placed.label)) other.push({ ...e, label: placed.label });
-    } else if (placed.at === "finite") push(cellOf(finite, placed.row, placed.col), e);
-    else if (placed.at === "nonfinite") {
-      const cell = nonfinite.get(placed.row) ?? [];
-      nonfinite.set(placed.row, cell);
-      push(cell, e);
-    } else push(cellOf(cases, placed.row, placed.col), e);
+function buildOne(lexemeId: number, rows: FormsTableRow[], grammar: HeadGrammar, currentWord?: string): FormsTable {
+  const info = headInfo(rows, grammar);
+  const head = rows.find((r) => r.features?.headword === true);
+  const classified = rows.filter((r) => r.features?.headword !== true).map((r) => ({ r, ...classify(r) }));
+  const isVerb = info.kind === "verb" || classified.some((x) => ["finite", "participle", "verbform"].includes(x.placed.at));
+
+  const entry = (r: FormsTableRow, details: string[], doubtful: boolean): CellEntry => ({
+    gurmukhi: r.gurmukhi,
+    frequency: r.frequency,
+    details: [...details],
+    ...(doubtful ? { doubtful: true } : {}),
+    ...(r.gurmukhi === currentWord ? { current: true } : {}),
+  });
+
+  const cases: Grid = new Map();
+  const participles: Grid = new Map();
+  const verbForms: Grid = new Map();
+  const tenses = new Map<string, Grid>();
+  const extras = new Map<string, CellEntry[]>();
+  let genderNote = false;
+  let placedForms = 0;
+
+  // Declension genders: an adjective has both; a noun its own, plus any the tags name.
+  const tagged = classified.flatMap((x) => (x.placed.at === "case" && x.placed.gender ? [x.placed.gender] : []));
+  const caseGenders: Gender[] =
+    info.kind === "adjective"
+      ? ["m", "f"]
+      : info.genders.length > 0 || tagged.includes("f")
+        ? (["m", "f"] as Gender[]).filter((g) => info.genders.includes(g) || tagged.includes(g))
+        : [];
+  // The column an unmarked form goes in: a single-gender noun's own, else masculine.
+  const unmarked = info.genders.length === 1 && info.kind !== "adjective" ? info.genders[0] : "m";
+  const caseColumn = (g: Gender | null, n: Num) => (caseGenders.length === 0 ? n : (g ?? unmarked) + n);
+
+  if (head) {
+    const e = entry(head, ["headword"], false);
+    if (info.kind === "verb") push(slot(verbForms, "Absolutive", "forms"), e);
+    else if (info.kind === "noun" || info.kind === "adjective") push(slot(cases, "Direct", caseColumn(null, "s")), e);
   }
 
-  const kind: FormsTableModel["kind"] = finite.size || nonfinite.size ? "verb" : "nominal";
+  for (const { r, placed, details, doubtful } of classified) {
+    const e = entry(r, r.labelRaw ? [r.labelRaw, ...details] : details, doubtful);
+    if (placed.at === "extra") {
+      const list = extras.get(placed.title) ?? [];
+      extras.set(placed.title, list);
+      push(list, e);
+      continue;
+    }
+    placedForms++;
+    if (placed.at === "case") {
+      if (!placed.gender && info.kind === "adjective") genderNote = true;
+      push(slot(cases, placed.row, caseColumn(placed.gender, placed.num)), e);
+    } else if (placed.at === "participle") {
+      if (!placed.gender) genderNote = true;
+      push(slot(participles, placed.row, (placed.gender ?? "m") + placed.num), e);
+    } else if (placed.at === "verbform") {
+      push(slot(verbForms, placed.row, "forms"), e);
+    } else {
+      const grid: Grid = tenses.get(placed.tense) ?? new Map();
+      tenses.set(placed.tense, grid);
+      push(slot(grid, PERSON_ROWS[placed.person - 1], (placed.gender === "f" ? "f" : "") + placed.num), e);
+    }
+  }
+
   const sections: TableSection[] = [];
-  if (kind === "verb") {
-    const tenseRows = ["Present", "Future", "Imperative"];
-    const passiveRows = tenseRows.map((t) => `Passive ${t.toLowerCase()}`).filter((t) => finite.has(t));
+  // The five cases always show; the pronominal row only where a source records one.
+  const caseRows = CASE_ROWS.filter((row) => row !== PRONOMINAL || cases.has(row));
+  if (cases.size) sections.push(section("Declension", caseRows, cases, caseGenders, null));
+  if (isVerb) {
+    const names = ["Present", "Future", "Imperative"];
+    const passives = names.map((t) => `${t} passive`).filter((t) => tenses.has(t));
+    for (const t of [...names, ...passives]) {
+      const grid: Grid = tenses.get(t) ?? new Map();
+      const hasF = [...grid.values()].some((cols) => cols.has("fs") || cols.has("fp"));
+      sections.push(section(t, PERSON_ROWS, grid, hasF ? ["f"] : [], hasF ? "Unmarked" : null));
+    }
+    const otherRows = [...participles.keys()].filter((k) => k !== "Present" && k !== "Past").sort();
+    sections.push(section("Participles", ["Present", "Past", ...otherRows], participles, ["m", "f"], null));
     sections.push({
-      title: "Finite",
-      columns: PERSONS,
-      columnTitles: PERSONS.map((p) => PERSON_TITLE[p]),
-      rows: [...tenseRows, ...passiveRows].map((label) => ({
-        label,
-        cells: PERSONS.map((p) => finite.get(label)?.get(p) ?? []),
-      })),
-    });
-    const nfRows = [
-      "Present participle",
-      ...(nonfinite.has("Passive present participle") ? ["Passive present participle"] : []),
-      "Past participle", "Infinitive", "Gerund", "Absolutive",
-    ];
-    sections.push({
-      title: "Non-finite",
-      columns: ["Forms"],
+      title: "Other verb forms",
+      columns: ["forms"],
       columnTitles: ["Forms"],
-      rows: nfRows.map((label) => ({ label, cells: [nonfinite.get(label) ?? []] })),
-    });
-  } else {
-    const extra = [...cases.values()].some((m) => m.has("Number not given")) ? ["Number not given"] : [];
-    const cols = ["Singular", "Plural", ...extra];
-    const rowLabels = [...CASE_ORDER, ...(cases.has("Case not given") ? ["Case not given"] : [])];
-    sections.push({
-      title: "Cases",
-      columns: cols,
-      columnTitles: cols,
-      rows: rowLabels.map((label) => ({ label, cells: cols.map((c) => cases.get(label)?.get(c) ?? []) })),
+      columnGroups: null,
+      rows: ["Absolutive", "Infinitive", "Gerundive"].map((label) => ({ label, cells: [verbForms.get(label)?.get("forms") ?? []] })),
     });
   }
-  const hasGrid = sections.some((s) => s.rows.some((r) => r.cells.some((c) => c.length > 0)));
-  return { kind, stem, unlabelled, sections, other, hasGrid };
+
+  return {
+    lexemeId,
+    headword: head?.gurmukhi ?? null,
+    category: info.category,
+    sections,
+    extras: EXTRA_TITLES.flatMap((title) => (extras.has(title) ? [{ title, entries: extras.get(title)! }] : [])),
+    genderNote,
+    hasGrid: placedForms > 0,
+  };
+}
+
+/** One table per lexeme, in the order the lexemes first appear. */
+export function buildFormsTables(rows: FormsTableRow[], grammar: HeadGrammar, currentWord?: string): FormsTable[] {
+  const byLexeme = new Map<number, FormsTableRow[]>();
+  for (const r of rows) {
+    const list = byLexeme.get(r.lexemeId) ?? [];
+    byLexeme.set(r.lexemeId, list);
+    list.push(r);
+  }
+  return [...byLexeme].map(([id, list]) => buildOne(id, list, grammar, currentWord));
 }

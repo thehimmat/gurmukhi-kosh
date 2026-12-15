@@ -41,7 +41,6 @@ export function readingLabel(row: Pick<FormOfRow, "label_raw" | "features">): st
   if (Array.isArray(f.context)) {
     for (const c of f.context) if (typeof c === "string" && CONTEXT_PHRASE[c]) parts.push(CONTEXT_PHRASE[c]);
   }
-  if (f.unmarked_in_script === true) parts.push("spelling without the nasal mark");
   return parts.length ? parts.join(", ") : null;
 }
 
