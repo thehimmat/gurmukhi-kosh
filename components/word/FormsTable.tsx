@@ -2,16 +2,54 @@
 
 import { useState } from "react";
 import type { CellEntry, FormsTable, TableSection } from "@/lib/forms-table";
+import { SOURCE_LABELS } from "@/lib/predicted-forms/attest";
+import type { RuleRef } from "@/lib/predicted-forms/rules";
 
 // Forms tables (#455). A table always shows its whole paradigm, blanks included.
 // The toggle only adds or drops tables with nothing recorded at all (a tense, say).
-// Neither view predicts forms nobody recorded.
+// Forms nobody recorded are predicted from Shackle's SLS rules (#460): they fill only empty
+// cells, are drawn in italics with a dotted underline, and name their rule and corpus counts on hover.
 
 const small = { fontFamily: '"Inter", sans-serif', fontSize: "0.78rem", color: "var(--text-secondary)" } as const;
 const cellBase = { padding: "0.4rem 0.7rem", border: "1px solid var(--border, #e6dfd2)", verticalAlign: "top", textAlign: "left" } as const;
 const headCell = { ...cellBase, ...small, fontWeight: 600 } as const;
 
+const ruleText = (r: RuleRef) => `${r.title} (SLS §${r.cite.section}, p.${r.cite.page}${r.kind === "standard" ? "" : `; ${r.kind}`})${r.note ? `: ${r.note}` : ""}`;
+
+function attestationText(e: CellEntry): string {
+  const a = e.predicted?.attestation;
+  if (a === null || a === undefined) return "Corpus not checked.";
+  if (a.total === 0) return "Not found in the corpus (the corpus is finite; this does not make the form wrong).";
+  const per = Object.entries(a.bySource).map(([k, n]) => `${SOURCE_LABELS[Number(k)] ?? `corpus ${k}`} ${n.toLocaleString()}`).join(", ");
+  const note = a.spellings.length && !(a.spellings.length === 1 && a.spellings[0] === e.gurmukhi) ? ` as ${a.spellings.join(", ")}` : "";
+  return `Found ${a.total.toLocaleString()} times${note} (${per}). By spelling only: this does not say which cell a line uses it for.`;
+}
+
+function PredictedEntry({ e }: { e: CellEntry }) {
+  const p = e.predicted!;
+  const title = ["Predicted, not recorded by Shackle.", ...p.rules.map(ruleText), attestationText(e)].join(" ");
+  const found = p.attestation && p.attestation.total > 0;
+  const style = {
+    color: "var(--text-secondary)", fontStyle: "italic", fontSize: "1.15rem", textDecoration: "underline dotted",
+    textUnderlineOffset: "0.25em", fontWeight: e.current ? 700 : 400,
+  } as const;
+  return (
+    <span title={title} data-predicted="true" style={{ whiteSpace: "nowrap" }}>
+      {found ? (
+        <a href={`/word/${encodeURIComponent(p.attestation!.spellings[0] ?? e.gurmukhi)}`} className="gurmukhi" style={{ ...style, textDecorationColor: "var(--accent)" }}>
+          {e.gurmukhi}
+        </a>
+      ) : (
+        <span className="gurmukhi" style={style}>{e.gurmukhi}</span>
+      )}
+      {p.attestation && p.attestation.total > 0 && <sup style={small}>{p.attestation.total.toLocaleString()}</sup>}
+      {p.rules.some((r) => r.kind === "analogy") && <sup style={small}>a</sup>}
+    </span>
+  );
+}
+
 function Entry({ e }: { e: CellEntry }) {
+  if (e.predicted) return <PredictedEntry e={e} />;
   const title = [
     ...e.details,
     e.frequency != null ? `${e.frequency.toLocaleString()} occurrences of this spelling` : null,
@@ -43,10 +81,11 @@ function Entries({ entries }: { entries: CellEntry[] }) {
   );
 }
 
-const isEmpty = (s: TableSection) => s.rows.every((r) => r.cells.every((c) => c.length === 0));
+const shown = (c: CellEntry[], showPredicted: boolean) => (showPredicted ? c : c.filter((e) => !e.predicted));
+const isEmpty = (s: TableSection, showPredicted: boolean) => s.rows.every((r) => r.cells.every((c) => shown(c, showPredicted).length === 0));
 
-function Section({ s, all }: { s: TableSection; all: boolean }) {
-  if (!all && isEmpty(s)) return null;
+function Section({ s, all, showPredicted }: { s: TableSection; all: boolean; showPredicted: boolean }) {
+  if (!all && isEmpty(s, showPredicted)) return null;
   const single = s.columns.length === 1;
   return (
     <div style={{ overflowX: "auto", maxWidth: "100%" }}>
@@ -78,7 +117,7 @@ function Section({ s, all }: { s: TableSection; all: boolean }) {
               <th scope="row" style={{ ...headCell, whiteSpace: "nowrap" }}>{r.label}</th>
               {r.cells.map((entries, i) => (
                 <td key={s.columns[i]} style={{ ...cellBase, minWidth: single ? "12rem" : undefined }}>
-                  {entries.length === 0 ? <span aria-label="no form recorded" /> : <Entries entries={entries} />}
+                  {shown(entries, showPredicted).length === 0 ? <span aria-label="no form recorded" /> : <Entries entries={shown(entries, showPredicted)} />}
                 </td>
               ))}
             </tr>
@@ -89,7 +128,21 @@ function Section({ s, all }: { s: TableSection; all: boolean }) {
   );
 }
 
-function Lexeme({ t, all }: { t: FormsTable; all: boolean }) {
+function RulesUsed({ rules }: { rules: RuleRef[] }) {
+  if (rules.length === 0) return null;
+  return (
+    <details style={{ ...small, margin: "0.7rem 0 0", maxWidth: "46rem" }}>
+      <summary style={{ cursor: "pointer" }}>Rules behind the predicted forms ({rules.length})</summary>
+      <ul style={{ margin: "0.4rem 0 0", paddingLeft: "1.1rem" }}>
+        {rules.map((r) => (
+          <li key={r.id}>{ruleText(r)}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+function Lexeme({ t, all, showPredicted }: { t: FormsTable; all: boolean; showPredicted: boolean }) {
   return (
     <div style={{ marginBottom: "1.6rem" }}>
       {t.headword && (
@@ -99,13 +152,14 @@ function Lexeme({ t, all }: { t: FormsTable; all: boolean }) {
         </p>
       )}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "1.2rem", alignItems: "flex-start" }}>
-        {t.sections.map((s) => <Section key={s.title} s={s} all={all} />)}
+        {t.sections.map((s) => <Section key={s.title} s={s} all={all} showPredicted={showPredicted} />)}
       </div>
       {t.extras.map((x) => (
         <p key={x.title} style={{ ...small, margin: "0.7rem 0 0" }}>
           {x.title}: <Entries entries={x.entries} />
         </p>
       ))}
+      {showPredicted && <RulesUsed rules={t.rulesUsed} />}
     </div>
   );
 }
@@ -113,6 +167,8 @@ function Lexeme({ t, all }: { t: FormsTable; all: boolean }) {
 export default function FormsTables({ models }: { models: FormsTable[] }) {
   const [view, setView] = useState<"encountered" | "all">("encountered");
   const all = view === "all";
+  const hasPredicted = models.some((t) => t.rulesUsed.length > 0);
+  const [showPredicted, setShowPredicted] = useState(true);
   const btn = (v: "encountered" | "all", label: string) => (
     <button
       type="button"
@@ -132,15 +188,23 @@ export default function FormsTables({ models }: { models: FormsTable[] }) {
 
   return (
     <div>
-      {models.some((t) => t.sections.some(isEmpty)) && (
+      {hasPredicted && (
+        <label style={{ ...small, display: "block", marginBottom: "0.7rem" }}>
+          <input type="checkbox" checked={showPredicted} onChange={(ev) => setShowPredicted(ev.target.checked)} style={{ marginRight: "0.4rem" }} />
+          Show predicted forms
+        </label>
+      )}
+      {models.some((t) => t.sections.some((s) => isEmpty(s, showPredicted))) && (
         <div role="group" aria-label="Forms view" style={{ marginBottom: "0.9rem" }}>
           {btn("encountered", "Encountered forms")}
           {btn("all", "All slots")}
         </div>
       )}
-      {models.map((t) => <Lexeme key={t.lexemeId} t={t} all={all} />)}
+      {models.map((t) => <Lexeme key={t.lexemeId} t={t} all={all} showPredicted={showPredicted} />)}
       <p style={{ ...small, margin: "0.4rem 0 0", maxWidth: "46rem" }}>
-        Recorded forms only; an empty cell does not mean the form cannot exist.
+        {hasPredicted && showPredicted
+          ? "Forms in plain type are recorded by Shackle. Italic dotted forms are not recorded: they are predicted from the rules of Shackle's Introduction to the Sacred Language of the Sikhs (hover for the rule and page), and the small number is how often that spelling occurs in the corpus. 'a' marks a form extended by analogy, not tabled by Shackle. A prediction is a candidate form for the paradigm, not a claim that any line uses it."
+          : "Recorded forms only; an empty cell does not mean the form cannot exist."}
         {models.some((t) => t.genderNote) && " Forms not marked feminine are listed as masculine."}
       </p>
     </div>
