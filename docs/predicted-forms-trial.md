@@ -315,6 +315,76 @@ The list is noisy (the shorter the stem the more unrelated words share it), so r
 - **-nā / -ni / -na suffixes after m. I and m. III stems (ਨੇਤ੍ਰਨ, ਬੀਰਨਿ, ਪਿਤਰਨ).** Oblique plural -an and -ani endings are not encoded in the noun classes; the pilot saw the same for ਮਨੁ with ਮਨਹਿ.
 - **noun-m3 -u / -a / -i (ਦਾਣੁ, ਦਾਣਾ, ਪਹਿ):** almost certainly unrelated words that share the letters of the stem.
 
+## Update after #463: the classes added since
+
+#463 added classes for -ai verbs (ਲੈ, ਪੈ), masculine nouns in -āu (ਨਾਉ), feminine declensions IV to VII, and AIII adjectives. The same trial script, same method and same sampling (12 rarest plus 14 spread per class, fewer where a class is small) now covers 869 classified lexemes (was 726), 281 sampled and 5,450 predicted pairs. The old classes did not change.
+
+| Class | Lexemes | Predicted | Attested | Rate |
+|---|---|---|---|---|
+| adj-aiii | 12 | 144 | 144 | 100% |
+| noun-f5 | 26 | 156 | 123 | 79% |
+| noun-f4 | 26 | 182 | 108 | 59% |
+| noun-f6 | 8 | 32 | 28 | 88% |
+| noun-f7 | 19 | 171 | 94 | 55% |
+| noun-m1-au | 11 | 99 | 82 | 83% |
+| verb-ai | 2 | 9 | 8 | 89% |
+
+| Rule | Predicted | Attested | Rate |
+|---|---|---|---|
+| A-AIII-DFP | 12 | 12 | 100% |
+| A-AIII-DFS | 12 | 12 | 100% |
+| A-AIII-DMP | 12 | 12 | 100% |
+| A-AIII-DMS | 12 | 12 | 100% |
+| A-AIII-LFP | 12 | 12 | 100% |
+| A-AIII-LFS | 12 | 12 | 100% |
+| A-AIII-LMP | 12 | 12 | 100% |
+| A-AIII-LMS | 12 | 12 | 100% |
+| A-AIII-OFP | 12 | 12 | 100% |
+| A-AIII-OFS | 12 | 12 | 100% |
+| A-AIII-OMP | 12 | 12 | 100% |
+| A-AIII-OMS | 12 | 12 | 100% |
+| N-F4-PL | 26 | 13 | 50% |
+| N-F4-SA | 26 | 5 | 19% |
+| N-F4-SD | 26 | 25 | 96% |
+| N-F4-SL | 52 | 30 | 58% |
+| N-F4-SO | 26 | 25 | 96% |
+| N-F4-SV | 26 | 10 | 38% |
+| N-F5-PD | 26 | 19 | 73% |
+| N-F5-PL | 26 | 19 | 73% |
+| N-F5-PO | 26 | 19 | 73% |
+| N-F5-SD | 26 | 22 | 85% |
+| N-F5-SL | 26 | 22 | 85% |
+| N-F5-SO | 26 | 22 | 85% |
+| N-F6-PD | 8 | 6 | 75% |
+| N-F6-PO | 8 | 6 | 75% |
+| N-F6-SD | 8 | 8 | 100% |
+| N-F6-SO | 8 | 8 | 100% |
+| N-F7-PD | 19 | 7 | 37% |
+| N-F7-PL | 19 | 0 | 0% |
+| N-F7-PO | 19 | 7 | 37% |
+| N-F7-PV | 19 | 2 | 11% |
+| N-F7-SD | 19 | 19 | 100% |
+| N-F7-SL | 19 | 19 | 100% |
+| N-F7-SO | 19 | 19 | 100% |
+| N-F7-SV | 38 | 21 | 55% |
+| N-M1AU-PD | 11 | 10 | 91% |
+| N-M1AU-PL | 11 | 10 | 91% |
+| N-M1AU-SA | 11 | 5 | 45% |
+| N-M1AU-SD | 11 | 10 | 91% |
+| N-M1AU-SL | 33 | 31 | 94% |
+| N-M1AU-SO | 22 | 16 | 73% |
+| V-AI-LAI-3P | 3 | 2 | 67% |
+| V-AI-LAI-3S | 2 | 2 | 100% |
+| V-AI-PAI-3P | 2 | 2 | 100% |
+| V-AI-PAI-3S | 2 | 2 | 100% |
+
+Reading it:
+
+- Every new rule predicts forms the corpus uses, apart from the rare cells SLS itself calls rare: feminine VII plural locative (0%), VII plural vocative (11%), IV ablative (19%).
+- ਲੈ and ਪੈ are small (two lexemes), so those percentages are a sanity check, not a rate.
+- Recorded by Shackle but not predicted, flagged and not encoded: ਪੈ present 3s ਪਾਈ (an extended -ī form not printed in 151), ਲਈਐ and ਲਈਜੈ (passives), ਪਈਆ and ਪੈਯਾ (past participles); ਨਾਉ plural oblique ਨਾਵਾ and ਥਾਵਾ, which Shackle's Glossary records and which would settle the unreadable mark on SLS p.89 (the glossary is not SLS, so it is not encoded under an SLS citation); the extended -ṛī forms of feminines (ਵਾਟੜੀ, ਮਹੇਲੜੀ).
+- The AIII class is 100% by construction (every cell is the headword), which only shows the corpus has the headword.
+
 ## Decisions
 
 - Sample, not census: 177 of 726 classified lexemes. Rare words first, because the pilot already covered the common ones.
