@@ -33,7 +33,7 @@ export type Gender = "m" | "f";
 export type CaseRow = "Direct" | "Oblique" | "Locative" | "Ablative" | "Vocative";
 
 export type Cell =
-  | { t: "finite"; tense: "Present" | "Future" | "Imperative"; person: 1 | 2 | 3; num: Num; gender?: "f" }
+  | { t: "finite"; tense: "Present" | "Future" | "Imperative" | "Present passive" | "Imperative passive"; person: 1 | 2 | 3; num: Num; gender?: "f" }
   | { t: "participle"; row: "Present" | "Past"; gender: Gender; num: Num }
   | { t: "verbform"; row: "Infinitive" | "Gerundive" }
   | { t: "case"; row: CaseRow; gender: Gender | null; num: Num };
@@ -42,8 +42,12 @@ export type Cell =
  *  have it, others not. emphatic: emphatic variant. analogy: not tabled by SLS, extended from
  *  a tabled pattern (always shown as such). */
 export type RuleKind = "standard" | "extended" | "variable" | "emphatic" | "analogy";
+/** Where a rule comes from. "sls": Shackle, cite.section is the SLS section. "viakaran": Sahib Singh,
+ *  Gurbani Viakaran (#469), cite.section is "" and cite.page is the book page. A Viakaran rule is never
+ *  merged into an SLS rule: where both predict a form the cell lists both. */
+export type Source = "sls" | "viakaran";
 export type Cite = { section: string; page: number };
-export type RuleRef = { id: string; title: string; cite: Cite; kind: RuleKind; note?: string };
+export type RuleRef = { id: string; title: string; cite: Cite; kind: RuleKind; source: Source; note?: string };
 
 export type Base = "stem" | "short" | "long" | "any";
 export type Rule = RuleRef & {
@@ -59,7 +63,7 @@ export type Rule = RuleRef & {
   stemEnds?: string;
 };
 
-const fin = (tense: "Present" | "Future" | "Imperative", person: 1 | 2 | 3, num: Num, gender?: "f"): Cell => ({ t: "finite", tense, person, num, ...(gender ? { gender } : {}) });
+const fin = (tense: "Present" | "Future" | "Imperative" | "Present passive" | "Imperative passive", person: 1 | 2 | 3, num: Num, gender?: "f"): Cell => ({ t: "finite", tense, person, num, ...(gender ? { gender } : {}) });
 const pt = (row: "Present" | "Past", gender: Gender, num: Num): Cell => ({ t: "participle", row, gender, num });
 const vf = (row: "Infinitive" | "Gerundive"): Cell => ({ t: "verbform", row });
 const cs = (row: CaseRow, gender: Gender | null, num: Num): Cell => ({ t: "case", row, gender, num });
@@ -71,7 +75,7 @@ const CV: Cls[] = ["verb-consonant", "verb-vowel"];
 type Opt = { kind?: RuleKind; note?: string; nVariant?: boolean; onlyFor?: string[]; stemEnds?: string };
 const rules: Rule[] = [];
 function add(id: string, title: string, section: string, page: number, classes: Cls[], base: Base, cell: Cell, endings: string[], o: Opt = {}) {
-  rules.push({ id, title, cite: { section, page }, kind: o.kind ?? "standard", note: o.note, classes, base, cell, endings, nVariant: o.nVariant, onlyFor: o.onlyFor, stemEnds: o.stemEnds });
+  rules.push({ id, title, cite: { section, page }, kind: o.kind ?? "standard", source: "sls", note: o.note, classes, base, cell, endings, nVariant: o.nVariant, onlyFor: o.onlyFor, stemEnds: o.stemEnds });
 }
 
 // ---- Present tense, consonant stems (SLS 042 p.37; extended 052 p.44)
@@ -348,7 +352,84 @@ AIV("LAI-3P", "ਲੈ", 3, "p", ["ੈਨ੍ਹਿ", "ਵਹਿ", "ੇਹਿ"], "
 AIV("PAI-3S", "ਪੈ", 3, "s", ["ਾਇ", "ਵੈ"], "ਪੈ");
 AIV("PAI-3P", "ਪੈ", 3, "p", ["ਾਹਿ", "ਵਹਿ"], "ਪੈ");
 
+// ---- #469: endings printed by Sahib Singh, Gurbani Viakaran, that the SLS rules above lack. Every
+// ending was read off the Viakaran page image. These rules are separate from the SLS ones: they are
+// shown as Viakaran-sourced, and where an SLS rule predicts the same form the cell lists both.
+function addV(id: string, title: string, page: number, classes: Cls[], base: Base, cell: Cell, endings: string[], o: Opt = {}) {
+  rules.push({ id, title, cite: { section: "", page }, kind: o.kind ?? "standard", source: "viakaran", note: o.note, classes, base, cell, endings, nVariant: o.nVariant, onlyFor: o.onlyFor, stemEnds: o.stemEnds });
+}
+const VKN = "Viakaran tables are by karaka; the cell is the matching direct/oblique/locative/ablative/vocative";
+
+// Declension I (pp.62-63): -ahi in every singular case but the vocative; plural -ah, -hu, -an, -ani.
+// kartā and karam are Direct; sampradān and sambandh Oblique; karaṇ and adhikaraṇ Locative.
+const vkNoun = (id: string, row: CaseRow, num: Num, endings: string[]) =>
+  addV(`N-M1-VK-${id}`, `${row} ${num === "s" ? "singular" : "plural"}, masculine declension I (Viakaran)`, 63, ["noun-m1"], "stem", cs(row, null, num), endings, { note: VKN });
+vkNoun("SD", "Direct", "s", ["ਹਿ"]);
+vkNoun("SO", "Oblique", "s", ["ਹਿ"]);
+vkNoun("SL", "Locative", "s", ["ਹਿ"]);
+vkNoun("SA", "Ablative", "s", ["ਹਿ"]);
+vkNoun("PD", "Direct", "p", ["ਹ", "ਨ"]);
+vkNoun("PO", "Oblique", "p", ["ਹ", "ਨ", "ਨਿ"]);
+vkNoun("PL", "Locative", "p", ["ਹ", "ਹੁ"]);
+vkNoun("PA", "Ablative", "p", ["ਹੁ"]);
+vkNoun("PV", "Vocative", "p", ["ਹੁ"]);
+
+// ਸਭ (p.204). The table does not state a gender, so both are shown. Viakaran lists ਸਭਸੈ under
+// sampradān and sambandh (Oblique); SLS p.105 reads it as a locative. Both stay as printed.
+for (const g of ["m", "f"] as Gender[]) {
+  const G = g.toUpperCase();
+  const sv = (id: string, row: CaseRow, num: Num, endings: string[]) =>
+    addV(`P2-VK-${G}${id}`, `${row} ${g === "m" ? "masculine" : "feminine"} ${num === "s" ? "singular" : "plural"}, ਸਭੁ (Viakaran)`, 204, ["pron-sabh"], "stem", cs(row, g, num), endings, { note: "Viakaran's table does not state a gender; " + VKN });
+  sv("OS", "Oblique", "s", ["ਸੁ", "ਸੈ"]);
+  sv("PD", "Direct", "p", ["ਿ", "ਨੀ"]);
+  sv("OP", "Oblique", "p", ["ਨਾ"]);
+  sv("PA", "Ablative", "p", ["ਾਹੂੰ|ਾਹੂ"]);
+}
+
+// Present tense (p.216, 232): consonant and long vowel stems.
+for (const [tag, cls, base] of [["C", C, "stem"], ["VL", V, "long"]] as [string, Cls[], Base][]) {
+  const P = (n: string) => `Present ${n}, ${tag === "C" ? "consonant stem" : "vowel stem, long form"} (Viakaran)`;
+  if (tag === "C") addV("V-PR-C-VK-3S", P("3s"), 216, cls, base, fin("Present", 3, "s"), ["ਇ"]);
+  addV(`V-PR-${tag}-VK-3P`, P("3p"), 216, cls, base, fin("Present", 3, "p"), ["ਹ", "ਹੇ", "ਨਿ"]);
+  addV(`V-PR-${tag}-VK-2S`, P("2s"), 216, cls, base, fin("Present", 2, "s"), ["ਸਿ", "ਹੇ"]);
+  addV(`V-PR-${tag}-VK-1P`, P("1p"), 216, cls, base, fin("Present", 1, "p"), ["ਹਿ", "ਹਾ"]);
+}
+
+// Future (pp.252-253, 257, 262). The S-future 3s and 2s in -si; 1s -ugo and -hau; 3s -bo.
+addV("V-FUT-S-VK-3S", "S-future 3s, -si (Viakaran)", 253, CV, "any", fin("Future", 3, "s"), ["ਸਿ"]);
+addV("V-FUT-S-VK-2S", "S-future 2s, -si (Viakaran)", 252, CV, "any", fin("Future", 2, "s"), ["ਸਿ"]);
+addV("V-FUT-G-VK-1S-C", "Future 1s, -ugo, consonant stem (Viakaran)", 252, C, "stem", fin("Future", 1, "s"), ["ਉਗੋ"]);
+addV("V-FUT-G-VK-1S-VL", "Future 1s, -ugo, vowel stem, long form (Viakaran)", 252, V, "long", fin("Future", 1, "s"), ["ਉਗੋ"]);
+addV("V-FUT-S-VK-1S-HAU", "Future 1s, -ihau on the stem (Viakaran)", 252, C, "stem", fin("Future", 1, "s"), ["ਿਹਉ"]);
+addV("V-FUT-S-VK-3S-BO-C", "Future 3s, -bo, consonant stem (Viakaran)", 262, C, "stem", fin("Future", 3, "s"), ["ਿਬੋ|ਿਬਾ"], { note: "the form is the absolutive plus -bo" });
+addV("V-FUT-S-VK-3S-BO-V", "Future 3s, -bo, vowel stem (Viakaran)", 262, V, "short", fin("Future", 3, "s"), ["ਇਬੋ|ਇਬਾ"], { note: "the form is the absolutive plus -bo" });
+// G-future -gu and -gi for verbs other than ਹੋਇ: SLS 131 restricts them to ਹੋਇ (rules above); both are shown.
+const gNote = "SLS 131 p.84 gives -gu and -gi for ਹੋਇ only; Viakaran also prints them with other verbs";
+addV("V-FUT-G-VK-3S-GU", "G-future 3s masculine, -gu (Viakaran)", 257, C, "stem", fin("Future", 3, "s"), ["ਗੁ"], { note: gNote });
+addV("V-FUT-G-VK-3S-GI", "G-future 3s feminine, -gi (Viakaran)", 257, C, "stem", fin("Future", 3, "s", "f"), ["ਗਿ"], { note: gNote });
+addV("V-FUT-G-VK-3S-GI-VL", "G-future 3s feminine, -gi, vowel stem, long form (Viakaran)", 257, V, "long", fin("Future", 3, "s", "f"), ["ਗਿ"], { note: gNote });
+addV("V-FUT-G-VK-3S-GO", "G-future 3s masculine, -go (Viakaran)", 253, V, "short", fin("Future", 3, "s"), ["ਇਗੋ"], { note: "SLS 131 p.84 gives -gā only" });
+
+// Past participle in -au (p.252): consonant stems; the irregular ਕੀਅਉ ਦੀਅਉ ਪੀਅਉ and plural ਗਇਅ ਭਇਅ are in VIAKARAN_PP.
+addV("V-PP-VK-MSD", "Past participle msd, -iau (Viakaran)", 252, C, "any", pt("Past", "m", "s"), ["ਿਅਉ|ਿਯਉ"], { note: "Dasam and Savaiye forms; Viakaran glosses ਕੀਅਉ as ਕੀਤਾ" });
+
+// Imperative 3s (p.275) and the passive (pp.273, 275, 276).
+addV("V-IMP-C-VK-3S", "Imperative 3s, consonant stem (Viakaran)", 275, C, "stem", fin("Imperative", 3, "s"), ["ਉ"]);
+addV("V-IMP-C-VK-PASS-3S", "Imperative passive 3s, -iau (Viakaran)", 275, C, "stem", fin("Imperative passive", 3, "s"), ["~ੀਅਉ"]);
+addV("V-PR-C-VK-PASS-3P", "Present passive 3p, consonant stem (Viakaran)", 273, C, "stem", fin("Present passive", 3, "p"), ["~ੀਅਹਿ|~ਿਅਹਿ", "~ੀਅਨ੍ਹਿ|~ੀਅਨਿ"]);
+addV("V-PR-VS-VK-PASS-3P", "Present passive 3p, vowel stem (Viakaran)", 273, V, "short", fin("Present passive", 3, "p"), ["~ੀਅਹਿ|~ਿਅਹਿ", "~ੀਅਨ੍ਹਿ|~ੀਅਨਿ"]);
+addV("V-PR-C-VK-PASS-3S", "Present passive 3s, -ijai, consonant stem (Viakaran)", 276, C, "stem", fin("Present passive", 3, "s"), ["~ੀਜੈ"]);
+
 export const RULES: readonly Rule[] = rules;
+
+/** Past participles Viakaran prints that SLS does not (p.252), by absolutive. */
+export const VIAKARAN_PP: { word: string; gender: Gender; num: Num; forms: string[]; page: number }[] = [
+  { word: "ਕਰਿ", gender: "m", num: "s", forms: ["ਕੀਅਉ"], page: 252 },
+  { word: "ਦੇ", gender: "m", num: "s", forms: ["ਦੀਅਉ"], page: 252 },
+  { word: "ਪੀ", gender: "m", num: "s", forms: ["ਪੀਅਉ"], page: 252 },
+  { word: "ਹੋਇ", gender: "m", num: "p", forms: ["ਭਇਅ"], page: 252 },
+  { word: "ਜਾਇ", gender: "m", num: "p", forms: ["ਗਇਅ"], page: 252 },
+];
 
 /** Irregular past participles with a vowel before the final -ā, and those listed with a final -ā
  *  (SLS 191 pp.121-122), by absolutive. The msd is SLS's; the other genders are by analogy. */

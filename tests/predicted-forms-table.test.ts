@@ -19,7 +19,7 @@ const cell = (t: ReturnType<typeof buildFormsTables>[0], section: string, row: s
   return s.rows.find((x) => x.label === row)!.cells[s.columns.indexOf(col)];
 };
 const withPredictions = (rs: FormsTableRow[], att?: Map<string, Attestation>) => {
-  const preds = new Map(predictionInputs(rs, grammar).map((i) => [i.lexemeId, generatePredictions(i)]));
+  const preds = new Map(predictionInputs(rs, grammar).map((i) => [i.lexemeId, generatePredictions(i).filter((p) => p.rules.some((r) => r.source === "sls"))]));
   return buildFormsTables(rs, grammar, undefined, preds, att)[0];
 };
 

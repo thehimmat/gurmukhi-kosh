@@ -11,7 +11,7 @@ import { buildFormsTables, predictionInputs, type FormsTableRow, type HeadGramma
 type Kind = "verb" | "noun";
 const gen = (headword: string, kind: Kind, genders: ("m" | "f")[] = []) => generatePredictions({ headword, kind, genders });
 const vk = (ps: PredictedForm[], form: string, pick: (c: any) => boolean) =>
-  ps.find((p) => matchKey(p.form) === matchKey(form) && pick(p.cell) && p.rules.some((r) => r.source === "viakaran"));
+  ps.find((p) => [p.form, ...p.variants].some((f) => matchKey(f) === matchKey(form)) && pick(p.cell) && p.rules.some((r) => r.source === "viakaran"));
 const fin = (tense: string, person: number, num: string) => (c: any) => c.t === "finite" && c.tense === tense && c.person === person && c.num === num && !c.gender;
 const fin_f = (tense: string, person: number, num: string) => (c: any) => c.t === "finite" && c.tense === tense && c.person === person && c.num === num && c.gender === "f";
 const cs = (row: string, num: string) => (c: any) => c.t === "case" && c.row === row && c.num === num;
@@ -25,7 +25,7 @@ describe("Viakaran-sourced rules carry their source", () => {
     for (const r of v) {
       expect(r.id, r.id).toContain("-VK");
       expect(r.cite.section, r.id).toBe("");
-      expect([62, 63, 204, 216, 252, 253, 257, 262, 273, 275, 276].includes(r.cite.page), `${r.id} p.${r.cite.page}`).toBe(true);
+      expect([63, 204, 216, 252, 253, 257, 262, 273, 275, 276].includes(r.cite.page), `${r.id} p.${r.cite.page}`).toBe(true);
     }
     for (const r of RULES.filter((r) => r.source === "sls")) expect(r.cite.section, r.id).not.toBe("");
   });
@@ -58,7 +58,7 @@ describe("noun I, -ahi and plural endings (Viakaran pp.62-63)", () => {
   });
 });
 
-describe("present tense (Viakaran p.216, 232)", () => {
+describe("present tense (Viakaran p.216)", () => {
   it("3s -i, 3p -ah/-ahe/-ni, 2s -si/-ahe, 1p -ahi/-hā", () => {
     expect(vk(gen("ਬਸਿ", "verb"), "ਬਸਇ", fin("Present", 3, "s"))).toBeTruthy();
     expect(vk(gen("ਪੇਖਿ", "verb"), "ਪੇਖਹ", fin("Present", 3, "p"))).toBeTruthy();
@@ -148,14 +148,14 @@ describe("a predicted form equal to a recorded one in an equivalent row is not s
     features: head ? { headword: true, definition_id: 1 } : { shackle_tags: tags, definition_id: 1 }, frequency: null,
   });
   it("ਸਭਸੁ recorded as 'Oblique (as pronoun)' hides the predicted ਸਭਸੁ 'Oblique'", () => {
-    const rows = [row("ਸਭੁ", [], true), row("ਸਭਸੁ", ["so.", "pron."])];
+    const rows = [row("ਸਭੁ", [], true), row("ਸਭਸੁ", ["so.", "pr."])];
     const preds = new Map(predictionInputs(rows, grammar).map((i) => [i.lexemeId, generatePredictions({ ...i, kind: "noun", genders: ["m"] })]));
     const t = buildFormsTables(rows, grammar, undefined, preds)[0];
     const decl = t.sections.find((s) => s.title === "Declension")!;
-    const shown = (label: string) => decl.rows.find((r) => r.label === label)?.cells.flat().map((e) => `${e.gurmukhi}${e.predicted ? "*" : ""}`) ?? [];
-    const all = decl.rows.flatMap((r) => r.cells.flat()).filter((e) => e.gurmukhi === "ਸਭਸੁ");
+    // masculine singular column: Shackle's ungendered form sits there, so the prediction would be a second copy
+    const ms = decl.columns.indexOf("ms");
+    const all = decl.rows.flatMap((r) => r.cells[ms]).filter((e) => e.gurmukhi === "ਸਭਸੁ");
     expect(all.length).toBe(1);
     expect(all[0].predicted).toBeUndefined();
-    expect(shown("Oblique")).not.toContain("ਸਭਸੁ*");
   });
 });

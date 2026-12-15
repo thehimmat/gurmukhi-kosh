@@ -8,9 +8,12 @@ import { attestForms } from "../lib/predicted-forms/attest";
 // prints for a worked example, with its section and book page; the rules are data
 // and must reproduce the book's own paradigms.
 
-const verb = (h: string) => generatePredictions({ headword: h, kind: "verb", genders: [] });
-const noun = (h: string) => generatePredictions({ headword: h, kind: "noun", genders: ["m"] });
-const adj = (h: string) => generatePredictions({ headword: h, kind: "adjective", genders: [] });
+// These tests check the SLS paradigm as printed, so they take the SLS-sourced predictions only
+// (the Viakaran-sourced rules of #469 are tested in predicted-forms-viakaran-rules.test.ts).
+const slsOnly = (ps: PredictedForm[]) => ps.filter((p) => p.rules.some((r) => r.source === "sls"));
+const verb = (h: string) => slsOnly(generatePredictions({ headword: h, kind: "verb", genders: [] }));
+const noun = (h: string) => slsOnly(generatePredictions({ headword: h, kind: "noun", genders: ["m"] }));
+const adj = (h: string) => slsOnly(generatePredictions({ headword: h, kind: "adjective", genders: [] }));
 
 /** The forms predicted for one cell, as a sorted list of spellings. */
 const cellForms = (ps: PredictedForm[], pick: (c: PredictedForm["cell"]) => boolean, extra?: (p: PredictedForm) => boolean) =>

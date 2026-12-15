@@ -3,7 +3,7 @@
 // spelling that fills two cells (ਹੋਇ: 3s present and 2s imperative) is listed in both.
 
 import { classifyLexeme, endsInVowel, type LexemeInput } from "./classify";
-import { IRREGULAR_PP, RULES, type Cell, type Rule, type RuleRef } from "./rules";
+import { IRREGULAR_PP, RULES, VIAKARAN_PP, type Cell, type Rule, type RuleRef } from "./rules";
 import { matchKey } from "./spelling";
 
 export type PredictedForm = { form: string; variants: string[]; cell: Cell; rules: RuleRef[] };
@@ -22,7 +22,7 @@ function bases(cls: string, stem: string): { stem: string; short: string; long: 
   return { stem, short: stem, long: vowel ? stem + "ਵ" : stem, any: stem };
 }
 
-const refOf = (r: Rule): RuleRef => ({ id: r.id, title: r.title, cite: r.cite, kind: r.kind, ...(r.note ? { note: r.note } : {}) });
+const refOf = (r: Rule): RuleRef => ({ id: r.id, title: r.title, cite: r.cite, kind: r.kind, source: r.source, ...(r.note ? { note: r.note } : {}) });
 
 /** The AII inflection of an irregular participle's msd: -ā to -e, -ī, -īā (SLS 190 p.121), by analogy. */
 function inflectAII(msd: string): [string, string, string] {
@@ -68,7 +68,7 @@ export function generatePredictions(l: LexemeInput): PredictedForm[] {
 
   if (irregular) {
     const cite = irregular.cite;
-    const ref = (id: string, kind: "standard" | "analogy", title: string, note?: string): RuleRef => ({ id, title, cite, kind, ...(note ? { note } : {}) });
+    const ref = (id: string, kind: "standard" | "analogy", title: string, note?: string): RuleRef => ({ id, title, cite, kind, source: "sls", ...(note ? { note } : {}) });
     for (const msd of irregular.forms) {
       put(msd, [], { t: "participle", row: "Past", gender: "m", num: "s" }, ref("V-PP-IRR-MSD", "standard", "Past participle msd, irregular (listed by SLS)"));
       const [mp, fs, fp] = inflectAII(msd);
@@ -77,6 +77,14 @@ export function generatePredictions(l: LexemeInput): PredictedForm[] {
       put(fs, [], { t: "participle", row: "Past", gender: "f", num: "s" }, ref("V-PP-IRR-FSD", "analogy", "Past participle fsd, irregular verb", note));
       put(fp, [], { t: "participle", row: "Past", gender: "f", num: "p" }, ref("V-PP-IRR-FPD", "analogy", "Past participle fpd, irregular verb", note));
     }
+  }
+  for (const v of VIAKARAN_PP) {
+    if (v.word !== h) continue;
+    for (const f of v.forms)
+      put(f, [], { t: "participle", row: "Past", gender: v.gender, num: v.num }, {
+        id: `V-PP-VK-IRR-${v.gender.toUpperCase()}${v.num.toUpperCase()}D`, title: `Past participle ${v.gender}${v.num}d, ${f} (Viakaran)`,
+        cite: { section: "", page: v.page }, kind: "standard", source: "viakaran",
+      });
   }
   return [...out.values()];
 }
