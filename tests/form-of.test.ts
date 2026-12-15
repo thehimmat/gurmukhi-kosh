@@ -21,7 +21,7 @@ describe("readingLabel", () => {
       features: { extended: true, context: ["r"], unmarked_in_script: true },
     });
     expect(readingLabel(r)).toBe(
-      "pres. 2s., extended, only in rhyme, spelling without the nasal mark",
+      "pres. 2s., extended, only in rhyme",
     );
   });
   it("expands every context letter from Shackle's key", () => {

@@ -11,10 +11,10 @@ import { parseMkPointer } from "@/lib/padarth/mk-pointer";
 import { homographMark, seeTargets, splitShackleGloss } from "@/lib/shackle-display";
 import { curatorDb, curatorRedirectScript, isCurator, isPublicOrigin } from "@/lib/curator";
 import { curatorHref } from "@/lib/curator-href";
-import FormsTable from "@/components/word/FormsTable";
-import { buildFormsTable } from "@/lib/forms-table";
+import FormsTables from "@/components/word/FormsTable";
+import { buildFormsTables } from "@/lib/forms-table";
 import { toMorphVariants } from "@/lib/morph-variants";
-import { DEFINITION_COLUMNS, fetchFormOf, fetchFormRows, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
+import { DEFINITION_COLUMNS, fetchFormOf, fetchFormRows, fetchHeadGrammar, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
 import { ProvenanceBadge } from "@/components/word/ProvenanceBadge";
 import { ParsedSenseChips } from "@/components/word/ParsedSenseChips";
 import { TabNav } from "@/components/word/TabNav";
@@ -252,14 +252,13 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
   // Sibling forms: the flat list (fallback) and the paradigm table (#455), both
   // from the same source-asserted rows.
   const morphForms = toMorphVariants(formRows, word);
-  const formsTable = buildFormsTable(
-    formRows.flatMap((r) =>
-      r.words?.gurmukhi
-        ? [{ gurmukhi: r.words.gurmukhi, labelRaw: r.label_raw, features: r.features ?? null, frequency: r.words.frequency ?? null }]
-        : [],
-    ),
-    word,
+  const tableRows = formRows.flatMap((r) =>
+    r.words?.gurmukhi && r.lexeme_id != null
+      ? [{ gurmukhi: r.words.gurmukhi, lexemeId: r.lexeme_id, labelRaw: r.label_raw, features: r.features ?? null, frequency: r.words.frequency ?? null }]
+      : [],
   );
+  const formsTables = buildFormsTables(tableRows, await fetchHeadGrammar(formRows, db), word);
+  const hasFormsGrid = formsTables.some((t) => t.hasGrid);
 
   const definitions = (defsResult.data ?? []) as unknown as DefinitionWithSource[];
   const etymology = (etymResult.data ?? []) as Etymology[];
@@ -508,14 +507,14 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
         </section>
       )}
 
-      {tab === "overview" && morphForms.length > 0 && formsTable.hasGrid && (
+      {tab === "overview" && morphForms.length > 0 && hasFormsGrid && (
         <section style={{ marginBottom: "2rem" }}>
           <SectionHeading>Forms</SectionHeading>
-          <FormsTable model={formsTable} />
+          <FormsTables models={formsTables} />
         </section>
       )}
 
-      {tab === "overview" && morphForms.length > 0 && !formsTable.hasGrid && (
+      {tab === "overview" && morphForms.length > 0 && !hasFormsGrid && (
         <section style={{ marginBottom: "2rem" }}>
           <SectionHeading>Forms</SectionHeading>
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
