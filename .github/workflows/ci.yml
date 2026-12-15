@@ -24,6 +24,27 @@ jobs:
       - name: Check migrations enable RLS on every created table
         run: node scripts/check-migrations-rls.mjs
 
+  # The image the VM runs, built (not pushed) before merge. `next build` inside the Dockerfile sees
+  # .dockerignore's view of the repo, which the plain build in `tests` doesn't: #450 (a script
+  # importing tests/) only broke the image, and only showed up on main. amd64 on the ordinary runner
+  # is enough to catch a broken build; deploy.yml builds the arm64 image. About 3-5 minutes per run,
+  # less with the layer cache.
+  docker-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          build-args: |
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          cache-from: type=gha,scope=ci-amd64
+          cache-to: type=gha,scope=ci-amd64,mode=min
+
   # The ingestion pipeline's Python modules have their own unittest files
   # (pipeline/**/test_*.py), run as plain scripts. Any new test_*.py is picked up.
   python-tests:
