@@ -3,9 +3,10 @@
 // the masculine direct singular: SLS/Glossary preface p. vi), its part of speech and
 // its gender. Nothing is guessed: a word whose class cannot be fixed gets no predictions.
 
+import { isPronounClass, takesPronounTable } from "./pronouns";
 import type { Cls } from "./rules";
 
-export type LexemeInput = { headword: string; kind: "verb" | "noun" | "adjective" | "other"; genders: ("m" | "f")[] };
+export type LexemeInput = { headword: string; kind: "verb" | "noun" | "adjective" | "other"; genders: ("m" | "f")[]; pronoun?: boolean };
 export type Classified = { cls: Cls; stem: string; reason?: undefined } | { cls: null; stem?: undefined; reason: string };
 
 const MATRAS = "ਾਿੀੁੂੇੈੋੌ";
@@ -32,6 +33,8 @@ export function classifyLexeme(l: LexemeInput): Classified {
   const h = l.headword.normalize("NFC");
   const last = h[h.length - 1];
   if (PRONOMINAL.has(h) && l.kind !== "verb") return { cls: "pron-sabh", stem: h.slice(0, -1) };
+
+  if (l.kind !== "verb" && isPronounClass(h) && takesPronounTable(h, l.pronoun)) return { cls: "pron", stem: h };
 
   if (l.kind === "verb") {
     if (last === "ਿ") return { cls: "verb-consonant", stem: h.slice(0, -1) };

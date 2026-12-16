@@ -4,6 +4,7 @@
 
 import { classifyLexeme, endsInVowel, type LexemeInput } from "./classify";
 import { IRREGULAR_PP, RULES, VIAKARAN_PP, type Cell, type Rule, type RuleRef } from "./rules";
+import { takesPronounTable } from "./pronouns";
 import { matchKey } from "./spelling";
 
 export type PredictedForm = { form: string; variants: string[]; cell: Cell; rules: RuleRef[] };
@@ -17,9 +18,9 @@ function join(base: string, ending: string): string {
   return base + (endsInVowel(base) ? INDEPENDENT_OF[v] ?? v : v) + ending.slice(2);
 }
 
-function bases(cls: string, stem: string): { stem: string; short: string; long: string; any: string } {
+function bases(cls: string, stem: string): Record<Rule["base"], string> {
   const vowel = cls === "verb-vowel";
-  return { stem, short: stem, long: vowel ? stem + "ਵ" : stem, any: stem };
+  return { stem, short: stem, long: vowel ? stem + "ਵ" : stem, any: stem, word: "" };
 }
 
 const refOf = (r: Rule): RuleRef => ({ id: r.id, title: r.title, cite: r.cite, kind: r.kind, source: r.source, ...(r.note ? { note: r.note } : {}) });
@@ -43,7 +44,8 @@ export function generatePredictions(l: LexemeInput): PredictedForm[] {
   const b = bases(c.cls, c.stem);
   const out = new Map<string, PredictedForm>();
   const put = (form: string, variants: string[], cell: Cell, rule: RuleRef) => {
-    const key = JSON.stringify(cell) + "|" + matchKey(form);
+    // Pronoun tables print whole words, so two that differ only in a nasal mark both show.
+    const key = JSON.stringify(cell) + "|" + (c.cls === "pron" || rule.id.startsWith("PRN-") ? form : matchKey(form));
     const seen = out.get(key);
     if (!seen) { out.set(key, { form, variants: variants.filter((v) => v !== form), cell, rules: [rule] }); return; }
     if (!seen.rules.some((r) => r.id === rule.id)) seen.rules.push(rule);
@@ -52,7 +54,8 @@ export function generatePredictions(l: LexemeInput): PredictedForm[] {
 
   const irregular = c.cls === "verb-consonant" || c.cls === "verb-vowel" ? IRREGULAR_PP[h] : undefined;
   for (const r of RULES) {
-    if (!r.classes.includes(c.cls)) continue;
+    // Pronoun tables go by headword, whatever declension the word otherwise follows.
+    if (r.classes.includes("pron") ? l.kind === "verb" || !takesPronounTable(h, l.pronoun) : !r.classes.includes(c.cls)) continue;
     if (r.onlyFor && !r.onlyFor.includes(h)) continue;
     if (r.stemEnds && !c.stem.endsWith(r.stemEnds)) continue;
     if (irregular && r.id.startsWith("V-PP-REG")) continue;

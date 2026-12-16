@@ -174,7 +174,7 @@ function headInfo(rows: FormsTableRow[], grammar: HeadGrammar) {
     : kind === "noun" ? (genders.length === 1 ? `${GENDER_TITLE[genders[0]]} noun` : "Noun")
     : first ? first[0].toUpperCase() + first.slice(1)
     : null;
-  return { kind, genders, category };
+  return { kind, genders, category, pronoun: /\bpronoun\b/.test(pos) };
 }
 
 /** Exact repeats of a spelling in one slot merge; their details are combined. */
@@ -221,7 +221,7 @@ export function predictionInputs(rows: FormsTableRow[], grammar: HeadGrammar): (
     const head = list.find((r) => r.features?.headword === true);
     if (!head) return [];
     const info = headInfo(list, grammar);
-    return [{ lexemeId, headword: head.gurmukhi, kind: info.kind, genders: info.genders }];
+    return [{ lexemeId, headword: head.gurmukhi, kind: info.kind, genders: info.genders, pronoun: info.pronoun }];
   });
 }
 
@@ -315,6 +315,8 @@ function buildOne(
       const key = matchKey(p.form);
       if (cases.get(PRONOMINAL)?.get(col)?.some((e) => !e.predicted && matchKey(e.gurmukhi) === key)) continue;
     }
+    // An emphatic form the source records as emphatic is already on the page.
+    if (p.rules.every((r) => r.kind === "emphatic") && extras.get("Emphatic")?.some((e) => matchKey(e.gurmukhi) === matchKey(p.form))) continue;
     push(list, {
       gurmukhi: p.form,
       frequency: null,
