@@ -70,6 +70,17 @@ Two label differences are kept as Viakaran prints them, not merged: ਸਭਸੈ
 
 Not encoded because the page was unclear or it is a labelling difference, not an ending: the -ī plural of masculine -ī nouns, the -ai kartā label, plural adhikaraṇ -ahi (ਨੈਨਹਿ, example only, not in the mark list), -hī present forms, ਮਿਲਬੋ (printed without the matra), the passive ਫੜੀਅਗੁ, and imperative 2p.
 
+## Pronoun tables (#468)
+
+Viakaran pp.181, 187, 191, 200, 203 and 209 are encoded as separate `PRN-*-VK` rules beside the SLS tables; per-family verdicts are in `lib/predicted-forms/viakaran.ts`. Differences from SLS, none resolved:
+
+- Viakaran gives locative forms for personal pronouns (ਮੰਝੁ, ਮੁਝੁ, ਮੁਝੈ, ਤੁਝਹਿ); SLS p.101 says they have no special locative.
+- Viakaran puts ਇਨਿ, ਉਨਿ and ਜਿਨਿ under kartā; SLS tables them as the agent form of the singular locative. Both cells show.
+- Viakaran reads ਆਪਿ and ਆਪੇ as kartā (SLS: locative) and ਆਪੈ as karaṇ and sampradān.
+- Viakaran has indefinite plurals ਕਿਤੀ and ਕਿਨਹੀ; SLS p.104 says other plural forms are not used.
+- Viakaran gives ਅਵਰਾ as a plural karam form and ਹੋਰਨਿ as apādān.
+- Viakaran does not separate the u- and o- spellings of the far demonstrative; its forms are attached to both.
+
 ## Candidate missing rules Viakaran supports (not encoded at #461; most now are, see above)
 
 Listed, not added at the time (adding a rule from Viakaran was a separate decision):

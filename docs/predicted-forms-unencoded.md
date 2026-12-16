@@ -25,6 +25,23 @@ Read from the SLS scan (Shackle 1983, clean searchable v3), page images, not the
 | f. VIII (abstract nouns in -ā) | 142 p.91 | indeclinable: nothing to predict, classified with a reason |
 | AIII beyond -ī | 150 p.95 | SLS says "mostly" in -ī; no other ending is stated |
 | ਲੈ and ਪੈ persons other than 3s, 3p, and ਲੈ/ਪੈ future and participles | 151 p.95 | SLS prints no other forms; the regular rules are not applied to an irregular stem |
-| Demonstratives ਇਹੁ/ਏਹੁ, ਉਹੁ/ਓਹੁ and relative pronouns | 161 p.102 | per-lexeme tables of about 12 cells with variants, in print too small to read the vowel and nasal marks reliably |
-| Interrogative, indefinite and other pronouns, personal pronouns, ਕਾ | 160, 162, 163, 150 | same: irregular per-lexeme tables; ਸਭੁ is the one already encoded (p.105) |
+| Pronoun tables, single cells | 160-163 | see "Pronoun cells left out (#468)" below |
 | Rest of declension rules for numerals | 240 | outside this issue |
+
+## Pronoun cells left out (#468)
+
+The tables of SLS 160-163 (pp.101-105, PDF page = printed + 9) and Viakaran pp.181, 187, 191, 200, 203, 209 were re-read at high zoom and are encoded in `lib/predicted-forms/pronouns.ts`. These cells are not:
+
+| Source, page | Row | What is unclear or why not |
+|---|---|---|
+| SLS p.101 | 2s direct ਤੂੰ and ਤੂੰਹੈ | the mark above ਤੂ is not shaped like a clear tippi or bindi |
+| SLS p.101 | 2s direct, the form after "ਤੂੰ =" | the mark under ਤ is faint: ਤੁ or ਤੂ |
+| SLS p.104 | ਇਕੁ agent singular ਇਕਨੈ | the mark above ਨ is one blob: ai or a nasal (the Glossary records ਇਕਨੈ, so the form shows anyway) |
+| SLS pp.101-102 | possessive rows (ਮੇਰਾ, ਤੇਰਾ, ਹਮਾਰਾ, ਤੁਮਾਰਾ, ਆਪਣਾ, ਅਪਣਾ, ਅਪੁਨਾ) | adjectives with their own lexemes, not case cells |
+| SLS p.104 | ਕਿਆ = ਕਿ, ਕਿਛੁ = ਕਿਝੁ | SLS says they are not declined |
+| Viakaran pp.191, 209 | ਜਿਨ੍, ਜਿਨ੍ੀ, ਆਪੀਨੈ੍ | the mark under ਨ could be a virama or an udaat |
+| Viakaran pp.181, 187, 209 | possessives in the sambandh rows (ਮੈਡਾ, ਮੋਰਾ, ਤੇਰੋ, ਥਾਰੀ, ਅਪੁਨਾ, ਆਪਨ, ਅਪ …) | possessive adjectives, not case forms |
+| Viakaran p.191 | ਜਾ ਕੈ, ਜਾ ਮਹਿ | pronoun plus postposition |
+| Viakaran p.203 | ਕਿਸ ਹੀ | two words |
+
+Tables with no Glossary headword to attach to today (ਹਉ, ਹਮ, ਤੂੰ, ਉਹੁ, ਸੋ, ਕਉਣੁ, ਕਵਣੁ) are encoded and tested but do not appear on a word page yet. Viakaran's interrogative and correlative tables were not among the pages named and have not been read.

@@ -408,3 +408,23 @@ The overall rate falls because the Viakaran endings are rare, not because they a
 Attested but unpredicted: the noun-m1 suffix gap `-ਨ` (ਨੇਤ੍ਰਨ, 6 forms, 199 tokens) is closed; no other row of the top-40 gap table changed (one row at the cut-off, noun-m2 `-ਿ`, entered). Checked directly against the corpus: ਮਨਹਿ (98 tokens) is now predicted for ਮਨੁ (oblique singular, by N-M1-VK-SO, and in the direct, locative and ablative cells), ਕੀਅਉ (13) for ਕਰਿ, ਦੀਅਉ (9) for ਦੇ, ਭਇਅ (1) for ਹੋਇ, ਸਭਸੈ (28) as a Viakaran oblique beside SLS's locative reading.
 
 A form predicted by a Viakaran rule is a candidate, labelled with its Viakaran page. It is not an SLS claim, and unattested does not mean wrong.
+
+## After #468: pronoun tables
+
+Run over every Glossary lexeme that takes a pronoun table (11), not a sample. Only the pronoun-table predictions are counted.
+
+| Headword | Distinct forms attested | SLS | Viakaran |
+|---|---|---|---|
+| ਇਹੁ | 11/11 | 7/7 | 4/4 |
+| ਏਹੁ | 17/17 | 14/14 | 4/4 |
+| ਓਹੁ | 16/17 | 11/12 | 7/7 |
+| ਜੋ | 17/17 | 8/8 | 14/14 |
+| ਕੋ | 23/24 | 10/11 | 15/15 |
+| ਇਕੁ | 10/10 | 10/10 | none |
+| ਏਕੁ | 7/7 | 7/7 | none |
+| ਆਪੁ | 10/10 | 3/3 | 9/9 |
+| ਹੋਰੁ | 3/3 | 1/1 | 3/3 |
+| ਅਵਰੁ | 4/4 | 1/1 | 3/3 |
+| ਤੁਮ | 2/2 | 1/1 | 1/1 |
+
+By (form, cell) pair: 153 of 155 attested (99%). Read this with care: these are short, very common spellings, many shared with other words, so attestation shows the spelling is in the corpus, not that it fills the cell the table gives it.
