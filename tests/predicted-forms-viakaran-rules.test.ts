@@ -25,7 +25,7 @@ describe("Viakaran-sourced rules carry their source", () => {
     for (const r of v) {
       expect(r.id, r.id).toContain("-VK");
       expect(r.cite.section, r.id).toBe("");
-      expect([63, 204, 216, 252, 253, 257, 262, 273, 275, 276].includes(r.cite.page), `${r.id} p.${r.cite.page}`).toBe(true);
+      expect([63, 181, 187, 191, 200, 203, 204, 209, 216, 252, 253, 257, 262, 273, 275, 276].includes(r.cite.page), `${r.id} p.${r.cite.page}`).toBe(true);
     }
     for (const r of RULES.filter((r) => r.source === "sls")) expect(r.cite.section, r.id).not.toBe("");
   });

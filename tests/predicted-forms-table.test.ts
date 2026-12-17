@@ -25,7 +25,7 @@ const withPredictions = (rs: FormsTableRow[], att?: Map<string, Attestation>) =>
 
 describe("predictionInputs", () => {
   it("gives each lexeme's headword, part of speech kind and genders", () => {
-    expect(predictionInputs(rows(20, 2, "ਮਨੁ", []), grammar)).toEqual([{ lexemeId: 20, headword: "ਮਨੁ", kind: "noun", genders: ["m"] }]);
+    expect(predictionInputs(rows(20, 2, "ਮਨੁ", []), grammar)).toEqual([{ lexemeId: 20, headword: "ਮਨੁ", kind: "noun", genders: ["m"], pronoun: false }]);
     expect(predictionInputs(rows(30, 3, "ਹੋਇ", []), grammar)[0]).toMatchObject({ kind: "verb", headword: "ਹੋਇ" });
   });
 });

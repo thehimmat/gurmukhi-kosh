@@ -11,6 +11,8 @@
 // endings are literal (ਕਰਉ: the hiatus vowel is an independent letter). "a|b" gives
 // a spelling variant b of ending a, used only to find the form in the corpus.
 
+import { PRONOUN_TABLES } from "./pronouns";
+
 export type Cls =
   | "verb-consonant"
   | "verb-vowel"
@@ -26,7 +28,7 @@ export type Cls =
   | "verb-ai"
   | "adj-ai"
   | "adj-aii"
-  | "pron-sabh";
+  | "pron-sabh" | "pron";
 
 export type Num = "s" | "p";
 export type Gender = "m" | "f";
@@ -49,7 +51,7 @@ export type Source = "sls" | "viakaran";
 export type Cite = { section: string; page: number };
 export type RuleRef = { id: string; title: string; cite: Cite; kind: RuleKind; source: Source; note?: string };
 
-export type Base = "stem" | "short" | "long" | "any";
+export type Base = "stem" | "short" | "long" | "any" | "word";
 export type Rule = RuleRef & {
   classes: Cls[];
   base: Base;
@@ -419,6 +421,21 @@ addV("V-IMP-C-VK-PASS-3S", "Imperative passive 3s, -iau (Viakaran)", 275, C, "st
 addV("V-PR-C-VK-PASS-3P", "Present passive 3p, consonant stem (Viakaran)", 273, C, "stem", fin("Present passive", 3, "p"), ["~ੀਅਹਿ|~ਿਅਹਿ", "~ੀਅਨ੍ਹਿ|~ੀਅਨਿ"]);
 addV("V-PR-VS-VK-PASS-3P", "Present passive 3p, vowel stem (Viakaran)", 273, V, "short", fin("Present passive", 3, "p"), ["~ੀਅਹਿ|~ਿਅਹਿ", "~ੀਅਨ੍ਹਿ|~ੀਅਨਿ"]);
 addV("V-PR-C-VK-PASS-3S", "Present passive 3s, -ijai, consonant stem (Viakaran)", 276, C, "stem", fin("Present passive", 3, "s"), ["~ੀਜੈ"]);
+
+// ---- #468: pronoun tables (lib/predicted-forms/pronouns.ts). One rule per cell; the endings are whole words.
+const ROW_CODE = { Direct: "D", Oblique: "O", Locative: "L", Ablative: "A", Vocative: "V" } as const;
+for (const t of PRONOUN_TABLES) {
+  for (const c of t.cells) {
+    const tag = `${c.num.toUpperCase()}${ROW_CODE[c.row]}${c.gender ? c.gender.toUpperCase() : ""}${c.kind === "emphatic" ? "-EMPH" : ""}`;
+    const g = c.gender === "m" ? " masculine" : c.gender === "f" ? " feminine" : "";
+    rules.push({
+      id: `PRN-${t.family}-${t.source === "viakaran" ? "VK-" : ""}${tag}`,
+      title: `${c.row}${g} ${c.num === "s" ? "singular" : "plural"}${c.kind === "emphatic" ? ", emphatic" : ""}, ${t.title}${t.source === "viakaran" ? " (Viakaran)" : ""}`,
+      cite: { section: t.section, page: t.page }, kind: c.kind ?? "standard", source: t.source, note: t.note,
+      classes: ["pron"], base: "word", cell: cs(c.row, c.gender, c.num), endings: c.forms.split(" "), onlyFor: t.heads,
+    });
+  }
+}
 
 export const RULES: readonly Rule[] = rules;
 
