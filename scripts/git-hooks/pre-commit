@@ -1,0 +1,38 @@
+#!/bin/sh
+# gurmukhi-kosh branch guard (#170). Installed by scripts/install-git-hooks.sh;
+# see docs/parallel-sessions.md. Refuses a commit that is about to land on the
+# wrong branch.
+
+[ "$SKIP_BRANCH_GUARD" = 1 ] && exit 0
+
+# Detached HEAD (a stopped rebase, for one) has no branch to protect.
+ref=$(git symbolic-ref -q HEAD) || exit 0
+branch=${ref#refs/heads/}
+
+refuse() {
+  echo "branch guard: $1" >&2
+  echo "  $2" >&2
+  echo "  To commit here anyway: SKIP_BRANCH_GUARD=1 git commit ..." >&2
+  exit 1
+}
+
+# Optional per-worktree record of the branch this checkout is meant to be on.
+marker=$(git rev-parse --git-dir)/intended-branch
+if [ -s "$marker" ]; then
+  read -r intended < "$marker"
+  if [ "$branch" != "$intended" ]; then
+    refuse "HEAD is '$branch' but the intended branch is '$intended'." \
+      "Switch back with 'git switch $intended', or update or delete $marker."
+  fi
+fi
+
+head=$(git rev-parse -q --verify HEAD) || exit 0
+base=$(git rev-parse -q --verify refs/remotes/origin/main) || exit 0
+git merge-base --is-ancestor "$head" "$base" || exit 0
+
+# A branch with no commits of its own yet also is an ancestor of origin/main,
+# but its tip sits on main's first-parent line. A merged branch's tip does not.
+git rev-list --first-parent "$base" | grep -qx "$head" && exit 0
+
+refuse "'$branch' is already merged into origin/main." \
+  "Start a new branch, keeping your changes: git switch -c <name> origin/main"
