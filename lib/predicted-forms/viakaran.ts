@@ -94,10 +94,10 @@ export const VIAKARAN: Record<string, ViakaranEntry> = {
   P2: {
     verdict: "agree-with-extras",
     encoded:
-      "ਸਭਸੈ as an oblique (Viakaran labels it sampradān and sambandh; SLS has it as a locative), ਸਭਸੁ, ਸਭਿ, ਸਭਨੀ, ਸਭਨਾ, ਸਭਾਹੂੰ, each cited to p.204 beside SLS where SLS predicts the same form.",
+      "ਸਭਸੈ as an oblique (Viakaran labels it sampradān and sambandh, and SLS now agrees), ਸਭਸੁ, ਸਭਿ, ਸਭਨੀ, ਸਭਨਾ, ਸਭਾਹੂੰ, each cited to p.204 beside SLS where SLS predicts the same form.",
     pages: [204],
     note:
-      "Page image read. Karta ਸਭੁ / ਸਭਿ, ਸਭਨੀ; sampradan ਸਭਸੁ, ਸਭਸੈ; sambandh ਸਭਸੈ, ਸਭਨਾ. This is first-hand support for the form ਸਭਸੈ, one of the two readings of the sl. at SLS p.105 (the other is ਸਭਤੈ); not resolved here. Viakaran adds apadan plural ਸਭਾਹੂੰ.",
+      "Page image read. Karta ਸਭੁ / ਸਭਿ, ਸਭਨੀ; sampradan ਸਭਸੁ, ਸਭਸੈ; sambandh ਸਭਸੈ, ਸਭਨਾ. This agrees with the Glossary p.38 (ਸਭਸੈ is a variant of the oblique ਸਭਸੁ); ਸਭਤੈ is the locative, a separate form (#463). Viakaran adds apadan plural ਸਭਾਹੂੰ.",
   },
   "V-PR-C": {
     verdict: "agree-with-extras",

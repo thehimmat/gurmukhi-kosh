@@ -275,19 +275,20 @@ adjRows("adj-aii", "adjective AII (ਕੂੜਾ)", [
 ]);
 
 // ---- ਸਭੁ 'all': pronominal adjective, class PII (022 p.27, 032 p.32, 163 p.105). The sl. on p.105
-// is read two ways: ਸਭਸੈ off the scan (moderate confidence), ਸਭਤੈ in the page transcription, the
-// grammar skill's lesson text and Shackle's Glossary (which records ਸਭਤੈ as sl.). Both are
-// predicted and the note says so; this is not resolved here.
+// carries two forms that look alike (settled by the user, #463): ਸਭਸੈ is a variant of the oblique
+// singular ਸਭਸੁ (Shackle's Glossary p.38, ਸਭੁ: "so. sabbhasu, -asai"; Viakaran p.204 also lists it as
+// oblique), and ਸਭਤੈ is the locative singular, an adverb "everywhere" in the Glossary (AsV 18.1).
 const sabh = (id: string, row: CaseRow, g: Gender, num: Num, endings: string[], section: string, page: number, kind: RuleKind = "standard", note?: string) =>
   add(`P2-${id}`, `${row} ${g === "m" ? "masculine" : "feminine"} ${num === "s" ? "singular" : "plural"}, ਸਭੁ`, section, page, ["pron-sabh"], "stem", cs(row, g, num), endings, { kind, note });
-const sabhLoc = "SLS p.105 sl. is read as ਸਭਸੈ (scan, moderate confidence) and as ਸਭਤੈ (transcription, Glossary); both shown, not resolved";
+const sabhObl = "ਸਭਸੈ is a variant of the oblique singular ਸਭਸੁ, 'to/of everyone' (Shackle's Glossary p.38, ਸਭੁ: so. sabbhasu, -asai)";
+const sabhLoc = "ਸਭਤੈ is the locative singular, 'in all, everywhere'; the Glossary p.38 cites AsV 18.1, where it is an adverb 'everywhere'";
 for (const g of ["m", "f"] as Gender[]) {
   const G = g.toUpperCase();
   sabh(`${G}DP`, "Direct", g, "p", ["", "ਿ"], "022", 27);
   sabh(`${G}DPE`, "Direct", g, "p", ["ੇ"], "163", 105, "emphatic");
-  sabh(`${G}OS`, "Oblique", g, "s", ["", "ਸੁ"], "163", 105);
+  sabh(`${G}OS`, "Oblique", g, "s", ["", "ਸੁ", "ਸੈ"], "163", 105, "standard", sabhObl);
   sabh(`${G}OP`, "Oblique", g, "p", ["", "ਨਾ"], "163", 105);
-  sabh(`${G}LS`, "Locative", g, "s", ["", "ਸੈ", "ਤੈ"], "163", 105, "standard", sabhLoc);
+  sabh(`${G}LS`, "Locative", g, "s", ["", "ਤੈ"], "163", 105, "standard", sabhLoc);
   sabh(`${G}LP`, "Locative", g, "p", ["", "ਨੀ"], "163", 105);
 }
 sabh("MDS", "Direct", "m", "s", ["ੁ"], "022", 27);
@@ -377,7 +378,7 @@ vkNoun("PA", "Ablative", "p", ["ਹੁ"]);
 vkNoun("PV", "Vocative", "p", ["ਹੁ"]);
 
 // ਸਭ (p.204). The table does not state a gender, so both are shown. Viakaran lists ਸਭਸੈ under
-// sampradān and sambandh (Oblique); SLS p.105 reads it as a locative. Both stay as printed.
+// sampradān and sambandh (Oblique), which matches SLS and the Glossary p.38.
 for (const g of ["m", "f"] as Gender[]) {
   const G = g.toUpperCase();
   const sv = (id: string, row: CaseRow, num: Num, endings: string[]) =>

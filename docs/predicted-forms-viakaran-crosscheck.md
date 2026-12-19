@@ -49,7 +49,7 @@ Table cells in the text layer are garbled, so the glyph tables were read from pa
 ## Differences for the user to decide (none resolved)
 
 1. **G-future -gu and -gi scope (V-FUT-G).** SLS 131 p.84 restricts 3s -gu and feminine -gi to ਹੋਇ. Viakaran pp.253, 257 prints -gu and -gi with other verbs (ਲਹਗੁ, ਢਹਗਿ, ਤਾਰਗਿ, ਹੋਵਗਿ, ਵਜਗਿ, passive ਫੜੀਅਗੁ) and -go (ਜਾਇਗੋ). The rules follow SLS. Open question whether to widen the rule, mark it as Viakaran-attested, or leave it.
-2. **ਸਭਸੈ versus ਸਭਤੈ (P2).** The locative singular at SLS p.105 is read two ways (ਸਭਸੈ off the scan, ਸਭਤੈ in the transcription and Shackle's Glossary). Viakaran p.204 prints ਸਭਸੈ (sampradān and sambandh). That is first-hand scholar support for ਸਭਸੈ. Not resolved: both readings stay predicted.
+2. **ਸਭਸੈ versus ਸਭਤੈ (P2). Resolved 2026-12-18.** ਸਭਸੈ is a variant of the oblique singular ਸਭਸੁ (Shackle's Glossary p.38, ਸਭੁ: "so. sabbhasu, -asai"), which Viakaran p.204 also lists as oblique. ਸਭਤੈ is the locative singular, "in all, everywhere" (Glossary, AsV 18.1). The rules now put ਸਭਸੈ in the oblique cell and ਸਭਤੈ in the locative (#463).
 3. **Case label of -ai.** Viakaran labels -ai as kartā (ergative with a transitive past, p.119), karaṇ and adhikaraṇ as well as sambandh; SLS calls it oblique (decl. I) or locative (decl. II). The word page labels follow SLS; a reader comparing with Viakaran will see a different label for the same ending.
 4. **N-M3 plural direct.** Viakaran p.127 gives kartā plural -e, -ī and -aṇi for -ī nouns. SLS has the direct plural unchanged and -īī only as a locative. Read from the text layer only.
 5. **ਜੀਉ type (N-M1AU).** Viakaran p.111 shows these with -a (ਜੀਅ, ਪ੍ਰਿਅ), not the -v- of ਨਾਉ. That supports keeping ਜੀਉ unclassified and encoding it as its own type, not extending ਨਾਉ.
@@ -66,7 +66,7 @@ Table cells in the text layer are garbled, so the glyph tables were read from pa
 | Past participle | -iau (consonant stems); ਕੀਅਉ ਦੀਅਉ ਪੀਅਉ; plural ਭਇਅ ਗਇਅ | 252 |
 | Imperative | 3s -au (ਜਲਉ) | 275 |
 
-Two label differences are kept as Viakaran prints them, not merged: ਸਭਸੈ is an Oblique (Viakaran lists it under sampradān and sambandh) while SLS p.105 reads a locative, and ਸਭਨੀ is a direct plural (kartā) in Viakaran, a locative in SLS. The page shows both.
+Two label differences are kept as Viakaran prints them, not merged: ਸਭਨੀ is a direct plural (kartā) in Viakaran, a locative in SLS. The page shows both.
 
 Not encoded because the page was unclear or it is a labelling difference, not an ending: the -ī plural of masculine -ī nouns, the -ai kartā label, plural adhikaraṇ -ahi (ਨੈਨਹਿ, example only, not in the mark list), -hī present forms, ਮਿਲਬੋ (printed without the matra), the passive ਫੜੀਅਗੁ, and imperative 2p.
 

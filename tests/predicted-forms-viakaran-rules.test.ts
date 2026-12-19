@@ -122,11 +122,12 @@ describe("imperative and passive (Viakaran pp.273, 275, 276)", () => {
 
 describe("ਸਭੁ (Viakaran p.204)", () => {
   const s = gen("ਸਭੁ", "noun", ["m"]);
-  it("ਸਭਸੈ is a Viakaran-sourced oblique, and stays an SLS-only locative reading", () => {
-    expect(vk(s, "ਸਭਸੈ", cs("Oblique", "s"))).toBeTruthy();
-    const loc = s.find((p) => p.form === "ਸਭਸੈ" && (p.cell as any).row === "Locative" && (p.cell as any).gender === "m")!;
+  it("ਸਭਸੈ is an oblique in both books, and only ਸਭਤੈ is the locative (Glossary p.38; #463)", () => {
+    const obl = s.find((p) => p.form === "ਸਭਸੈ" && (p.cell as any).row === "Oblique" && (p.cell as any).gender === "m")!;
+    expect(obl.rules.map((r) => r.source).sort()).toEqual(["sls", "viakaran"]);
+    expect(s.some((p) => p.form === "ਸਭਸੈ" && (p.cell as any).row === "Locative")).toBe(false);
+    const loc = s.find((p) => p.form === "ਸਭਤੈ" && (p.cell as any).row === "Locative" && (p.cell as any).gender === "m")!;
     expect(loc.rules.every((r) => r.source === "sls")).toBe(true);
-    expect(s.some((p) => p.form === "ਸਭਤੈ" && (p.cell as any).row === "Locative")).toBe(true);
   });
   it("shows both citations where SLS and Viakaran predict the same form", () => {
     const obl = s.find((p) => p.form === "ਸਭਸੁ" && (p.cell as any).row === "Oblique" && (p.cell as any).gender === "m")!;
