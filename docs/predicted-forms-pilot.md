@@ -73,7 +73,7 @@ Classes needed by the pilot: **vowel-stem verb**, **noun m. I**, **pronominal ad
 | (none) | m. I pv. | no form: "pv. forms hardly occur" | §110 p.72 |
 | P2-MSD | PII msd | ਸਭੁ, emphatic ਸਭੋ | §022 p.27; §163 p.105 |
 | P2-FSD | PII fsd | ਸਭ, emphatic ਸਭਾ | §032 p.32; §163 p.105 |
-| P2-SO / SL | PII so. / sl. | ਸਭ = ਸਭਸੁ / ਸਭ = ਸਭਸੈ (sl. is read two ways: ਸਭਸੈ off the scan, moderate confidence, and ਸਭਤੈ in the page transcription, the skill's lesson text and Shackle's Glossary, which records ਸਭਤੈ as sl.; both are predicted and flagged, not resolved); "no special form for sl.(ag.)" | §163 p.105 |
+| P2-SO / SL | PII so. / sl. | ਸਭ = ਸਭਸੁ, ਸਭਸੈ / ਸਭ = ਤੈ (ਸਭਸੈ is a variant of the oblique ਸਭਸੁ, ਸਭਤੈ is the locative; Glossary p.38, resolved 2026-12-18, #463; the pilot first predicted both in the sl.); "no special form for sl.(ag.)" | §163 p.105 |
 | P2-PD | PII pd. | ਸਭ = ਸਭਿ, emphatic ਸਭੇ | §022 p.27; §163 p.105 |
 | P2-PO / PL | PII po. / pl. | ਸਭ = ਸਭਨਾ / ਸਭ = ਸਭਨੀ | §163 p.105 |
 
@@ -341,7 +341,7 @@ Shackle-recorded spellings not predicted by these rules: ਸਭਸੈ (pr. so., 
    (§150) does not. A generator that treats it as AI would miss all four, all attested and
    mostly already Shackle-recorded. So a pronominal-adjective class is needed in the rule data,
    and Shackle's pos tag alone will not select it.
-6. **Shackle's Glossary and SLS disagree at the margins** (ਮਨਹਿ sl., ਹੋਆ pp.). the ਸਭਸੈ / ਸਭਤੈ reading of SLS §163 is open (see the ਸਭੁ row). These are
+6. **Shackle's Glossary and SLS disagree at the margins** (ਮਨਹਿ sl., ਹੋਆ pp.). the ਸਭਸੈ / ਸਭਤੈ reading of SLS §163 was settled on 2026-12-18 (see the ਸਭੁ row). These are
    recorded forms, and a recorded form always wins. Surface them as "recorded, no SLS rule".
 7. **Noun and adjective cells are all attested** (ਮਨੁ 11/11, ਸਭੁ 10/10), as expected for
    high-frequency words. The pilot cannot test the noun rules against a thin corpus; a

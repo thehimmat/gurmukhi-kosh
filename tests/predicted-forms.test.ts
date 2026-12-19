@@ -250,10 +250,11 @@ describe("adjectives (SLS 091 pp.63-64, 150 pp.94-95) and ਸਭੁ (022 p.27, 0
     expect(cellForms(p, cs("Direct", "s", "m"))).toEqual(sorted("ਸਭੁ", "ਸਭੋ"));
     expect(cellForms(p, cs("Direct", "s", "f"))).toEqual(sorted("ਸਭ", "ਸਭਾ"));
     expect(cellForms(p, cs("Direct", "p", "m"))).toEqual(sorted("ਸਭ", "ਸਭਿ", "ਸਭੇ"));
-    expect(cellForms(p, cs("Oblique", "s", "m"))).toEqual(sorted("ਸਭ", "ਸਭਸੁ"));
-    // p.105 sl.: scan reads ਸਭਸੈ, transcription and Glossary read ਸਭਤੈ; both are predicted, flagged.
-    expect(cellForms(p, cs("Locative", "s", "m"))).toEqual(sorted("ਸਭ", "ਸਭਸੈ", "ਸਭਤੈ"));
-    expect(p.find((f) => f.form === "ਸਭਤੈ")!.rules[0].note).toMatch(/not resolved/);
+    // ਸਭਸੈ is a variant of the oblique ਸਭਸੁ and ਸਭਤੈ is the locative (Glossary p.38; #463).
+    expect(cellForms(p, cs("Oblique", "s", "m"))).toEqual(sorted("ਸਭ", "ਸਭਸੁ", "ਸਭਸੈ"));
+    expect(cellForms(p, cs("Locative", "s", "m"))).toEqual(sorted("ਸਭ", "ਸਭਤੈ"));
+    expect(p.find((f) => f.form === "ਸਭਸੈ")!.rules[0].note).toMatch(/Glossary p\.38/);
+    expect(p.find((f) => f.form === "ਸਭਤੈ")!.rules[0].note).toMatch(/Glossary p\.38.*everywhere/);
     expect(cellForms(p, cs("Oblique", "p", "m"))).toEqual(sorted("ਸਭ", "ਸਭਨਾ"));
     expect(cellForms(p, cs("Locative", "p", "m"))).toEqual(sorted("ਸਭ", "ਸਭਨੀ"));
   });
