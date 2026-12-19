@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { buildRows, language, parsePassageFile } from "../pipeline/graph/rows";
 import { KATHA_PASSAGES, KATHA_SOURCE } from "./fixtures/graph-passage-file";
 import { lineKey, parseCanon, placeLine, where } from "../pipeline/graph/line-refs";
-import { findPassageFiles } from "../pipeline/graph/load";
+import { findPassageFiles, loadEach } from "../pipeline/graph/load";
 
 describe("passage file rows", () => {
   it("maps the katha pipeline's language codes to Kosh language varieties, and passes scan codes through", () => {
@@ -47,6 +47,16 @@ describe("passage file rows", () => {
     const other = JSON.stringify({ ...KATHA_PASSAGES[1], source_id: "katha:other" });
     expect(() => parsePassageFile(src, other)).toThrow(/belongs to katha:other/);
     expect(() => parsePassageFile(JSON.stringify({ ...KATHA_SOURCE, schema_version: 2 }), "")).toThrow(/schema_version/);
+  });
+});
+
+describe("text the database cannot hold", () => {
+  it("drops NUL characters from every string, keeps the rest, and counts them (#484)", () => {
+    const bad = { ...KATHA_PASSAGES[0], text: "ਹੁਕਮਿ\u0004\u0000 ਰਜਾਈ\u0000", sentences: [{ text: "ਹ\u0000ਉ" }] };
+    const parsed = parsePassageFile(JSON.stringify(KATHA_SOURCE), JSON.stringify(bad));
+    expect(parsed.passages[0].text).toBe("ਹੁਕਮਿ\u0004 ਰਜਾਈ");
+    expect(parsed.passages[0].sentences).toEqual([{ text: "ਹਉ" }]);
+    expect(parsed.nulsDropped).toBe(3);
   });
 });
 
@@ -99,5 +109,17 @@ describe("finding passage files", () => {
     mkdirSync(join(root, "not-one"));
     expect(findPassageFiles([root])).toEqual([join(root, "a"), join(root, "b")]);
     expect(findPassageFiles([join(root, "b")])).toEqual([join(root, "b")]);
+  });
+});
+
+describe("loading several passage files", () => {
+  it("goes on past a source that fails, and returns every failure (#484)", async () => {
+    const loaded: string[] = [];
+    const failures = await loadEach(["a", "b", "c"], async (dir) => {
+      if (dir === "b") throw new Error("kg_passages: bad input");
+      loaded.push(dir);
+    });
+    expect(loaded).toEqual(["a", "c"]);
+    expect(failures).toEqual(["b: kg_passages: bad input"]);
   });
 });
