@@ -103,7 +103,8 @@ To change the token (the file is encrypted either way, but the URL shouldn't cir
 
 `.github/workflows/uptime.yml` checks `/health` every 30 minutes once the repository variable
 `KOSH_API_URL` is set (`https://141-148-39-45.sslip.io`). `/health` is 200 only when PostgREST is up
-and reaches the database. A failed run is GitHub's email that the API is down.
+and reaches the database. With `SITE_URL` set it also checks the site's home page (the search container)
+and `/browse` (the kosh container). A failed run is GitHub's email that something is down.
 
 ## History: the move off Supabase
 

@@ -655,3 +655,11 @@ in `words`; 285 links to the Mahan Kosh definitions of those spellings (rule_der
 INSERT 0 47 ×3 (seed, concepts, labels), SELECT 102, INSERT 0 102, INSERT 0 285, INSERT 0 14, NOTIFY. Checked afterwards
 through the anon API: `kg_concepts`, `kg_passages`, `kg_word_relations` and `rpc/kg_word_neighbours` all refused
 (permission denied), as intended for curator-only data.
+
+**104_suraj_prakash_source** — run 2026-12-22 on the self-hosted server through the Apply migration workflow (run
+51173322195, `selfhost/scripts/migrate.sh` from main at 1f5c4b8). Kosh `104_suraj_prakash_source.sql` as merged (#487):
+the `suraj_prakash_rara` source (id 9; curator, pending) and its 1,281 shabads, one per aṇshū (940001–941281). psql
+reported INSERT 0 1 ×2, setval 9, INSERT 0 1281, NOTIFY. The corpus was then loaded with `npm run load:suraj-prakash`
+(#488): 244,111 lines, 59,196 distinct words, 1,336,325 occurrences, all five refreshes ok, then `pronounce` and
+`searchfold` over 124,978 words. Checked after through the anon API: the source, its lines and its shabads all return no
+rows; `/api/health` still counts 172,604 lines and 1,113,816 occurrences.
