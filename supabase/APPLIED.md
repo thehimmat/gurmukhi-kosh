@@ -663,3 +663,34 @@ reported INSERT 0 1 ×2, setval 9, INSERT 0 1281, NOTIFY. The corpus was then lo
 (#488): 244,111 lines, 59,196 distinct words, 1,336,325 occurrences, all five refreshes ok, then `pronounce` and
 `searchfold` over 124,978 words. Checked after through the anon API: the source, its lines and its shabads all return no
 rows; `/api/health` still counts 172,604 lines and 1,113,816 occurrences.
+
+**100_tag_mentions_faster** — run 2026-12-05 on the self-hosted server through the Apply migration workflow (run
+47538262384, main at afbf06d). Kosh `100_tag_mentions_faster.sql`: `kg_tag_mentions` rewritten. psql reported CREATE
+FUNCTION, REVOKE, GRANT, NOTIFY. Recorded late (2026-12-22) from the run log.
+
+**103_dict_search** — run 2026-12-14 the same way (run 49414124762, main at 133d311). Kosh `103_dict_search.sql`. psql
+reported CREATE FUNCTION ×5, REVOKE, GRANT, NOTIFY. Recorded late (2026-12-22) from the run log.
+
+**104_suraj_prakash_source** — run 2026-12-22 the same way (run 51173322195, main at 1f5c4b8). Kosh
+`104_suraj_prakash_source.sql` as merged (#487): the `suraj_prakash_rara` source (curator-only), its sequence pinned at 9,
+and 1,281 aṇshū shabads. psql reported INSERT 0 1 ×2, setval 9, INSERT 0 1281, NOTIFY. Recorded late (2026-12-22) from
+the run log.
+
+**101_kg_people_places_time** — run 2026-12-22 the same way (run 51200868129, main at 33213c3, after #448 merged).
+Kosh `101_kg_people_places_time.sql` as merged (#447, with #448's web sources): curator and web sources,
+`kg_relation_types` (13 rows), `kg_places`, `kg_events`, `kg_unions`, `kg_union_members`, `kg_union_children`,
+`kg_union_merges`, `kg_event_participants`, `kg_event_places`, `kg_dates` with their triggers, the
+`kg_person_lifespans` view and the people functions. psql reported ALTER TABLE ×25, CREATE TABLE ×10, INSERT 0 13,
+CREATE INDEX ×8, CREATE FUNCTION ×19, CREATE TRIGGER, CREATE VIEW, REVOKE ×3, GRANT, NOTIFY; the NOTICEs were only
+"does not exist, skipping" on first creation.
+
+**102_kg_people_seed** — run 2026-12-22 the same way (run 51200970941, main at 33213c3). Kosh `102_kg_people_seed.sql`
+as merged (#448): the reviewed people seed (22 people, their unions, events, dates, places and per-source claims,
+including web: sources). psql reported CREATE TABLE ×6, a run of INSERTs and UPDATEs (largest INSERT 0 26) and NOTIFY.
+
+**105_kg_extraction** — run 2026-12-22 the same way (run 51201080019, main at 33213c3). Kosh `105_kg_extraction.sql` as
+merged (#489): `kg_extraction_runs`, the `kg_flags` domain, run_id and flags on concepts and claim tables, the `group`
+concept type, people/animal/group participants, the `stay` event type and event-place manner, five relation types,
+`kg_label_claims`, `kg_passage_narratives` with `kg_narrative_rank`, `kg_event_order`, dates on relations, and
+`kg_rollback_run`. psql reported DO ×3, ALTER TABLE ×14, INSERT 0 1, INSERT 0 5, CREATE TABLE ×4, CREATE INDEX ×7,
+CREATE FUNCTION ×7, DROP TRIGGER ×3, CREATE TRIGGER ×3, REVOKE ×3, GRANT, NOTIFY.
