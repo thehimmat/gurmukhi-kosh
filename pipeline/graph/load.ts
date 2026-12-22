@@ -14,6 +14,9 @@
  * that have left the file are reported, never deleted: mentions and claims on them may have been
  * reviewed. Anchors are derived, so they are replaced. Then kg_tag_mentions(source) runs.
  *
+ * NUL characters are dropped from the text (Postgres cannot store them) and counted as nulsDropped.
+ * A source that fails is reported and the rest still load; the run then exits 1.
+ *
  * --canon places quoted ShabadOS lines on Kosh lines; without it, anchors keep their ShabadOS id
  * and no line ref. --dry-run prints the counts and writes nothing.
  *
@@ -45,6 +48,21 @@ export function findPassageFiles(paths: string[]): string[] {
     }
   }
   return out;
+}
+
+/** Loads every file even when one fails, so a bad source cannot hold back the ones after it (#484). */
+export async function loadEach(dirs: string[], load: (dir: string) => Promise<void>): Promise<string[]> {
+  const failures: string[] = [];
+  for (const dir of dirs) {
+    try {
+      await load(dir);
+    } catch (e) {
+      const failure = `${dir}: ${e instanceof Error ? e.message : e}`;
+      console.error(failure);
+      failures.push(failure);
+    }
+  }
+  return failures;
 }
 
 function readPassageFile(dir: string) {
@@ -89,8 +107,8 @@ async function main() {
     return angCache.get(k)!;
   }
 
-  for (const dir of dirs) {
-    const { source, passages } = readPassageFile(dir);
+  const failures = await loadEach(dirs, async (dir) => {
+    const { source, passages, nulsDropped } = readPassageFile(dir);
     // Place every quoted ShabadOS line before building rows.
     const placed = new Map<string, string | null>();
     for (const t of new Set(passages.flatMap((p) => (p.anchors ?? []).flatMap((a) => a.targets ?? [])))) {
@@ -103,10 +121,11 @@ async function main() {
       passages: rows.passages.length,
       anchors: rows.anchors.length,
       onKoshLines: rows.anchors.filter((a) => a.line_ref).length,
+      ...(nulsDropped ? { nulsDropped } : {}),
     };
     if (!db) {
       console.log(JSON.stringify(report));
-      continue;
+      return;
     }
 
     fail("kg_sources", (await db.from("kg_sources").upsert(rows.source, { onConflict: "source_id" })).error);
@@ -129,7 +148,8 @@ async function main() {
     fail("kg_tag_mentions", te);
     console.log(JSON.stringify({ ...report, newMentions: tagged, staleKept: stale.length }));
     if (stale.length) console.log(`  kept, no longer in the file: ${stale.slice(0, 10).join(", ")}${stale.length > 10 ? " …" : ""}`);
-  }
+  });
+  if (failures.length) throw new Error(`${failures.length} of ${dirs.length} passage files failed to load:\n${failures.join("\n")}`);
 }
 
 if (process.argv[1]?.endsWith("load.ts")) {

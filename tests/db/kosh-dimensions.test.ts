@@ -37,6 +37,7 @@ describe("095: standing", () => {
       { code: "gurdas_singh_vaar_2008", standing: "sikh_literature" },
       { code: "nand_lal_ghazals", standing: "kirtan_approved" },
       { code: "gur_sobha_iss", standing: "sikh_literature" },
+      { code: "suraj_prakash_rara", standing: "sikh_literature" },
     ]);
   });
 

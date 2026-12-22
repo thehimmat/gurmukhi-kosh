@@ -78,11 +78,15 @@ jobs:
   deploy:
     needs: image
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     env:
       CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
     steps:
+      # deploy.sh on the VM bounds pull and `up` (about 5 minutes together) and puts the previous image
+      # back when the new one doesn't come up healthy (atthebunga-server#10); this timeout is the
+      # backstop for a stuck SSH session (#452: a recreate hung the full 10 minutes).
       - name: Deploy on the VM
+        timeout-minutes: 7
         env:
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
@@ -94,7 +98,7 @@ jobs:
           install -m 700 -d ~/.ssh
           (umask 077 && printf '%s\n' "$KEY" > ~/.ssh/id_ed25519)
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -o BatchMode=yes "$HOST" "$TARGET"
+          ssh -o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$HOST" "$TARGET"
       - name: Purge the site from Cloudflare's cache
         if: ${{ needs.image.outputs.built == 'true' && env.CF_ZONE != '' }}
         env:
@@ -103,3 +107,9 @@ jobs:
           curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/purge_cache" \
             -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
             --data '{"hosts":["search.atthebunga.com"]}' -o /dev/null -w "purge: %{http_code}\n"
+      - name: Check the zone is serving the new build
+        if: ${{ needs.image.outputs.built == 'true' }}
+        run: |
+          # Through Cloudflare and the gateway to the kosh container, as a visitor reaches it.
+          curl -fsS --retry 6 --retry-delay 10 --retry-all-errors --max-time 20 \
+            https://search.atthebunga.com/api/health -o /dev/null -w "health: %{http_code}\n"

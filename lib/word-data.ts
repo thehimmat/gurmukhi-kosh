@@ -6,7 +6,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase, type PosMapping } from "./supabase";
 import { posMappingsFrom, type PosMap } from "./grammar-view";
+import { buildFormOf, type FormOfGroup, type FormOfRow } from "./form-of";
 import { toMorphVariants, type MorphVariant, type SiblingFormRow } from "./morph-variants";
+import type { HeadGrammar } from "./forms-table";
 
 export type { MorphVariant };
 
@@ -55,6 +57,15 @@ export async function fetchMorphVariants(
   word: string,
   db: SupabaseClient = supabase,
 ): Promise<MorphVariant[]> {
+  return toMorphVariants(await fetchFormRows(wordId, db), word);
+}
+
+/**
+ * Every source-asserted form row of every lexeme the word belongs to (the word
+ * itself included), with each spelling's corpus frequency. The flat related-forms
+ * list and the forms table (#455) are both built from these.
+ */
+export async function fetchFormRows(wordId: number, db: SupabaseClient = supabase): Promise<SiblingFormRow[]> {
   const { data: memberships } = await db
     .from("word_forms")
     .select("lexeme_id")
@@ -67,11 +78,50 @@ export async function fetchMorphVariants(
 
   const { data: formRows } = await db
     .from("word_forms")
-    .select("source_code, label_raw, words(gurmukhi)")
+    .select("lexeme_id, source_code, label_raw, features, words(gurmukhi, frequency)")
     .in("lexeme_id", lexemeIds)
     .not("source_code", "is", null)
     .order("id", { ascending: true });
-  return toMorphVariants((formRows ?? []) as unknown as SiblingFormRow[], word);
+  return (formRows ?? []) as unknown as SiblingFormRow[];
+}
+
+/** Part of speech and gender of the headword senses the form rows point at (#455). */
+export async function fetchHeadGrammar(rows: SiblingFormRow[], db: SupabaseClient = supabase): Promise<HeadGrammar> {
+  const ids = [
+    ...new Set(rows.flatMap((r) => (typeof r.features?.definition_id === "number" ? [r.features.definition_id] : []))),
+  ];
+  if (ids.length === 0) return new Map();
+  const { data } = await db.from("word_grammar").select("definition_id, pos, gender").in("definition_id", ids);
+  const rowsOut = (data ?? []) as Array<{ definition_id: number; pos: string | null; gender: string | null }>;
+  return new Map(rowsOut.map((g) => [g.definition_id, { pos: g.pos, gender: g.gender }]));
+}
+
+/**
+ * What an inflected form is: Shackle's "form of <headword>" rows for this word
+ * (its own headword membership excluded), with the headword sense's English
+ * gloss from the Shackle definition the form link names (#172).
+ */
+export async function fetchFormOf(wordId: number, db: SupabaseClient = supabase): Promise<FormOfGroup[]> {
+  const { data } = await db
+    .from("word_forms")
+    .select("lexeme_id, label_raw, features, lexemes(lemma_gurmukhi, root_word_id)")
+    .eq("word_id", wordId)
+    .eq("source_code", "shackle")
+    .order("id", { ascending: true });
+  const rows = (data ?? []) as unknown as FormOfRow[];
+  const defIds = [
+    ...new Set(
+      rows.flatMap((r) => (typeof r.features?.definition_id === "number" ? [r.features.definition_id] : [])),
+    ),
+  ];
+  const glosses = new Map<number, string>();
+  if (defIds.length) {
+    const { data: defs } = await db.from("definitions").select("id, definition_en").in("id", defIds);
+    for (const d of (defs ?? []) as Array<{ id: number; definition_en: string | null }>) {
+      if (d.definition_en) glosses.set(d.id, d.definition_en);
+    }
+  }
+  return buildFormOf(rows, glosses);
 }
 
 export type UsagePhrase = { w1: string | null; w2: string | null; count: number };

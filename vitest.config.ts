@@ -12,6 +12,9 @@ export default defineConfig({
     // Worktrees (.claude/worktrees/*, or any */worktrees/*) hold a whole second
     // checkout; `vitest run tests/` would run every test twice (#167).
     exclude: [...configDefaults.exclude, "**/.claude/**", "**/worktrees/**"],
+    // The db tests replay every migration into PGlite in beforeAll; that grows with each
+    // migration and outran the 10s default on CI runners.
+    hookTimeout: 60_000,
     maxWorkers: 4,
     retry: 1,
   },

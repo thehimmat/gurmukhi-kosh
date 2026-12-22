@@ -9,9 +9,14 @@ import { asParsedSense, collectXrefTargets, nfdNormalize } from "@/lib/mahan-kos
 import { entryLink, secondaryGloss, splitPointerRows } from "@/lib/definition-display";
 import { parseMkPointer } from "@/lib/padarth/mk-pointer";
 import { homographMark, seeTargets, splitShackleGloss } from "@/lib/shackle-display";
-import { curatorDb, isCurator, isPublicOrigin } from "@/lib/curator";
+import { curatorDb, curatorRedirectScript, isCurator, isPublicOrigin } from "@/lib/curator";
 import { curatorHref } from "@/lib/curator-href";
-import { DEFINITION_COLUMNS, fetchMorphVariants, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
+import FormsTables from "@/components/word/FormsTable";
+import { buildFormsTables, predictionInputs } from "@/lib/forms-table";
+import { generatePredictions } from "@/lib/predicted-forms/generate";
+import { fetchAttestation } from "@/lib/predicted-forms/fetch";
+import { toMorphVariants } from "@/lib/morph-variants";
+import { DEFINITION_COLUMNS, fetchFormOf, fetchFormRows, fetchHeadGrammar, fetchPosMap, fetchUsage, fetchWriterStats } from "@/lib/word-data";
 import { ProvenanceBadge } from "@/components/word/ProvenanceBadge";
 import { ParsedSenseChips } from "@/components/word/ParsedSenseChips";
 import { TabNav } from "@/components/word/TabNav";
@@ -174,7 +179,7 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
 
   // Sibling inflected forms (overview) and the Usage tab's data need only the
   // word id, so they join this batch rather than waiting for it (#201).
-  const [defsResult, etymResult, occsResult, examplesResult, corpusStatsResult, morphForms, usageData, dictLinks] = await Promise.all([
+  const [defsResult, etymResult, occsResult, examplesResult, corpusStatsResult, formRows, formOf, usageData, dictLinks] = await Promise.all([
     // Definitions with source info (parsed = structured Mahan Kosh layer, #34)
     needsDefs
       ? db
@@ -235,7 +240,8 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
     // Sibling inflected forms, across every lexeme this word belongs to, from
     // source-asserted memberships only (lib/word-data.ts — shared with the JSON
     // API). Each label is the source's own wording.
-    needsForms ? fetchMorphVariants(wordId, word, db) : Promise.resolve([]),
+    needsForms ? fetchFormRows(wordId, db) : Promise.resolve([]),
+    needsForms ? fetchFormOf(wordId, db) : Promise.resolve([]),
 
     // Usage tab: common phrases (bigrams) + statistical collocations + writer
     // breakdown (lib/word-data.ts — shared with the JSON API).
@@ -244,6 +250,21 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
     // Dictionaries tab (curator only): every dictionary entry linked to the word (089, 092).
     curator && tab === "dictionaries" ? fetchDictEntryLinks(db, wordId) : Promise.resolve([]),
   ]);
+
+  // Sibling forms: the flat list (fallback) and the paradigm table (#455), both
+  // from the same source-asserted rows.
+  const morphForms = toMorphVariants(formRows, word);
+  const tableRows = formRows.flatMap((r) =>
+    r.words?.gurmukhi && r.lexeme_id != null
+      ? [{ gurmukhi: r.words.gurmukhi, lexemeId: r.lexeme_id, labelRaw: r.label_raw, features: r.features ?? null, frequency: r.words.frequency ?? null }]
+      : [],
+  );
+  const headGrammar = await fetchHeadGrammar(formRows, db);
+  // Predicted forms (#460): SLS rules fill the cells Shackle does not record, checked against the corpus.
+  const predictions = new Map(predictionInputs(tableRows, headGrammar).map((i) => [i.lexemeId, generatePredictions(i)]));
+  const attestation = await fetchAttestation(db, [...predictions.values()].flat());
+  const formsTables = buildFormsTables(tableRows, headGrammar, word, predictions, attestation);
+  const hasFormsGrid = formsTables.some((t) => t.hasGrid);
 
   const definitions = (defsResult.data ?? []) as unknown as DefinitionWithSource[];
   const etymology = (etymResult.data ?? []) as Etymology[];
@@ -383,6 +404,8 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
 
   return (
     <div style={{ maxWidth: "860px", margin: "0 auto", padding: "3rem 1.5rem" }}>
+      {/* Signed in as curator (/admin/login): this page is CDN-cached and can't see the httpOnly key, so hop to the curator copy. */}
+      {!curator && <script dangerouslySetInnerHTML={{ __html: curatorRedirectScript() }} />}
 
       {/* ── Back nav ── */}
       <a href="/" style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.875rem", color: "var(--text-secondary)", textDecoration: "none", display: "inline-block", marginBottom: "2rem" }}>
@@ -470,7 +493,34 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
       <TabNav gurmukhi={word} currentTab={tab} curator={curator} />
 
       {/* ── 2. Morphological variants (overview) ── */}
-      {tab === "overview" && morphForms.length > 0 && (
+      {tab === "overview" && formOf.length > 0 && (
+        <section style={{ marginBottom: "1.5rem" }} aria-label="Form of">
+          {formOf.map((g) => (
+            <div key={`${g.headword}-${g.definitionId ?? ""}`} style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.9rem", marginBottom: "0.5rem" }}>
+              <span style={{ color: "var(--text-secondary)" }}>form of </span>
+              <a href={`/word/${encodeURIComponent(g.headword)}`} className="gurmukhi" style={{ color: "var(--accent)", textDecoration: "none", fontSize: "1.1rem" }}>
+                {g.headword}
+              </a>
+              <span style={{ color: "var(--text-secondary)" }}> ({sourceDisplayLabel("shackle")})</span>
+              {g.gloss && <span style={{ color: "var(--text-secondary)" }}>: {g.gloss}</span>}
+              <ul style={{ margin: "0.15rem 0 0 1.1rem", padding: 0 }}>
+                {g.readings.map((r, i) => (
+                  <li key={i}>{r.label ?? "form"}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {tab === "overview" && morphForms.length > 0 && hasFormsGrid && (
+        <section style={{ marginBottom: "2rem" }}>
+          <SectionHeading>Forms</SectionHeading>
+          <FormsTables models={formsTables} />
+        </section>
+      )}
+
+      {tab === "overview" && morphForms.length > 0 && !hasFormsGrid && (
         <section style={{ marginBottom: "2rem" }}>
           <SectionHeading>Forms</SectionHeading>
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
@@ -486,9 +536,17 @@ export async function WordPage({ encoded, tab = "overview", page: pageParam, cur
                 style={{ color: "var(--accent)", textDecoration: "none", fontSize: "1.1rem" }}
               >
                 {f.gurmukhi}
+                {(f.label || f.isHeadword) && (
+                  <span style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.75rem", color: "var(--text-secondary)", marginLeft: "0.3rem" }}>
+                    {f.label || "stem"}
+                  </span>
+                )}
               </a>
             ))}
           </div>
+          <p style={{ fontFamily: '"Inter", sans-serif', fontSize: "0.78rem", color: "var(--text-secondary)", margin: "0.6rem 0 0" }}>
+            Forms recorded by a source (such as Shackle&rsquo;s Guru Nanak Glossary). Not a complete paradigm, and not every form found in the corpus.
+          </p>
         </section>
       )}
 

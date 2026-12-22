@@ -45,6 +45,8 @@ describe("065: sources metadata", () => {
         page_unit: "Ghazal", searched_by_default: false, external_refs: { banidb: "N", shabados: "GZNL" } },
       { code: "gur_sobha_iss", slug: "gur-sobha", kind: "poetry", tier: "historical", rank: 50,
         page_unit: "Page", searched_by_default: false, external_refs: {} },
+      { code: "suraj_prakash_rara", slug: "suraj-prakash", kind: "poetry", tier: "historical", rank: 60,
+        page_unit: "Page", searched_by_default: false, external_refs: {} },
     ]);
   });
 

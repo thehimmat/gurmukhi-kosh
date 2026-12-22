@@ -22,7 +22,7 @@ export function isCurator(key: string | null | undefined): boolean {
 // its curator copy, /admin/word/<w>.
 
 export const ADMIN_COOKIE = "kosh_admin";
-const ADMIN_COOKIE_DAYS = 30;
+const ADMIN_COOKIE_DAYS = 90;
 
 export function adminCookieOptions() {
   return {
@@ -32,6 +32,28 @@ export function adminCookieOptions() {
     path: "/admin",
     maxAge: ADMIN_COOKIE_DAYS * 86400,
   };
+}
+
+// Stay in curator mode: the key cookie is httpOnly and scoped to /admin, so the CDN-cached public
+// /word page can't see it. A second cookie, a non-secret marker readable by script, lets that page
+// hop to its /admin copy. Authentication is still the httpOnly cookie on /admin: a forged marker
+// only lands on a 404. Set and cleared together with the key cookie.
+export const CURATOR_MARKER = "kosh_curator";
+
+export function curatorMarkerOptions() {
+  return { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge: ADMIN_COOKIE_DAYS * 86400 };
+}
+
+/** Inline script for public /word pages: with the marker set, go to the curator copy. */
+export function curatorRedirectScript(): string {
+  return `if (new RegExp("(^|; )${CURATOR_MARKER}=1").test(document.cookie) && location.pathname.indexOf("/admin/") !== 0) location.replace("/admin" + location.pathname + location.search);`;
+}
+
+/** A post-login destination: a same-site /admin or /word path, else the flag queue. */
+export function safeNext(next: unknown): string {
+  const fallback = "/admin/flags";
+  if (typeof next !== "string" || !/^\/(admin|word)\//.test(next) || next.includes("\\") || next.startsWith("//")) return fallback;
+  return next;
 }
 
 /**

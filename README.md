@@ -21,16 +21,42 @@ word-by-word reference that makes Gurbani readable for learners, not just search
 Next.js (App Router), TypeScript, Tailwind CSS, backed by a Postgres (Supabase) database. An
 ingestion pipeline builds the corpus and dictionary tables from public Gurbani data sources.
 
-## Run locally
+Claude can search the dictionaries through an MCP server at `/mcp/<token>`. See [docs/mcp.md](docs/mcp.md).
+
+## Local setup
+
+Install and run everything from this repo's folder, whether it is cloned on its own or sits inside
+the Gurmukhi suite folder:
 
 ```bash
-cp env.example .env.local    # add your Supabase credentials
-npm install
-npm run dev                  # http://localhost:3000
+npm ci --workspaces=false     # exact versions from package-lock.json, the same tree CI builds
+cp env.example .env.local     # then fill in the values, see below
+npm run lint
+npx tsc --noEmit
+npx vitest run                # the whole suite, including tests/db
 ```
 
-`npm test` runs the suite. Schema tests (`tests/db/`) need no credentials: they replay every
-migration into an in-process Postgres (PGlite). See `tests/db/README.md`.
+In `.env.local`, the two `NEXT_PUBLIC_*` values are enough for lint, typecheck and tests. The
+public ones for the live database are in the `tests` job of `.github/workflows/ci.yml`. Delete the
+other placeholder lines unless you have real values. `npm run dev` then serves
+http://localhost:3004.
+
+`tests/db/` needs no credentials: it replays every migration into an in-process Postgres (PGlite),
+see `tests/db/README.md`. Other tests query the live database, so they need the network. CI runs
+Node 22; newer odd-numbered releases such as 23 print `EBADENGINE` warnings during install.
+
+Inside the suite folder:
+
+- `--workspaces=false` keeps the install to this repo's `node_modules`. The suite's `node_modules`
+  and lockfile are not touched, and `@atthebunga/gurmukhi-input` comes from the registry at the
+  pinned version, so local edits to `shared/gurmukhi-input` show up only after publishing and
+  bumping the pin.
+- An `npm install` at the suite root rearranges this folder's `node_modules` with versions that can
+  differ from the lockfile. Run `npm ci --workspaces=false` here again afterwards.
+- `Cannot read properties of null (reading 'edgesOut')` from a suite-root install is a bug in npm
+  before 11.6.0. Check `npm -v`; `which -a npm` shows whether an older copy comes first.
+
+After changing dependencies in `package.json`, run `npm run lockfile:refresh`.
 
 ### Private tests
 

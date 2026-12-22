@@ -79,16 +79,24 @@ export function language(kind: string, code: string | null | undefined): string 
 }
 
 export function parsePassageFile(sourceJson: string, passagesJsonl: string) {
-  const source = JSON.parse(sourceJson) as PassageFileSource;
+  // Postgres cannot store NUL in text or jsonb, and speech recognition has left some in transcripts
+  // (#484). Only NUL is dropped; everything else loads as written, and the source file still needs fixing.
+  let nulsDropped = 0;
+  const noNul = (_key: string, v: unknown) => {
+    if (typeof v !== "string" || !v.includes("\0")) return v;
+    nulsDropped += v.split("\0").length - 1;
+    return v.replaceAll("\0", "");
+  };
+  const source = JSON.parse(sourceJson, noNul) as PassageFileSource;
   if (source.schema_version !== 1) throw new Error(`${source.source_id}: schema_version ${source.schema_version}, expected 1`);
   const passages = passagesJsonl
     .split("\n")
     .filter((l) => l.trim())
-    .map((l) => JSON.parse(l) as PassageFilePassage);
+    .map((l) => JSON.parse(l, noNul) as PassageFilePassage);
   for (const p of passages) {
     if (p.source_id !== source.source_id) throw new Error(`${p.passage_id}: belongs to ${p.source_id}, not ${source.source_id}`);
   }
-  return { source, passages };
+  return { source, passages, nulsDropped };
 }
 
 /**

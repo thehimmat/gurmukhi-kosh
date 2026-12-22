@@ -5,3 +5,5 @@ gurmukhi-transliterate @ git+https://github.com/thehimmat/gurmukhi-transliterate
 pdfminer.six
 # Scraping: mahan-kosh, shackle
 requests
+# PDF text with sizes and colours: suraj-prakash
+pymupdf

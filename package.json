@@ -24,6 +24,7 @@
     "ingest:shackle:lookups": "tsx pipeline/shackle/load-lookups.ts",
     "ingest:shackle": "tsx pipeline/shackle/ingest.ts && tsx pipeline/shackle/ingest-form-links.ts && tsx pipeline/shackle/ingest-collocations.ts",
     "ingest:shackle:forms": "tsx pipeline/shackle/ingest-form-links.ts",
+    "trial:predicted-forms": "tsx pipeline/predicted-forms/trial.ts",
     "ingest:shackle:collocations": "tsx pipeline/shackle/ingest-collocations.ts",
     "ingest:translations": "tsx pipeline/translations/ingest.ts",
     "ingest:vishraam": "tsx pipeline/vishraam/ingest.ts",
@@ -35,6 +36,8 @@
     "load:gur-sobha": "tsx pipeline/gur-sobha/load.ts",
     "build:gurdas-singh-vaar": "tsx pipeline/gurdas-singh-vaar/build.ts",
     "load:gurdas-singh-vaar": "tsx pipeline/gurdas-singh-vaar/load.ts",
+    "build:suraj-prakash": "tsx pipeline/suraj-prakash/build.ts",
+    "load:suraj-prakash": "tsx pipeline/suraj-prakash/load.ts",
     "build:nand-lal": "tsx pipeline/nand-lal/build.ts",
     "scans:collate": "tsx pipeline/scans/collate-cli.ts",
     "teardown": "tsx pipeline/teardown.ts",
@@ -55,6 +58,7 @@
   "dependencies": {
     "@atthebunga/gurmukhi-input": "1.3.0",
     "@indic-transliteration/sanscript": "^1.3.3",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@supabase/supabase-js": "^2.106.1",
     "cytoscape": "^3.35.1",
     "cytoscape-dagre": "^4.1.0",
@@ -65,7 +69,8 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "tsx": "^4.22.3",
-    "vis-timeline": "^8.6.0"
+    "vis-timeline": "^8.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
