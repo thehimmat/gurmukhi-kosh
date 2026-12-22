@@ -202,6 +202,7 @@ describe("070: publishing a corpus", () => {
       { code: "gurdas_singh_vaar_2008", visibility: "curator" },
       { code: "nand_lal_ghazals", visibility: "public" },
       { code: "gur_sobha_iss", visibility: "curator" },
+      { code: "suraj_prakash_rara", visibility: "curator" },
     ]);
   });
 
