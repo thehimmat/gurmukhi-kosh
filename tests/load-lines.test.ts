@@ -10,7 +10,7 @@ import { linesLoadSql, type LoadLine } from "../pipeline/shared/load-sql";
 type Row = Record<string, unknown>;
 
 /** Tables with the unique keys the loader relies on; ids are handed out in insert order. */
-function fakeDb(pageCap = 1000) {
+function fakeDb(pageCap = 1000, upsertError: (table: string, size: number, n: number) => string | null = () => null) {
   const keys: Record<string, (r: Row) => string> = {
     lines: (r) => `${r.source_fk}:${r.verse_id}`,
     words: (r) => String(r.gurmukhi),
@@ -49,6 +49,8 @@ function fakeDb(pageCap = 1000) {
         },
         async upsert(rows: Row[]) {
           calls.push({ table, op: "upsert", size: rows.length });
+          const message = upsertError(table, rows.length, calls.filter((c) => c.op === "upsert").length);
+          if (message) return { error: { message } };
           const key = keys[table];
           const seen = new Set(tables[table].map(key));
           for (const r of rows) {
@@ -121,6 +123,54 @@ describe("loadLines", () => {
     expect(tables.lines).toHaveLength(2500);
     expect(result.occurrences).toBe(tables.word_occurrences.length);
     expect(Math.max(...calls.filter((c) => c.op === "upsert").map((c) => c.size))).toBeLessThanOrEqual(500);
+  });
+
+  describe("when the database cancels a write for running too long", () => {
+    const TIMEOUT = "canceling statement due to statement timeout";
+    const many: LoadLine[] = Array.from({ length: 1200 }, (_, i) => ({
+      verse_id: i + 1, ang: 1, line_no: i + 1, shabad_id: 990001, gurmukhi: "ਸਤਿ ਨਾਮੁ ॥",
+    }));
+    const quiet = (waits: number[] = []) => ({ log: () => {}, wait: async (ms: number) => void waits.push(ms) });
+
+    it("waits and retries in smaller batches, losing nothing", async () => {
+      const { db, tables } = fakeDb(1000, (_t, size) => (size > 100 ? TIMEOUT : null));
+      const waits: number[] = [];
+      const result = await loadLines(db, "test_src", many, undefined, quiet(waits));
+      expect(tables.lines.map((l) => l.verse_id)).toEqual(many.map((l) => l.verse_id));
+      expect(tables.word_occurrences).toHaveLength(result.occurrences);
+      expect(waits.length).toBeGreaterThan(0);
+    });
+
+    it("goes back to full batches once writes get through again", async () => {
+      const long = Array.from({ length: 12_000 }, (_, i) => ({ ...many[0], verse_id: i + 1, line_no: i + 1 }));
+      const { db, tables, calls } = fakeDb(1000, (_t, _size, n) => (n === 2 ? TIMEOUT : null));
+      await loadLines(db, "test_src", long, undefined, quiet());
+      const sizes = calls.filter((c) => c.table === "lines" && c.op === "upsert").map((c) => c.size);
+      expect(sizes.slice(0, 3)).toEqual([500, 500, 250]);
+      expect(sizes.at(-2)).toBe(500);
+      expect(tables.lines).toHaveLength(12_000);
+    });
+
+    it("gives up with the database's message when it never gets through", async () => {
+      const { db, calls } = fakeDb(1000, () => TIMEOUT);
+      await expect(loadLines(db, "test_src", many, undefined, quiet())).rejects.toThrow(/line upsert: .*statement timeout/);
+      expect(calls.length).toBeLessThan(30);
+    });
+
+    it("does not retry any other error", async () => {
+      const { db, calls } = fakeDb(1000, () => "permission denied for table lines");
+      await expect(loadLines(db, "test_src", many, undefined, quiet())).rejects.toThrow(/permission denied/);
+      expect(calls.filter((c) => c.op === "upsert")).toHaveLength(1);
+    });
+  });
+
+  it("picks up where a stopped load left off, sending only the missing lines", async () => {
+    const { db, tables, calls } = fakeDb();
+    tables.lines.push({ id: 900, source_fk: 7, ...lines[0] });
+    await loadLines(db, "test_src", lines, noCommas);
+    expect(calls.filter((c) => c.table === "lines" && c.op === "upsert").map((c) => c.size)).toEqual([1]);
+    expect(tables.lines.map((l) => l.verse_id)).toEqual([1, 2]);
+    expect(tables.word_occurrences).toHaveLength(6);
   });
 
   it("refuses a source that isn't registered", async () => {
