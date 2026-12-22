@@ -1,12 +1,12 @@
 name: Uptime
 
 # Every 30 minutes: the self-hosted API's /health (atthebunga-server's sites/api.caddy) answers 200 only when
-# PostgREST is up and reaches the database, and the site's home page and the dictionary's /browse
-# answer through Cloudflare.
+# PostgREST is up and reaches the database, the site's home page answers on the server's direct address,
+# and the dictionary's /browse answers through Cloudflare.
 # Daily at 08:00 UTC: the dictionary's /api/health report (it replaced the Vercel cron). A failed run
 # is GitHub's email that something is down.
 # Repository variables (Settings → Secrets and variables → Actions → Variables) turn the checks on:
-# KOSH_API_URL (https://141-148-39-45.sslip.io) and SITE_URL (https://search.atthebunga.com).
+# KOSH_API_URL (https://141-148-39-45.sslip.io) and SITE_URL (https://search.141-148-39-45.sslip.io).
 
 on:
   schedule:
@@ -32,6 +32,7 @@ jobs:
         run: curl -fsS --retry 3 --retry-delay 20 --retry-all-errors -o /dev/null -w "%{http_code} in %{time_total}s\n" "${{ vars.SITE_URL }}/"
 
   # The home page is the search container's; /browse is the kosh container's, and reads the database.
+  # The public address, not SITE_URL: that is the server's direct one, which doesn't route /browse.
   # A hung deploy took only the second down (2026-12-11, #452, and 2026-12-22).
   kosh:
     if: ${{ vars.SITE_URL != '' && github.event.schedule != '0 8 * * *' }}
@@ -39,7 +40,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: GET /browse
-        run: curl -fsS --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors -o /dev/null -w "%{http_code} in %{time_total}s\n" "${{ vars.SITE_URL }}/browse"
+        run: curl -fsS --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors -o /dev/null -w "%{http_code} in %{time_total}s\n" https://search.atthebunga.com/browse
 
   health-report:
     if: ${{ vars.SITE_URL != '' && github.event.schedule != '*/30 * * * *' }}
