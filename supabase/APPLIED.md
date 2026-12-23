@@ -694,3 +694,8 @@ concept type, people/animal/group participants, the `stay` event type and event-
 `kg_label_claims`, `kg_passage_narratives` with `kg_narrative_rank`, `kg_event_order`, dates on relations, and
 `kg_rollback_run`. psql reported DO ×3, ALTER TABLE ×14, INSERT 0 1, INSERT 0 5, CREATE TABLE ×4, CREATE INDEX ×7,
 CREATE FUNCTION ×7, DROP TRIGGER ×3, CREATE TRIGGER ×3, REVOKE ×3, GRANT, NOTIFY.
+
+**106_kg_bundle_load** — run 2026-12-23 the same way (run 51382290054, main at f93be94). Kosh `106_kg_bundle_load.sql` as
+merged (#492): `kg_event_places.role` (at/from/to/via), the `in_charge_of` relation type, `kg_bundle_concept`,
+`kg_bundle_relation_type`, `kg_load_bundle(header, claims)`, and `kg_rollback_run` updated to clear label claims and
+empty unions. psql reported ALTER TABLE ×5, CREATE FUNCTION ×4, DO, GRANT, INSERT 0 1, NOTIFY, REVOKE.
