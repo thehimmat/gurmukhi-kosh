@@ -3,9 +3,13 @@
 # translated. Reloading is an upsert: unchanged passages stay as they are, corrected ones keep their
 # ids, and nothing reviewed is deleted (pipeline/graph/README.md).
 #
+# Then it loads the claims bundles drafted by kg-extract (runs/<run id>/*.bundle.jsonl) as
+# extraction runs (migrations 105-106). Loading a bundle again writes nothing new.
+#
 # Needs two repository secrets:
-#   GRAPH_SOURCES_TOKEN   a fine-grained token with read access to thehimmat/katha-transcripts and
-#                         thehimmat/scan-text-layer (both private)
+#   GRAPH_SOURCES_TOKEN   a fine-grained token with read access to thehimmat/katha-transcripts,
+#                         thehimmat/scan-text-layer and thehimmat/kg-extract (all private). Without
+#                         kg-extract the passages still load and the claims step is skipped.
 #   KOSH_SERVICE_ROLE_KEY the self-hosted API's service key (the graph is curator-only)
 name: Graph refresh
 
@@ -57,6 +61,13 @@ jobs:
             passages/sources.json
             out
       - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: thehimmat/kg-extract
+          token: ${{ secrets.GRAPH_SOURCES_TOKEN }}
+          path: sources/kg-extract
+          sparse-checkout: runs
+      - uses: actions/checkout@v4
         with:
           repository: shabados/database
           path: sources/shabados
@@ -84,3 +95,14 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://141-148-39-45.sslip.io
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.KOSH_SERVICE_ROLE_KEY }}
         run: npm run load:graph -- sources/katha/passages sources/scan/passages --canon canon_lines.jsonl
+
+      - name: Load extracted claims
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://141-148-39-45.sslip.io
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.KOSH_SERVICE_ROLE_KEY }}
+        run: |
+          if ! ls -d sources/kg-extract/runs/*/ >/dev/null 2>&1; then
+            echo "::warning::No kg-extract runs to load (is thehimmat/kg-extract readable with GRAPH_SOURCES_TOKEN?)"
+            exit 0
+          fi
+          npm run load:kg-bundles -- sources/kg-extract/runs/*/
