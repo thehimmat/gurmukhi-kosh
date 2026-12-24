@@ -38,8 +38,9 @@ export default function PeopleMap({ graph, win }: { graph: PeopleGraph; win: Tim
         ? `<ul>${p.events.map((e) => `<li>${esc(e.date_label ?? "undated")} · ${esc(e.label)}</li>`).join("")}</ul>`
         : `<p><em>No dated events here yet.</em></p>`;
       const names = [p.modern_name, ...p.former].filter(Boolean).map((n) => esc(n!)).join(" · ");
+      const unsure = p.precision === "uncertain" ? `<div class="people-dim">Which place this is is uncertain</div>` : "";
       const popup = new maplibregl.Popup({ offset: 12, maxWidth: "300px" }).setHTML(
-        `<div class="people-popup"><strong>${esc(p.label)}</strong>${names ? `<div class="people-dim">${names}</div>` : ""}${events}</div>`,
+        `<div class="people-popup"><strong>${esc(p.label)}</strong>${names ? `<div class="people-dim">${names}</div>` : ""}${unsure}${events}</div>`,
       );
       markers.push(new maplibregl.Marker({ element: el, anchor: "left" }).setLngLat(f.geometry.coordinates).setPopup(popup).addTo(map));
     }

@@ -189,6 +189,12 @@ describe("map", () => {
     expect(m.unplaced.map((p) => p.slug)).toContain("harmandar");   // no coordinates yet
   });
 
+  it("marks a place whose identity is uncertain with a '?'", () => {
+    const g: PeopleGraph = { ...graph, places: graph.places.map((p) => (p.slug === "kiratpur" ? { ...p, precision: "uncertain" } : p)) };
+    const kiratpur = buildMap(g, ALL).features.find((f) => f.properties.slug === "kiratpur")!;
+    expect(kiratpur.properties.label.endsWith(" ?")).toBe(true);
+  });
+
   it("drops places whose events all fall outside the window", () => {
     const m = buildMap(graph, { from: 1712, to: 1720, showUndated: true });
     expect(m.features.map((f) => f.properties.slug)).toContain("kiratpur");       // Guru Har Rai, Samvat 1718
