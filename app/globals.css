@@ -463,6 +463,7 @@ a:hover {
 .people-canvas { position: absolute; inset: 0; background: var(--bg); }
 .people-canvas-tools { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.25rem; }
 .people-canvas-tools button, .people-pick button { min-width: 2rem; padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: 4px; background: var(--card-bg); font: inherit; cursor: pointer; }
+.people-canvas-toggle { display: flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: 4px; background: var(--card-bg); font-size: 0.9rem; cursor: pointer; }
 .people-legend { position: absolute; left: 0.5rem; bottom: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; max-width: calc(100% - 1rem); margin: 0; padding: 0.3rem 0.6rem; list-style: none; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border); border-radius: 4px; font-size: 0.75rem; color: var(--text-secondary); }
 .people-legend li { display: flex; align-items: center; gap: 0.3rem; }
 .lg { display: inline-block; width: 14px; height: 10px; border: 1px solid #8a8079; border-radius: 2px; background: #fff; }

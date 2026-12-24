@@ -204,11 +204,19 @@ export interface Tree {
   clusters: { ids: string[]; anchor: string | null }[];
 }
 
-export function buildTree(g: PeopleGraph, w: TimeWindow, collapsed: Set<string>): Tree {
+/**
+ * `associations` (off by default) draws the dashed association lines and keeps people who have no
+ * family link at all; with it off the tree is family only, so the extraction's many associates don't
+ * crowd it. Who's who still lists everyone's associations.
+ */
+export function buildTree(g: PeopleGraph, w: TimeWindow, collapsed: Set<string>,
+                          opts: { associations?: boolean } = {}): Tree {
   const { people } = index(g);
   const hidden = hiddenByCollapse(g, collapsed);
+  const inFamily = new Set(g.unions.flatMap((u) => [...u.members.map((m) => m.slug), ...u.children.map((c) => c.slug)]));
   const shown = (slug: string) => {
     if (hidden.has(slug)) return false;
+    if (!opts.associations && !inFamily.has(slug)) return false;
     const p = people.get(slug);
     return !(p && !w.showUndated && personState(p, w) === "undated");
   };
@@ -284,7 +292,7 @@ export function buildTree(g: PeopleGraph, w: TimeWindow, collapsed: Set<string>)
       elements.push({ group: "edges", data: { id: `${id}->${c.slug}`, source: id, target: c.slug, kind: "child" }, classes: "child" });
     }
   }
-  for (const a of g.associations) {
+  for (const a of opts.associations ? g.associations : []) {
     if (!shown(a.from) || !shown(a.to)) continue;
     elements.push({
       group: "edges",
