@@ -1,0 +1,23 @@
+{
+  "about": "Coordinates for places the extraction names (kg_set_place_coords, migration 107). Fills only places that have none, so a curator's fix always wins. Looked up in OpenStreetMap (Nominatim) on 2026-12-24 unless notes say otherwise; precision: settlement = the village or town itself, approximate = near the right spot, region = the area's middle.",
+  "places": [
+    {"slug": "lahore-fort", "lat": 31.5882, "lng": 74.3150, "precision": "exact", "modern": "Lahore Fort (Shahi Qila), Lahore"},
+    {"slug": "kangar", "lat": 30.4964, "lng": 75.2331, "precision": "settlement", "modern": "Kangar, Rampura Phul, Bathinda", "notes": "Bhai Rai Jodh's village; Gurdwara Patshahi Chhevin."},
+    {"slug": "jalandhar", "lat": 31.2922, "lng": 75.5679, "precision": "settlement", "modern": "Jalandhar"},
+    {"slug": "bhai-rupa", "lat": 30.4321, "lng": 75.2192, "precision": "settlement", "modern": "Bhai Rupa, Rampura Phul, Bathinda"},
+    {"slug": "kabul", "lat": 34.5270, "lng": 69.1851, "precision": "settlement", "modern": "Kabul"},
+    {"slug": "peshawar", "lat": 34.0124, "lng": 71.5787, "precision": "settlement", "modern": "Peshawar"},
+    {"slug": "rohila", "lat": 31.6875, "lng": 75.4784, "precision": "approximate", "modern": "Sri Hargobindpur, Gurdaspur", "notes": "Rohila (Ruhela) was renamed Hargobindpur; placed at today's Sri Hargobindpur on the Beas."},
+    {"slug": "gurusar", "lat": 30.3170, "lng": 75.1918, "precision": "approximate", "modern": "Gurusar, Mehraj, Bathinda", "notes": "Placed at Mehraj; the pool of Gurusar is about 3 km south of the village."},
+    {"slug": "maraj", "lat": 30.3170, "lng": 75.1918, "precision": "settlement", "modern": "Mehraj, Rampura Phul, Bathinda"},
+    {"slug": "nathana", "lat": 30.3159, "lng": 75.0931, "precision": "settlement", "modern": "Nathana, Bathinda"},
+    {"slug": "gujjarwal", "lat": 30.7478, "lng": 75.7505, "precision": "settlement", "modern": "Gujjarwal, Ludhiana", "notes": "The Gujjarwal near Ludhiana; check against the story."},
+    {"slug": "chohla", "lat": 31.2564, "lng": 74.9941, "precision": "settlement", "modern": "Chohla Sahib, Tarn Taran"},
+    {"slug": "sirhali", "lat": 31.2778, "lng": 74.9402, "precision": "settlement", "modern": "Sirhali Kalan, Tarn Taran"},
+    {"slug": "akal-takht", "lat": 31.6207, "lng": 74.8754, "precision": "exact", "modern": "Sri Akal Takht Sahib, Amritsar"},
+    {"slug": "badakhshan", "lat": 36.8040, "lng": 71.3677, "precision": "region", "modern": "Badakhshan, Afghanistan"},
+    {"slug": "kashmir", "lat": 34.0747, "lng": 74.8204, "precision": "region", "modern": "Kashmir (placed at Srinagar)"},
+    {"slug": "doaba", "lat": 31.3856, "lng": 75.3053, "precision": "region", "modern": "Doaba (placed at Kapurthala)"},
+    {"slug": "chittor", "lat": 24.7172, "lng": 74.4718, "precision": "region", "modern": "Chittorgarh district, Rajasthan"}
+  ]
+}
