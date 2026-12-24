@@ -1,11 +1,11 @@
 /**
  * Writes a /admin/people fixture from a local replay plus kg-extract bundles, so the views can be
  * previewed with extracted claims without the production database.
- *   npx tsx scripts/kg-preview-fixture.ts <out.json> <runs dir>...
+ *   npx tsx tests/db/kg-preview-fixture.ts <out.json> <runs dir>...
  */
 import { writeFileSync } from "node:fs";
-import { freshDb } from "../tests/db/replay";
-import { findBundles, parseBundle } from "../pipeline/graph/bundles";
+import { freshDb } from "./replay";
+import { findBundles, parseBundle } from "../../pipeline/graph/bundles";
 import { readFileSync } from "node:fs";
 
 async function main() {
