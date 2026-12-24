@@ -705,3 +705,13 @@ as merged (#494): `kg_concept_redirects`, `kg_merge_concept`, `kg_set_place_coor
 redirects, `kg_load_bundle` filing "renamed" names as alternate names, `kg_people_graph` falling back to English names;
 merged bhai-jetha → jetha and kavi-/mahakavi-santokh-singh → santokh-singh; refiled "ਜਾਨ ਭਾਈ" as an alternate name.
 psql reported CREATE TABLE, ALTER TABLE, CREATE FUNCTION ×5, DO, UPDATE 2, DELETE 0, REVOKE, GRANT, NOTIFY.
+
+**108_kg_fold_unions** — run 2026-12-24 the same way (run 51637654479). Kosh `108_kg_fold_unions.sql` as merged (#497):
+`kg_union_live`, `kg_fold_union`, `kg_load_bundle` folding kin claims into existing unions, `uncertain` place precision;
+merged gurditta, viro and mata-marwahi into the seed people and folded unions; cleared six first-draft coordinates.
+psql reported ALTER TABLE ×2, CREATE FUNCTION ×3, DO, DELETE 6, REVOKE, GRANT, NOTIFY.
+
+**109_kg_place_kinds** — run 2026-12-24 the same way (run 51637718903). Kosh `109_kg_place_kinds.sql` as merged (#498):
+`kg_places.kind` and `within`, `kg_set_place_coords` and `kg_people_graph` updated; merged gurdwara-buddha into
+buddha-jis-spot. psql reported ALTER TABLE ×4, CREATE FUNCTION ×2, DO, REVOKE, GRANT, NOTIFY. The claims load after
+it (run 51637796223) filled 69 places from pipeline/graph/places.json.
