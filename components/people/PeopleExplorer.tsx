@@ -110,10 +110,10 @@ function WindowControl({ extent, value, onChange }: {
       </label>
       <div className="people-window-range">
         <input type="range" aria-label="From year" min={extent.from} max={extent.to} value={draft.from}
-          onChange={(e) => setDraft({ ...draft, from: Number(e.target.value) })}
+          onChange={(e) => setDraft({ ...draft, from: Math.min(Number(e.target.value), draft.to) })}
           onPointerUp={() => commit(draft)} onKeyUp={() => commit(draft)} />
         <input type="range" aria-label="To year" min={extent.from} max={extent.to} value={draft.to}
-          onChange={(e) => setDraft({ ...draft, to: Number(e.target.value) })}
+          onChange={(e) => setDraft({ ...draft, to: Math.max(Number(e.target.value), draft.from) })}
           onPointerUp={() => commit(draft)} onKeyUp={() => commit(draft)} />
       </div>
       <label>
