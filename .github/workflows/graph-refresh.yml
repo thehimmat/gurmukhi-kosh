@@ -107,5 +107,5 @@ jobs:
             echo "::warning::No kg-extract runs to load (is thehimmat/kg-extract readable with GRAPH_SOURCES_TOKEN?)"
             exit 0
           fi
-          if [ -d sources/kg-extract/sources ]; then npm run load:graph -- sources/kg-extract/sources; fi
+          if [ -d sources/kg-extract/sources ]; then npm run load:graph -- sources/kg-extract/sources/*/; fi
           npm run load:kg-bundles -- sources/kg-extract/runs/*/
