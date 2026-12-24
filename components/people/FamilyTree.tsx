@@ -7,7 +7,8 @@ import { cy as cytoscapeLib, STYLE } from "./cy";
 
 // The family tree: the Gurus' family as the main tree (a dot per union, so a person with several
 // spouses has several dots, and each child hangs off the one it came from), with associates in side
-// clusters to the right, joined by dashed lines. Tap a person for their card; collapse hides
+// clusters to the right, joined by dashed lines when "Associates" is ticked (off by default, so the
+// tree stays a family tree). Tap a person for their card; collapse hides
 // everyone below them. Scroll or pinch to zoom.
 
 export default function FamilyTree({ graph, win, collapsed, onToggle, onOpen }: {
@@ -17,7 +18,8 @@ export default function FamilyTree({ graph, win, collapsed, onToggle, onOpen }: 
   const box = useRef<HTMLDivElement>(null);
   const inst = useRef<cytoscape.Core | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
-  const tree = useMemo(() => buildTree(graph, win, collapsed), [graph, win, collapsed]);
+  const [associations, setAssociations] = useState(false);
+  const tree = useMemo(() => buildTree(graph, win, collapsed, { associations }), [graph, win, collapsed, associations]);
 
   useEffect(() => {
     if (!box.current) return;
@@ -77,11 +79,14 @@ export default function FamilyTree({ graph, win, collapsed, onToggle, onOpen }: 
     <div className="people-canvas-wrap">
       <div ref={box} className="people-canvas" role="img" aria-label="Family tree" />
       <div className="people-canvas-tools">
+        <label className="people-canvas-toggle">
+          <input type="checkbox" checked={associations} onChange={(e) => setAssociations(e.target.checked)} /> Associates
+        </label>
         <button type="button" onClick={() => inst.current?.fit(undefined, 24)}>Fit</button>
         <button type="button" onClick={() => inst.current?.zoom({ level: (inst.current.zoom() ?? 1) * 1.25, renderedPosition: { x: (box.current?.clientWidth ?? 0) / 2, y: (box.current?.clientHeight ?? 0) / 2 } })}>+</button>
         <button type="button" onClick={() => inst.current?.zoom({ level: (inst.current.zoom() ?? 1) / 1.25, renderedPosition: { x: (box.current?.clientWidth ?? 0) / 2, y: (box.current?.clientHeight ?? 0) / 2 } })}>−</button>
       </div>
-      <Legend />
+      <Legend associations={associations} />
       {person && (
         <div className="people-pick">
           <strong>{person.label}</strong>
@@ -101,13 +106,13 @@ export default function FamilyTree({ graph, win, collapsed, onToggle, onOpen }: 
   );
 }
 
-function Legend() {
+function Legend({ associations }: { associations: boolean }) {
   return (
     <ul className="people-legend">
       <li><span className="lg lg-guru" /> Guru</li>
       <li><span className="lg lg-union" /> union (a marriage)</li>
       <li><span className="lg lg-unknown">?</span> partner not named</li>
-      <li><span className="lg lg-dashed" /> association</li>
+      {associations && <li><span className="lg lg-dashed" /> association</li>}
       <li><span className="lg lg-faded" /> outside window</li>
       <li><span className="lg lg-undated" /> undated</li>
     </ul>

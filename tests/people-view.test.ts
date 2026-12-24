@@ -85,9 +85,19 @@ describe("family tree", () => {
     const bidhi = tree.clusters.find((c) => c.ids.includes("bhai-bidhi-chand"))!;
     expect(bidhi.ids).toContain("lal-chand");
     expect(bidhi.anchor).toBe("guru-arjan-dev");   // its first association into the main tree
-    const assoc = tree.elements.filter((e) => e.group === "edges" && e.data.kind === "association");
+    const withAssoc = buildTree(graph, ALL, new Set(), { associations: true });
+    const assoc = withAssoc.elements.filter((e) => e.group === "edges" && e.data.kind === "association");
     expect(assoc.length).toBe(graph.associations.length);
     expect(assoc.every((e) => e.classes?.includes("dashed"))).toBe(true);
+  });
+
+  it("leaves associations out by default, and people with no family link with them", () => {
+    expect(tree.elements.some((e) => e.group === "edges" && e.data.kind === "association")).toBe(false);
+    const loner = graph.people.find((p) => !graph.unions.some((u) =>
+      [...u.members, ...u.children].some((m) => m.slug === p.slug)))!;
+    expect(loner).toBeDefined();
+    expect(nodeIds(tree.elements)).not.toContain(loner.slug);
+    expect(nodeIds(buildTree(graph, ALL, new Set(), { associations: true }).elements)).toContain(loner.slug);
   });
 
   it("tags every node, unions and '?' included, with the group it is laid out in", () => {
