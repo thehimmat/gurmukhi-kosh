@@ -74,7 +74,7 @@ async function main() {
   const dryRun = args.includes("--dry-run");
   const canonAt = args.indexOf("--canon");
   const canonPath = canonAt >= 0 ? args[canonAt + 1] : undefined;
-  const paths = args.filter((a, i) => a !== "--dry-run" && i !== canonAt && i !== canonAt + 1);
+  const paths = args.filter((a, i) => a !== "--dry-run" && (canonAt < 0 || (i !== canonAt && i !== canonAt + 1)));
   if (!paths.length || (canonAt >= 0 && !canonPath)) {
     console.error("usage: load.ts <dir> [<dir> ...] [--canon <canon_lines.jsonl>] [--dry-run]");
     process.exit(1);

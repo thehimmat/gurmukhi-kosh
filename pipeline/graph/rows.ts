@@ -7,7 +7,7 @@
 export type PassageFileSource = {
   schema_version: number;
   source_id: string;
-  kind: "katha" | "scan";
+  kind: "katha" | "scan" | "text";
   speaker?: string | null;
   author?: string | null;
   work?: string | null;
