@@ -36,7 +36,7 @@ export interface Triangulation {
   words: WordDiff[];
 }
 
-const split = (s: string) => s.trim().split(/\s+/).filter(Boolean);
+export const split = (s: string) => s.trim().split(/\s+/).filter(Boolean);
 
 /** Consonant skeleton: what survives when only the vowel spelling differs. */
 function skeleton(word: string): string {
@@ -47,7 +47,7 @@ function skeleton(word: string): string {
 }
 
 /** Align b's words to a's: for each slot (before a[0], a[0], between, …, after a[n-1]) the b words there. */
-function alignWords(a: string[], b: string[]): { at: Array<string | null>; inserted: string[][] } {
+export function alignWords(a: string[], b: string[]): { at: Array<string | null>; inserted: string[][] } {
   const fa = a.map(skeleton);
   const fb = b.map(skeleton);
   const n = a.length;
@@ -71,13 +71,13 @@ function alignWords(a: string[], b: string[]): { at: Array<string | null>; inser
  * Skeleton with non-initial ਰ dropped: the fold reads subscript ra as aunkar (which the
  * skeleton drops), editions write ਛਤ੍ਰ/ਛਤਰ and ਪਰਬਤ/ਪ੍ਰਬਤ, and the OCR loses ra (ਪ੍ਜਾ).
  */
-const loose = (word: string) => skeleton(word).replace(/(?<=.)ਰ/gu, "");
+export const loose = (word: string) => skeleton(word).replace(/(?<=.)ਰ/gu, "");
 
 /**
  * Compare two half-lines letter by letter (by default on the loose skeleton), ignoring word division.
  * Returns the words of `a` that contain (or border) an edit, and whether `b` has letters `a` lacks.
  */
-function letterDiff(a: string[], b: string[], key: (w: string) => string = loose): { touched: Set<string>; inserts: boolean } {
+export function letterDiff(a: string[], b: string[], key: (w: string) => string = loose): { touched: Set<string>; inserts: boolean } {
   const x: Array<{ ch: string; word: number }> = [];
   a.forEach((w, k) => [...key(w)].forEach((ch) => x.push({ ch, word: k })));
   const y = b.flatMap((w) => [...key(w)]);
@@ -105,29 +105,29 @@ function letterDiff(a: string[], b: string[], key: (w: string) => string = loose
 }
 
 /** OCR writes the subscript ra of ਪ੍ਰਭ as ਪਰ੍ਭ. */
-const fixRa = (word: string) => word.replace(/ਰ੍/g, "੍ਰ");
+export const fixRa = (word: string) => word.replace(/ਰ੍/g, "੍ਰ");
 
 /**
  * Both scans were read by the same OCR engine, so they share its errors: dropped nasals, adhak,
  * nukta and subscripts. A difference those losses explain is a slip only if the print shows more
  * than the typed text, never less.
  */
-function ocrLoss(typed: string, print: string): boolean {
+export function ocrLoss(typed: string, print: string): boolean {
   const strip = (x: string) => fixRa(x).normalize("NFD").replace(/੍[ਰਵਯਹ]?/g, "").replace(/[ੰਂੱ਼]/g, "");
   const len = (x: string) => [...fixRa(x).normalize("NFD")].length;
   return strip(typed) === strip(print) && len(print) < len(typed);
 }
 
 /** A scan's word as it goes into the text: subscript ra fixed, OCR punctuation dropped. */
-const clean = (word: string) => fixRa(word).replace(/[^\u0A00-\u0A7F]/gu, "");
+export const clean = (word: string) => fixRa(word).replace(/[^\u0A00-\u0A7F]/gu, "");
 
 /** OCR sometimes yields impossible spellings (a vowel sign before a subscript: ਦਿ੍ਗਨ for ਦ੍ਰਿਗਨ). */
-const wellFormed = (word: string) => {
+export const wellFormed = (word: string) => {
   const w = clean(word);
   return w !== "" && !/[ਾਿੀੁੂੇੈੋੌ]੍|੍[ਾਿੀੁੂੇੈੋੌੰਂੱ]|੍$|^[ਾਿੀੁੂੇੈੋੌੰਂੱ੍]/.test(w);
 };
 /** Consonants only: the letters a fix may not lose. */
-const consonants = (w: string) => w.normalize("NFD").replace(/[^ਅ-ਹ]/g, "");
+export const consonants = (w: string) => w.normalize("NFD").replace(/[^ਅ-ਹ]/g, "");
 
 const isSlip = (k: WordKind) => k === "typing-slip" || k === "probable-slip";
 
