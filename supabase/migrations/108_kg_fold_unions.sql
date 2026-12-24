@@ -12,7 +12,7 @@
 --   children (a real union before a placeholder); returns the union it ends up in.
 -- * kg_places.precision gains 'uncertain': we are not sure which of several places this is; the
 --   map shows these with a "?".
--- * Data: merges three people the extraction gave a second slug (gurditta, viro, mata-marwahi
+-- * Data: clears six places' first-draft coordinates (refilled from the cross-checked list), and merges three people the extraction gave a second slug (gurditta, viro, mata-marwahi
 --   into the seed's baba-gurditta, bibi-viro, mata-marvahi), then folds every union it can.
 
 create or replace function kg_union_live(p_id bigint) returns bigint
@@ -322,6 +322,13 @@ begin
   end loop;
 end;
 $$;
+
+-- Coordinates drafted on 2026-12-24 before the places were cross-checked: cleared so the
+-- checked values in pipeline/graph/places.json fill them on the next load. Seed places and
+-- anything a curator has touched are left alone.
+delete from kg_places p using kg_concepts c
+ where c.id = p.concept_id and p.provenance = 'ai_draft' and p.review_status = 'unreviewed'
+   and c.slug in ('gurusar', 'sirhali', 'rohila', 'chittor', 'doaba', 'gujjarwal');
 
 -- ── Access: curator only ──────────────────────────────────────────────────────────────────────
 revoke execute on function kg_union_live(bigint), kg_fold_union(bigint), kg_load_bundle(jsonb, jsonb)

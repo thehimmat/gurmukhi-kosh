@@ -55,7 +55,7 @@ export function parsePlaces(text: string): PlaceCoords[] {
   const places = (JSON.parse(text) as { places: PlaceCoords[] }).places;
   for (const p of places) {
     if (!p.slug || !(Math.abs(p.lat) <= 90) || !(Math.abs(p.lng) <= 180)) throw new Error(`bad place ${JSON.stringify(p)}`);
-    if (p.precision && !["exact", "settlement", "region", "approximate"].includes(p.precision)) {
+    if (p.precision && !["exact", "settlement", "region", "approximate", "uncertain"].includes(p.precision)) {
       throw new Error(`bad precision for ${p.slug}: ${p.precision}`);
     }
   }
