@@ -195,6 +195,15 @@ describe("map", () => {
     expect(kiratpur.properties.label.endsWith(" ?")).toBe(true);
   });
 
+  it("leaves rivers and realms off the map, and out of the not-placed list", () => {
+    const g: PeopleGraph = { ...graph, places: [...graph.places,
+      { slug: "satluj", label: "ਸਤਲੁਜ", lat: null, lng: null, precision: null, modern_name: null, review_status: null, translit: null, former: [], kind: "river" },
+      { slug: "gurpuri", label: "ਗੁਰਪੁਰੀ", lat: null, lng: null, precision: null, modern_name: null, review_status: null, translit: null, former: [], kind: "realm" }] };
+    const m = buildMap(g, ALL);
+    expect(m.unplaced.map((p) => p.slug)).not.toContain("satluj");
+    expect(m.unplaced.map((p) => p.slug)).not.toContain("gurpuri");
+  });
+
   it("drops places whose events all fall outside the window", () => {
     const m = buildMap(graph, { from: 1712, to: 1720, showUndated: true });
     expect(m.features.map((f) => f.properties.slug)).toContain("kiratpur");       // Guru Har Rai, Samvat 1718

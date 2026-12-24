@@ -48,16 +48,27 @@ export function findBundles(paths: string[]): string[] {
       : [p]);
 }
 
-export type PlaceCoords = { slug: string; lat: number; lng: number; precision?: string; modern?: string; notes?: string };
+export type PlaceCoords = {
+  slug: string; lat?: number; lng?: number; precision?: string; modern?: string; notes?: string;
+  kind?: string; within?: string;
+};
 
-/** Reads the coordinates list; throws on a place without a slug or with coordinates out of range. */
+const KINDS = ["settlement", "site", "region", "river", "realm", "generic"];
+const PRECISIONS = ["exact", "settlement", "region", "approximate", "uncertain"];
+
+/**
+ * Reads the places list; throws on a place without a slug, coordinates out of range or given
+ * only half, or an unknown precision or kind.
+ */
 export function parsePlaces(text: string): PlaceCoords[] {
   const places = (JSON.parse(text) as { places: PlaceCoords[] }).places;
   for (const p of places) {
-    if (!p.slug || !(Math.abs(p.lat) <= 90) || !(Math.abs(p.lng) <= 180)) throw new Error(`bad place ${JSON.stringify(p)}`);
-    if (p.precision && !["exact", "settlement", "region", "approximate", "uncertain"].includes(p.precision)) {
-      throw new Error(`bad precision for ${p.slug}: ${p.precision}`);
+    const hasLat = p.lat !== undefined, hasLng = p.lng !== undefined;
+    if (!p.slug || hasLat !== hasLng || (hasLat && !(Math.abs(p.lat!) <= 90 && Math.abs(p.lng!) <= 180))) {
+      throw new Error(`bad place ${JSON.stringify(p)}`);
     }
+    if (p.precision && !PRECISIONS.includes(p.precision)) throw new Error(`bad precision for ${p.slug}: ${p.precision}`);
+    if (p.kind && !KINDS.includes(p.kind)) throw new Error(`bad kind for ${p.slug}: ${p.kind}`);
   }
   return places;
 }

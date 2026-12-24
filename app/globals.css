@@ -515,6 +515,9 @@ a:hover {
 .people-marker-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--accent); }
 .people-marker-label { padding: 0 0.3rem; background: rgba(255, 255, 255, 0.85); border-radius: 3px; font-family: "Noto Sans Gurmukhi", sans-serif; font-size: 0.8rem; color: var(--text-primary); }
 .people-marker.undated { opacity: 0.5; }
+.people-marker.region .people-marker-dot { display: none; }
+.people-marker.region .people-marker-label { background: none; font-style: italic; letter-spacing: 0.04em; color: var(--text-secondary); }
+.people-marker.site .people-marker-dot { width: 8px; height: 8px; }
 .people-marker.undated .people-marker-dot { background: #fff; border: 2px dashed var(--accent); box-shadow: none; }
 .people-popup { font-family: "Inter", sans-serif; font-size: 0.8rem; }
 .people-popup strong { font-family: "Noto Sans Gurmukhi", sans-serif; font-size: 0.95rem; }

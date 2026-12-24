@@ -32,15 +32,18 @@ export default function PeopleMap({ graph, win }: { graph: PeopleGraph; win: Tim
       const p = f.properties;
       const el = document.createElement("button");
       el.type = "button";
-      el.className = `people-marker ${p.state}`;
+      el.className = `people-marker ${p.state}${p.kind ? ` ${p.kind}` : ""}`;
       el.innerHTML = `<span class="people-marker-dot"></span><span class="people-marker-label">${esc(p.label)}</span>`;
       const events = p.events.length
         ? `<ul>${p.events.map((e) => `<li>${esc(e.date_label ?? "undated")} · ${esc(e.label)}</li>`).join("")}</ul>`
         : `<p><em>No dated events here yet.</em></p>`;
       const names = [p.modern_name, ...p.former].filter(Boolean).map((n) => esc(n!)).join(" · ");
       const unsure = p.precision === "uncertain" ? `<div class="people-dim">Which place this is is uncertain</div>` : "";
+      const within = p.within ? data.features.find((x) => x.properties.slug === p.within)?.properties.label ?? null : null;
+      const kindLine = p.kind === "region" ? `<div class="people-dim">Region</div>`
+        : within ? `<div class="people-dim">In ${esc(within)}</div>` : "";
       const popup = new maplibregl.Popup({ offset: 12, maxWidth: "300px" }).setHTML(
-        `<div class="people-popup"><strong>${esc(p.label)}</strong>${names ? `<div class="people-dim">${names}</div>` : ""}${unsure}${events}</div>`,
+        `<div class="people-popup"><strong>${esc(p.label)}</strong>${names ? `<div class="people-dim">${names}</div>` : ""}${kindLine}${unsure}${events}</div>`,
       );
       markers.push(new maplibregl.Marker({ element: el, anchor: "left" }).setLngLat(f.geometry.coordinates).setPopup(popup).addTo(map));
     }
