@@ -715,3 +715,7 @@ psql reported ALTER TABLE ×2, CREATE FUNCTION ×3, DO, DELETE 6, REVOKE, GRANT,
 `kg_places.kind` and `within`, `kg_set_place_coords` and `kg_people_graph` updated; merged gurdwara-buddha into
 buddha-jis-spot. psql reported ALTER TABLE ×4, CREATE FUNCTION ×2, DO, REVOKE, GRANT, NOTIFY. The claims load after
 it (run 51637796223) filled 69 places from pipeline/graph/places.json.
+
+**110_kg_text_sources** — run 2026-12-24 the same way (run 51678917637). Kosh `110_kg_text_sources.sql` as merged (#501):
+`kg_sources` accepts kind `text` and `text:` ids. psql reported ALTER TABLE ×4, NOTIFY. The claims load after it
+(run 51679769972) loaded the eight Suraj Prakash passage files (R7.25–28, verse and Vir Singh) and sp-pilot-001.
