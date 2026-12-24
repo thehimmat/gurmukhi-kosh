@@ -138,6 +138,16 @@ as $$
         join kg_relation_types rt on rt.code = x.type));
 $$;
 
+-- ── Data ──────────────────────────────────────────────────────────────────────────────────────
+-- Two slugs for Baba Buddha's camp outside Delhi (the narrator's unverified gurdwara and the spot).
+do $$
+begin
+  if exists (select 1 from kg_concepts where slug = 'buddha-jis-spot') then
+    perform kg_merge_concept('gurdwara-buddha', 'buddha-jis-spot', 'Same place; extraction');
+  end if;
+end;
+$$;
+
 revoke execute on function kg_set_place_coords(jsonb), kg_people_graph() from public, anon, authenticated;
 grant execute on function kg_set_place_coords(jsonb), kg_people_graph() to service_role;
 
