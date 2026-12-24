@@ -47,6 +47,10 @@ export interface Place {
   review_status: ReviewStatus | null;
   translit: string | null;
   former: string[];
+  /** settlement | site | region | river | realm | generic (109); null when not classified yet. */
+  kind?: string | null;
+  /** The place a site lies within (Darshani Deori → Harmandar). */
+  within?: string | null;
 }
 export interface PeopleEvent {
   slug: string;
@@ -395,13 +399,14 @@ export interface PlaceFeature {
   geometry: { type: "Point"; coordinates: [number, number] };
   properties: {
     slug: string; label: string; modern_name: string | null; former: string[]; precision: string | null;
+    kind: string | null; within: string | null;
     state: "in" | "undated"; events: { slug: string; label: string; date_label: string | null }[];
   };
 }
 export interface MapData {
   type: "FeatureCollection";
   features: PlaceFeature[];
-  /** Places with no coordinates yet. */
+  /** Places with no coordinates yet (rivers, realms and plain words are never on the map, so not here). */
   unplaced: { slug: string; label: string }[];
 }
 
@@ -409,6 +414,7 @@ export function buildMap(g: PeopleGraph, w: TimeWindow): MapData {
   const features: PlaceFeature[] = [];
   const unplaced: MapData["unplaced"] = [];
   for (const pl of g.places) {
+    if (pl.kind === "river" || pl.kind === "realm" || pl.kind === "generic") continue;
     if (pl.lat == null || pl.lng == null) {
       unplaced.push({ slug: pl.slug, label: pl.label });
       continue;
@@ -426,7 +432,8 @@ export function buildMap(g: PeopleGraph, w: TimeWindow): MapData {
       geometry: { type: "Point", coordinates: [pl.lng, pl.lat] },
       properties: {
         slug: pl.slug, label: pl.precision === "uncertain" ? `${pl.label} ?` : pl.label,
-        modern_name: pl.modern_name, former: pl.former, precision: pl.precision, state,
+        modern_name: pl.modern_name, former: pl.former, precision: pl.precision,
+        kind: pl.kind ?? null, within: pl.within ?? null, state,
         events: inWindow.map((e) => ({ slug: e.slug, label: e.label, date_label: e.date_label })),
       },
     });

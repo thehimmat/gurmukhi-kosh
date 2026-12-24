@@ -32,5 +32,8 @@ describe("parsePlaces", () => {
   it("refuses coordinates out of range or an unknown precision", () => {
     expect(() => parsePlaces(`{"places":[{"slug":"x","lat":91,"lng":0}]}`)).toThrow(/bad place/);
     expect(() => parsePlaces(`{"places":[{"slug":"x","lat":1,"lng":1,"precision":"close"}]}`)).toThrow(/bad precision/);
+    expect(() => parsePlaces(`{"places":[{"slug":"x","lat":1}]}`)).toThrow(/bad place/);
+    expect(() => parsePlaces(`{"places":[{"slug":"x","kind":"lake"}]}`)).toThrow(/bad kind/);
+    expect(parsePlaces(`{"places":[{"slug":"satluj","kind":"river"}]}`)).toHaveLength(1);
   });
 });
