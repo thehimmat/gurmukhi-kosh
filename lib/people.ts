@@ -425,7 +425,8 @@ export function buildMap(g: PeopleGraph, w: TimeWindow): MapData {
       type: "Feature",
       geometry: { type: "Point", coordinates: [pl.lng, pl.lat] },
       properties: {
-        slug: pl.slug, label: pl.label, modern_name: pl.modern_name, former: pl.former, precision: pl.precision, state,
+        slug: pl.slug, label: pl.precision === "uncertain" ? `${pl.label} ?` : pl.label,
+        modern_name: pl.modern_name, former: pl.former, precision: pl.precision, state,
         events: inWindow.map((e) => ({ slug: e.slug, label: e.label, date_label: e.date_label })),
       },
     });

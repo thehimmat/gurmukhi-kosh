@@ -130,12 +130,17 @@ describe("106 loading a bundle", () => {
       .toEqual({ kind: "alt", source_id: SRC, passage_id: P1, flags: ["spelling_unverified"] });
   });
 
-  it("turns kin into unions: a parent of the child, a spouse in a union", async () => {
+  it("turns kin into unions, folded into the seed's union when it already has those people (108)", async () => {
+    // Mata Ganga, mother of Guru Hargobind: the seed's union of Guru Arjan and Mata Ganga
     expect(await n(`kg_union_children uc join kg_unions u on u.id = uc.union_id join kg_concepts c on c.id = uc.child_id
-                     join kg_union_members um on um.union_id = u.id join kg_concepts p on p.id = um.person_id
-                    where c.slug = 'guru-hargobind' and p.slug = 'mata-ganga' and u.key = 'parents-of-guru-hargobind'`)).toBe(1);
+                    where c.slug = 'guru-hargobind' and u.key = 'arjan-ganga' and uc.run_id = $1`, [RUN])).toBe(1);
+    expect(await n(`kg_union_members um join kg_unions u on u.id = um.union_id join kg_concepts p on p.id = um.person_id
+                    where p.slug = 'mata-ganga' and u.key = 'arjan-ganga' and um.run_id = $1`, [RUN])).toBe(1);
+    expect((await one<{ k: string }>(`select v.key as k from kg_unions u join kg_unions v on v.id = kg_union_live(u.id)
+                                       where u.key = 'parents-of-guru-hargobind'`)).k).toBe("arjan-ganga");
+    // the marriage claim lands in the seed's union of Guru Hargobind and Mata Damodari
     expect(await n(`kg_union_members um join kg_unions u on u.id = um.union_id
-                    where u.key = 'union-guru-hargobind-mata-damodari' and um.run_id = $1`, [RUN])).toBe(2);
+                    where u.key = 'hargobind-damodari' and um.run_id = $1`, [RUN])).toBe(2);
   });
 
   it("maps association wording to relation types", async () => {
