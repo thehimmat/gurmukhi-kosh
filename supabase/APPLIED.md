@@ -699,3 +699,9 @@ CREATE FUNCTION ×7, DROP TRIGGER ×3, CREATE TRIGGER ×3, REVOKE ×3, GRANT, NO
 merged (#492): `kg_event_places.role` (at/from/to/via), the `in_charge_of` relation type, `kg_bundle_concept`,
 `kg_bundle_relation_type`, `kg_load_bundle(header, claims)`, and `kg_rollback_run` updated to clear label claims and
 empty unions. psql reported ALTER TABLE ×5, CREATE FUNCTION ×4, DO, GRANT, INSERT 0 1, NOTIFY, REVOKE.
+
+**107_kg_merge_and_names** — run 2026-12-24 the same way (run 51507964025, main at 6669002). Kosh `107_kg_merge_and_names.sql`
+as merged (#494): `kg_concept_redirects`, `kg_merge_concept`, `kg_set_place_coords`, `kg_bundle_concept` following
+redirects, `kg_load_bundle` filing "renamed" names as alternate names, `kg_people_graph` falling back to English names;
+merged bhai-jetha → jetha and kavi-/mahakavi-santokh-singh → santokh-singh; refiled "ਜਾਨ ਭਾਈ" as an alternate name.
+psql reported CREATE TABLE, ALTER TABLE, CREATE FUNCTION ×5, DO, UPDATE 2, DELETE 0, REVOKE, GRANT, NOTIFY.
