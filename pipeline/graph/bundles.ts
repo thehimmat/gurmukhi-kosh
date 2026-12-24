@@ -9,6 +9,9 @@
  * (the nightly graph refresh loads them). Claims the loader can't place are listed, not fatal.
  * A run is taken back out with kg_rollback_run('<run id>').
  *
+ * Then it fills coordinates for named places that have none from pipeline/graph/places.json
+ * (kg_set_place_coords, migration 107), so new places from the extraction land on the map.
+ *
  * --dry-run reads and checks the bundles and writes nothing.
  * Requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (in .env.local or the environment).
  */
@@ -45,6 +48,20 @@ export function findBundles(paths: string[]): string[] {
       : [p]);
 }
 
+export type PlaceCoords = { slug: string; lat: number; lng: number; precision?: string; modern?: string; notes?: string };
+
+/** Reads the coordinates list; throws on a place without a slug or with coordinates out of range. */
+export function parsePlaces(text: string): PlaceCoords[] {
+  const places = (JSON.parse(text) as { places: PlaceCoords[] }).places;
+  for (const p of places) {
+    if (!p.slug || !(Math.abs(p.lat) <= 90) || !(Math.abs(p.lng) <= 180)) throw new Error(`bad place ${JSON.stringify(p)}`);
+    if (p.precision && !["exact", "settlement", "region", "approximate"].includes(p.precision)) {
+      throw new Error(`bad precision for ${p.slug}: ${p.precision}`);
+    }
+  }
+  return places;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
@@ -72,6 +89,14 @@ async function main() {
       failed++;
       console.error(`${file}: ${e instanceof Error ? e.message : e}`);
     }
+  }
+  if (db) {
+    const places = parsePlaces(readFileSync("pipeline/graph/places.json", "utf8"));
+    const { data, error } = await db.rpc("kg_set_place_coords", { p_places: places });
+    if (error) {
+      failed++;
+      console.error(`places: ${error.message}`);
+    } else console.log(`places: coordinates filled for ${data}`);
   }
   if (failed) process.exit(1);
 }
