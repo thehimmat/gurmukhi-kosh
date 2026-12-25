@@ -70,6 +70,7 @@
     {"slug": "satluj", "modern": "Satluj river", "kind": "river"},
     {"slug": "sur-singh", "lat": 31.3984, "lng": 74.7157, "precision": "settlement", "modern": "Sur Singh, Tarn Taran", "notes": "Bhai Bidhi Chand's village.", "kind": "settlement"},
     {"slug": "surpuri", "notes": "The land of the gods.", "kind": "realm"},
-    {"slug": "yamuna", "modern": "Yamuna river", "kind": "river"}
+    {"slug": "yamuna", "modern": "Yamuna river", "kind": "river"},
+    {"slug": "royal-stables", "lat": 31.5882, "lng": 74.315, "precision": "approximate", "modern": "Royal stables, Lahore Fort", "kind": "site", "within": "lahore-fort", "notes": "Shah Jahan's stables where Bidhi Chand worked as Kasera; placed at the fort."}
   ]
 }
