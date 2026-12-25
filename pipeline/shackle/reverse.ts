@@ -4,8 +4,8 @@
 // gurmukhi-transliterate engine (gurmukhi_transliterate/reverse.py and
 // matcher.candidate_spellings, gurmukhi-transliterate#7), which
 // reverse_appendix.py calls for the appendix ingest. Porting keeps the form-link
-// ingest in one language and unit-testable; tests/fixtures/
-// shackle-reverse-parity.json pins the port to the Python output. One addition:
+// ingest in one language and unit-testable; private/tests/fixtures/
+// shackle-reverse-parity.json (private repo, see README) pins the port to the Python output. One addition:
 // ï reads as a hiatus i (ਇ), the counterpart of ü, which the Python tokenizer
 // passes through unchanged.
 //

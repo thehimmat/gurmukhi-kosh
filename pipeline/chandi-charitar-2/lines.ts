@@ -1,6 +1,6 @@
 // Chandi Charitar II → corpus lines.
 //
-// Source: "Chandi_Charitar_Part_2.pdf" (Google Drive id 1Viw3It4-7al6fbN9W75J9KGzFPKW-9us), pages
+// Source: "Chandi_Charitar_Part_2.pdf", pages
 // 131-157 cut from a Punjabi-translated Sri Dasam Granth, its verse extracted and converted by
 // extract.py. See README.md for the decisions this follows.
 //
@@ -35,9 +35,9 @@ export const PAGE_OFFSET = 130;
 /**
  * Shabad ids are CHANDI_2_SHABAD_BASE + 1, + 2, ... in reading order: ours. Ids in use: SGGS 1-5540,
  * Dasam 7402+, Bhai Gurdas 40001+, Sarbloh 900001-901559, Nand Lal 910061, Gur Sobha 920001-920483,
- * Bhai Gurdas Singh's vaar 930001-930028 (open PR #307).
+ * Bhai Gurdas Singh's vaar 930001-930028, Suraj Prakash 940001-941281.
  */
-export const CHANDI_2_SHABAD_BASE = 940000;
+export const CHANDI_2_SHABAD_BASE = 950000;
 
 /** Chhand names as this print spells them, beyond Sarbloh's list, → the chhand they name. */
 const LOCAL_CHHANDS: Record<string, string> = { ਰਸਾਲਵ: "ਰਸਾਵਲ" };

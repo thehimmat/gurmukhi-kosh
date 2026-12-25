@@ -2,7 +2,7 @@ import {
   GRID_ID, VIEWS, defaultSources, gridAttributes, linePath, lineParts, sourceLabel, viewerCss,
   type LineContext, type PickerState, type ViewId,
 } from "@/lib/line-context";
-import { withCuratorKey } from "@/lib/curator";
+import { curatorHref } from "@/lib/curator-href";
 import { isSggs, placeLabel } from "@/lib/sources";
 import { vishraamSets, wordMarks } from "@/lib/vishraam";
 import { ResourcePicker } from "./ResourcePicker";
@@ -12,14 +12,15 @@ import { VishraamPicker } from "./VishraamPicker";
 // resources on the right, one row per line so each line sits level with its
 // translations or commentaries. On a narrow screen a row stacks, resources
 // under their line. Scope is the shabad or the whole ang; the line opened
-// from a link (#line-<id>) is marked.
+// from a link (#line-<ref>) is marked.
 
 const META: React.CSSProperties = { fontFamily: '"Inter", sans-serif', fontSize: "0.85rem", color: "var(--text-secondary)" };
 const NAV: React.CSSProperties = { fontFamily: '"Inter", sans-serif', fontSize: "0.875rem", color: "var(--accent)" };
 
-// curatorKey: the page is an admin line page (/admin/line/…), whose links keep to the admin pages.
-export function LineView({ ctx, curatorKey = null }: { ctx: LineContext; curatorKey?: string | null }) {
-  const scopePath = (id: number, scope: LineContext["scope"]) => linePath(id, scope, curatorKey);
+// curator: the page is an admin line page (/admin/line/…), whose links keep to the admin pages,
+// word pages included (/admin/word); the admin cookie carries the key there.
+export function LineView({ ctx, curator = false }: { ctx: LineContext; curator?: boolean }) {
+  const scopePath = (key: string, scope: LineContext["scope"]) => linePath(key, scope, curator);
   const first = ctx.lines[0];
   const sggs = isSggs(ctx.source);
   const angs = [...new Set(ctx.lines.map((l) => l.ang))];
@@ -56,12 +57,12 @@ export function LineView({ ctx, curatorKey = null }: { ctx: LineContext; curator
     );
   };
 
-  const target = `#line-${ctx.lineId}`;
+  const target = `#line-${ctx.lineRef}`;
   const nav = (
     <nav style={{ display: "flex", gap: "1rem", alignItems: "baseline" }}>
-      {ctx.prevId != null && <a href={scopePath(ctx.prevId, ctx.scope)} style={NAV}>← Previous {ctx.scope}</a>}
+      {ctx.prevRef != null && <a href={scopePath(ctx.prevRef, ctx.scope)} style={NAV}>← Previous {ctx.scope}</a>}
       <a href="/" style={{ ...NAV, color: "var(--text-secondary)", textDecoration: "none" }}>search</a>
-      {ctx.nextId != null && <a href={scopePath(ctx.nextId, ctx.scope)} style={{ ...NAV, marginLeft: "auto" }}>Next {ctx.scope} →</a>}
+      {ctx.nextRef != null && <a href={scopePath(ctx.nextRef, ctx.scope)} style={{ ...NAV, marginLeft: "auto" }}>Next {ctx.scope} →</a>}
     </nav>
   );
 
@@ -72,7 +73,7 @@ export function LineView({ ctx, curatorKey = null }: { ctx: LineContext; curator
       <header style={{ margin: "1.5rem 0 1rem", display: "flex", flexWrap: "wrap", gap: "0.25rem 1.25rem", alignItems: "baseline" }}>
         <span style={{ ...META, fontWeight: 600, color: "var(--text-primary)" }}>{ctx.source?.name ?? "Gurbani"}</span>
         {sggs && angs.length === 1 && ctx.scope === "passage"
-          ? <a href={`${scopePath(ctx.lineId, "ang")}${target}`} style={META}>{place}</a>
+          ? <a href={`${scopePath(ctx.lineRef, "ang")}${target}`} style={META}>{place}</a>
           : <span style={META}>{place}</span>}
         {ctx.passage && (
           <span style={META}>
@@ -92,7 +93,7 @@ export function LineView({ ctx, curatorKey = null }: { ctx: LineContext; curator
           {(["passage", "ang"] as const).map((s) => (
             <a
               key={s}
-              href={`${scopePath(ctx.lineId, s)}${target}`}
+              href={`${scopePath(ctx.lineRef, s)}${target}`}
               aria-current={ctx.scope === s ? "page" : undefined}
               style={{
                 padding: "0.25rem 0.8rem", textDecoration: "none",
@@ -116,7 +117,9 @@ export function LineView({ ctx, curatorKey = null }: { ctx: LineContext; curator
         {ctx.lines.map((line, i) => (
           <div key={line.id}>
             {headingFor(i)}
-            <div id={`line-${line.id}`} className="viewer-row viewer-line">
+            {/* Links made before refs point at #line-<id>, and keep it through the redirect. */}
+            <span id={`line-${line.id}`} className="viewer-old-anchor" />
+            <div id={`line-${line.ref}`} className="viewer-row viewer-line">
               <div>
                 <p className="gurmukhi-lg" style={{ marginBottom: "0.15rem" }}>
                   {lineParts(line.gurmukhi).map((part, j) => {
@@ -124,7 +127,7 @@ export function LineView({ ctx, curatorKey = null }: { ctx: LineContext; curator
                     const marks = wordMarks(line.vishraam, part.i ?? -1);
                     const data = marks ? Object.fromEntries(Object.entries(marks).map(([k, v]) => [`data-${k}`, v])) : {};
                     return (
-                      <a key={j} className="viewer-word" href={withCuratorKey(`/word/${encodeURIComponent(part.word)}`, curatorKey)}>
+                      <a key={j} className="viewer-word" href={curatorHref(`/word/${encodeURIComponent(part.word)}`, curator)}>
                         {marks ? <span className="vishraam" {...data}>{part.text}</span> : part.text}
                       </a>
                     );

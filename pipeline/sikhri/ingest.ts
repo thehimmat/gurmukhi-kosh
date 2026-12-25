@@ -27,6 +27,8 @@ config({ path: ".env.local" });
 import * as fs from "fs";
 import * as readline from "readline";
 import { supabaseAdmin } from "../shared/db";
+import { refreshHealthStats } from "../shared/health-stats";
+import { relinkPadarthPicks } from "../shared/padarth-relink";
 import { sleep, progress, getArg } from "../shared/utils";
 
 const JSONL_PATH = getArg("in") ?? "pipeline/sikhri/output/entries.jsonl";
@@ -101,8 +103,8 @@ async function main() {
   // Group entries by word, assign a stable sense_number per homograph (wn id order).
   const byWord = new Map<number, JournalEntry[]>();
   let skipped = 0;
-  // Entries with no Kosh word yet wait for the raw entries layer (dict_entries, plan Phase 0):
-  // definitions.word_id is NOT NULL.
+  // definitions.word_id is NOT NULL, so entries with no Kosh word are skipped here; every entry,
+  // word or no word, is in dict_entries (pipeline/sikhri/load-entries.ts).
   for (const e of withMeaning) {
     const wordId = e.gurmukhi ? wordMap.get(e.gurmukhi) : undefined;
     if (!wordId) {
@@ -160,6 +162,9 @@ async function main() {
 
   await db.from("dict_sources").update({ ingested_at: new Date().toISOString() }).eq("id", dictSourceId);
   console.log(`\n\nDone. ${done} sikhri definition rows / ${byWord.size} words.`);
+
+  await refreshHealthStats(db); // the /health totals (075)
+  await relinkPadarthPicks(db); // saved pad-arth picks onto the re-created rows (084)
 }
 
 main().catch((err) => {

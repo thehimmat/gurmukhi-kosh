@@ -88,3 +88,17 @@ export function extractEtymologyCandidates(
   }
   return out;
 }
+
+/**
+ * How a root's gloss was found (095, docs/adr/001): Monier-Williams by exact headword, a
+ * deterministic lookup; Steingass/Platts by picking among homographs by edit distance, a heuristic.
+ * Mirrors the backfill in supabase/migrations/095_kosh_dimensions.sql.
+ */
+export type LookupBasis = "exact_headword" | "heuristic_homograph";
+
+export function lookupBasis(derivationNote: string | null): LookupBasis | null {
+  if (!derivationNote) return null;
+  if (derivationNote.startsWith("Monier-Williams:")) return "exact_headword";
+  if (derivationNote.startsWith("Steingass:") || derivationNote.startsWith("Platts:")) return "heuristic_homograph";
+  return null;
+}

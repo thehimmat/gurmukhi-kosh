@@ -1,4 +1,8 @@
-# Applied-migration ledger — shared Supabase project `brczghxvpfikezsevbkh`
+# Applied-migration ledger — the shared production database
+
+Production is the self-hosted Postgres on the Oracle VM (`selfhost/`) since 2026-10-28. Before that
+it was the Supabase project `brczghxvpfikezsevbkh` (paused 2026-11-11, #419); entries up to the
+cutover were applied there.
 
 Three repos have historically applied migrations to this one database: **gurmukhi-kosh**
 (this repo, `supabase/migrations/001..031`), **gurmukhi-search** (`001..007`), and
@@ -12,12 +16,13 @@ that (#101).
    `supabase/migrations/` with the next `NNN_` number, even when the motivating feature
    lives in gurmukhi-search or gurmukhi-voice-search. Sibling repos add no new migration
    files.
-2. **Apply through the Supabase MCP `apply_migration`** (or the Supabase CLI) so the
-   server-side ledger (`supabase_migrations.schema_migrations`) records it, using the
-   file's exact name. Then append a row to the table below in the same commit.
-3. **The server ledger is the authority on applied order** (timestamp versions; readable
-   via the MCP `list_migrations`). This file is its in-repo mirror plus the
-   file-to-ledger reconciliation.
+2. **Apply through the Apply migration workflow** (Actions → Apply migration, or
+   `gh workflow run migrate.yml -f migration=NNN_name.sql`; `selfhost/README.md`, Migrations).
+   It runs the file from main in one transaction and refuses one this file already records.
+   Then add an entry below, quoting psql's output, in a reviewed commit.
+3. **This file is the authority on applied order since the cutover.** The workflow doesn't
+   write `supabase_migrations.schema_migrations`; that table (still in the database and its
+   backups) holds the Supabase-era ledger, which the reconciliation below mirrors.
 4. Sibling repos' historical migrations are vendored read-only under
    `supabase/migrations-imported/<repo>/` so CI's RLS gate lints everything that shaped
    this database. They are records of what ran, not scripts to re-run. The UNFILED entries'
@@ -331,6 +336,16 @@ delete from shabads sh where sh.id >= 900001
    and not exists (select 1 from lines l where l.shabad_id = sh.id);
 ```
 
+| — | 20261019150700 | mk_collation_review_tables | unfiled, now `migrations-imported/unfiled/20261019150700_mk_collation_review_tables.sql` (#253) |
+| — | 20261019150740 | mk_pa_entries_and_ingest_rpc | unfiled, now `migrations-imported/unfiled/20261019150740_mk_pa_entries_and_ingest_rpc.sql` (#253; the token hash in `mk_secrets` redacted) |
+| — | 20261019150837 | mk_revoke_ingest_rpc | unfiled, now `migrations-imported/unfiled/20261019150837_mk_revoke_ingest_rpc.sql` (#253) |
+
+The three `mk_*` entries are the Mahan Kosh collation staging (2026-10-19): `mk_runs`, `mk_alignments`,
+`mk_discrepancies`, `mk_pa_entries` and `mk_secrets`, all RLS on with no policies, and `mk_ingest()`, a SECURITY
+DEFINER bulk ingest revoked from every API role 57 s after it was created. Their SQL is filed from the server
+ledger and replays before 065 (`tests/db/replay.ts`). Rows 64 and 65 of this table were never numbered; these
+three are left unnumbered rather than renumber everything after them.
+
 | 66 | 20261019220132 | 065_data_driven_sources | kosh `065_data_driven_sources.sql` |
 
 Migration 065 makes sources describe themselves (#243): `sources` gains `slug`, `kind`, `tier`, `rank`, `page_unit`,
@@ -412,3 +427,295 @@ checked against the 1912 Sodhak print, the Hazur Sahib larivaar and a 19th-c. Ug
 281 → 274, ਭਾਂਗ 2 → 9, ਮੁਹਿ, ਘੇਰਿ, ਤੈਂ, ਨ, ਕਹਾ, ਬੁੱਧਿ, ਜੋਊ +1, ਕਹ −1, both stats tables matching occurrences;
 the numerals in 130073 and 130171 still span ੩੬ and ੫੮. `bigrams` and `collocations` catch up on the next
 `pipeline/compute` run.
+
+**074_trim_indexes** — run 2026-10-24 from the dashboard SQL editor, so there is no ledger row: the MCP holds any
+statement containing DROP for a confirmation that times out (nothing applied), as for 068. Kosh `074_trim_indexes.sql`,
+as in the repo (PR #305). Drops `lines_first_letters_cover`, `word_occurrences_word_id`, `line_translations_line_id`,
+`words_phonetic_ipa_trgm` and `word_occurrences_position_word`; the PR has the before/after plans (hypopg-hidden, in
+rolled-back transactions). Checked after: none of the five remain; `lines_first_letters_cover_public`,
+`word_occurrences_unique`, `word_occurrences_line_id`, `line_translations_line_id_source_code_key` and
+`words_gurmukhi_fold1`/`_fold2`/`_fold2_trgm` do. Database 927 → 861 MB.
+
+**075_health_stats_cache** — applied 2026-10-24 with the MCP's `apply_migration`, under the name it had then (ledger
+row `20261024171652 073_health_stats_cache`). Kosh `075_health_stats_cache.sql`, as in the repo; it was
+`073_health_stats_cache.sql` until `073_dasam_banidb_corrections` (#304) and `074_trim_indexes` were found to have taken
+073 and 074 first, so the file was renumbered to keep one migration per number. The two don't touch the same objects,
+so the replay's order (dasam 073, 074, then this) gives the same schema as production's. `health_stats()` had taken
+17.2 s (explain analyze, 2026-10-23); every total only an ingest changes is now computed by `refresh_health_stats()`
+into `health_stats_cache`, and `health_stats()` counts only open flags and the source registries live. Checked after:
+`health_stats()` 5.6 ms warm (497 ms on its first call); cache totals unchanged at 172,604 lines and 1,430 angs, with
+1,113,816 occurrences; anon and authenticated can execute neither `refresh_health_stats` nor `refresh_computed_stats`
+and cannot read `health_stats_cache` (RLS on); `/api/health` 200 with "Totals last recomputed: 2 min ago".
+
+**076_dasam_kanna_nasal** — run 2026-10-28 on the self-hosted server (`selfhost/`, production since the cutover)
+with `docker compose exec -T db psql -v ON_ERROR_STOP=1 -1 -U postgres -d postgres < 076_dasam_kanna_nasal.sql`, in
+one transaction; Supabase, frozen at cutover, still has BaniDB's text. Kosh `076_dasam_kanna_nasal.sql`, as in the
+repo (#316). 121 Dasam lines where BaniDB has ਾਂ after a vowel sign, read in the Hazur Sahib print and 39 of them in
+the 1912 print (`pipeline/sggs/nasal-corrections.ts`, evidence and decisions on #312); seven more wait on a
+tippi-or-bindi review. psql reported 121 lines matched, 63 new words inserted, 826 occurrences rebuilt, 659 word
+counts updated. Checked after through the API: all 121 lines and transliterations read as corrected; the 91 corrected
+spellings are words with a `search_fold` and a frequency above 0; 89 of the 91 misspellings deleted (ਕਿਨੋ and ਵਜ਼ਾ
+stay, used elsewhere); the only Dasam lines left with ਾਂ after a vowel sign are the seven held back (106630, 113536,
+118908, 118909, 126247, 126395, 129315). The 63 new words have no `ipa_display` until `npm run pronounce` runs.
+`bigrams` and `collocations` catch up on the next `pipeline/compute` run.
+
+**077_dasam_hi_nasal** — run 2026-10-28 on the self-hosted server, the same way as 076 (psql, one transaction).
+Kosh `077_dasam_hi_nasal.sql`, as in the repo (#326). Not the only 077: `077_gurdas_singh_vaar_source.sql` (#307, since renumbered 078)
+merged the same day under the same number. The two touch different objects, so the replay's order (dasam, then
+gurdas) gives the same schema whichever ran first. The last seven Dasam lines of #312, a nasal after ਹਿ (bindi in
+106630, 113536, 118908, 118909 and 129315; tippi in 126247 and 126395; `NASAL_HI` in
+`pipeline/sggs/nasal-corrections.ts`). psql reported 7 lines matched and 7 new words inserted. Checked after through
+the API: all 128 lines from 076 and 077 read as corrected, with their transliterations; the 7 new words have a
+`search_fold`, a frequency above 0 and, after `npm run pronounce`, an `ipa_display`; no public line in any corpus has
+ਾਂ after a vowel sign.
+
+**078_gurdas_singh_vaar_source** — run 2026-10-28 on the self-hosted server, about an hour after 077, with
+`docker compose exec -T db psql -v ON_ERROR_STOP=1 -1 -U postgres -d postgres` in one transaction, together with the
+vaar's line load and the five refreshes (`refresh_word_frequencies`, `refresh_word_corpus_stats`,
+`refresh_word_corpus_writer_stats`, `refresh_line_first_letters`, `refresh_health_stats`). Merged as #307 under the
+number 077, which #326 had also taken; renumbered 078 here, matching the server's order. The lines were built from
+Drive `1bK_ozg_3Fy_e4EytWhm65vwuFxLc5pn5` (`pipeline/gurdas-singh-vaar/`): 351 lines, 28 shabads, 2,238 tokens,
+1,049 distinct, 0 problems, as in the PR; the combined file was dry-run on the PGlite replay first (same counts,
+re-run a no-op). psql read back source 8 `gurdas_singh_vaar_2008`, `curator`, 351 lines, 0 public, 28 shabads,
+2,238 occurrences. The corpus is curator-only (`source_rights`), so the public API shows neither the source nor its
+lines. `npm run pronounce` and `npm run searchfold` were then run against the server for the new words (the live IPA
+check, us-001, failed on 105 words without `ipa_display` until they did). #328 recorded the same run as 077 before
+this renumbering.
+
+**079_mark_order** — run 2026-10-29 on the self-hosted server, the same way as 076 (psql, one transaction). Kosh
+`079_mark_order.sql`, as in the repo (#332, closing #310). Nasal marks BaniDB stores before the aunkar or dulainkar
+(ਨੰੂ for ਨੂੰ) put in Unicode order in every loaded line, by the rule the ingest now applies
+(`pipeline/sggs/mark-order.ts`): 17 lines, 13 Dasam and 4 Bhai Gurdas. And ਤੈ → ਤੈਂ in Dasam 130267 (`FOLLOW_UPS` in
+`pipeline/sggs/corrections.ts`), which both prints read. Checked after through the API: all 17 lines and their
+transliterations match the TypeScript rule; 130267 reads ਤੈਂ (`tai(n)`); no public line still has ੰ or ਂ before ੁ or
+ੂ; the 12 corrected spellings have a `search_fold` and a frequency above 0, and the old forms are gone; after
+`npm run pronounce`, no word lacks an `ipa_display`.
+
+**080_health_commentary_sggs** — run 2026-10-30 on the self-hosted server, the same way as 078 (psql, one
+transaction). Kosh `080_health_commentary_sggs.sql`, as in the repo (#339): `refresh_health_stats()` counts
+`lines_with_no_commentary` over Guru Granth Sahib lines only and adds `sggs_lines`, which `lib/health.ts` divides
+commentary coverage by. psql reported CREATE FUNCTION, REVOKE, GRANT and the closing `refresh_health_stats()`.
+Checked after on /api/health: totals recomputed 15:20 UTC; Guru Granth Sahib lines with zero commentary 28 (was
+112,229 across every corpus); coverage 82.9% (ss_padarth) to 99.6% (ssk_en), was 29-35%.
+
+**081_drop_lines_source_id**, **082_revoke_refresh_execute**, **083_drop_legacy_rpc_overloads** — run 2026-11-04 on
+the self-hosted server, the same way as 080 (psql, one transaction each), as in the repo (#352, #353, #355).
+psql reported ALTER TABLE (081); REVOKE, GRANT, REVOKE, GRANT (082); DROP FUNCTION ×3 and NOTIFY (083). 081 drops
+`lines.source_id`, the constant 'G' (#162). 082 leaves `refresh_word_frequencies()` and `refresh_word_corpus_stats()`
+to service_role only (#194). 083 drops the single-value `search_lines_regex`, `search_first_letters` and
+`search_lines_by_word_ids` overloads (gurmukhi-search#15) and reloads PostgREST's schema cache. Checked after through
+the search shell: First Letter ਸਗ (417), Contains ਸਤਿ (1,000+) and Pattern ਸਤ_ (10,032) answer, the word page loads,
+and /health is 200.
+
+**084_padarth_picks**, **085_padarth_save_pick** — run 2026-11-06 on the self-hosted server in one transaction, the
+same way as 080 (`docker compose exec -T db psql -v ON_ERROR_STOP=1 -1`), followed by `notify pgrst, 'reload schema'`.
+Kosh `084_padarth_picks.sql` as merged (#363) and `085_padarth_save_pick.sql` as in #367 (#23): the pad-arth builder's
+`padarth_picks`, `padarth_pick_refs` and `padarth_line_notes` (RLS on, no policies, no API-role grants),
+`padarth_positions_ok()`, the `updated_at` triggers, `padarth_relink_refs()` and `padarth_save_pick()` (both
+service_role only). psql reported CREATE FUNCTION ×4 and CREATE TABLE ×3, the two indexes, triggers, ALTER TABLE ×3,
+REVOKE and GRANT, and NOTIFY; the two DROP TRIGGER IF EXISTS notices were expected on a first run. Read back after:
+tables `padarth_line_notes, padarth_pick_refs, padarth_picks`; functions `padarth_positions_ok, padarth_relink_refs,
+padarth_save_pick`.
+
+**086_padarth_commentary** — run 2026-11-07 on the self-hosted server in one transaction, the same way as 084
+(`git show origin/main:… | docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -1`), followed by
+`notify pgrst, 'reload schema'`. Kosh `086_padarth_commentary.sql` as merged (#375, #23): `padarth_commentary` (an
+introduction or a question set before a line; RLS on, no policies, no API-role grants) and its `updated_at` trigger.
+psql reported CREATE TABLE, COMMENT, DROP TRIGGER (the IF EXISTS notice was expected on a first run), CREATE TRIGGER,
+ALTER TABLE, REVOKE ×2 and NOTIFY. Checked after through the API: the anon key gets `42501 permission denied for table
+padarth_commentary` (was `42P01 does not exist`).
+
+**087_shackle_collocations** — run 2026-11-07 on the self-hosted server through the Apply migration workflow (run 5,
+`selfhost/scripts/migrate.sh` from main at c66fd53: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`087_shackle_collocations.sql` as merged (#381, #163): `dict_collocations` (Shackle's glossed phrases; RLS on, no policies,
+no API-role grants) and a `collocation` ref kind for pad-arth picks, with `padarth_save_pick()` and `padarth_relink_refs()`
+extended to it. psql reported CREATE TABLE, COMMENT, CREATE INDEX, ALTER TABLE, REVOKE ×2, ALTER TABLE ×6 (the
+`padarth_pick_refs_collocation_check` IF EXISTS notice was expected on a first run), CREATE INDEX, CREATE FUNCTION ×2
+with their REVOKE and GRANT, and NOTIFY. Loaded after with `npm run ingest:shackle:collocations`: 1,112 phrases (179
+compounds, 933 from usage notes), 687 head words found.
+
+**088_padarth_compound_match** — run 2026-11-07 on the self-hosted server through the Apply migration workflow (run 6,
+`selfhost/scripts/migrate.sh` from main at 9f33d03: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`088_padarth_compound_match.sql` as merged (#385, #179 item 4): `padarth_gloss_occurrences.match` also allows
+`'compound'`. psql reported ALTER TABLE ×2 and NOTIFY. Followed by `npm run ingest:padarth:glosses`: 124,809 glosses
+(124,593 entries, 216 notes), 137,872 links (was 136,989 at #179's first ingest), 24,779 case-evidence rows; entries linked
+92.0% (was 91.6%), 102 through a Shackle paradigm; 0 saved pick refs unlinked.
+
+**089_dict_entries** — run 2026-11-10 on the self-hosted server through the Apply migration workflow (run 7,
+`selfhost/scripts/migrate.sh` from main at 2b86472: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`089_dict_entries.sql` as merged (#403, #249 Phase 0): `dict_entries` (the raw entry layer, RLS by `source_rights`) and
+`dict_entry_links` (unreviewed links curator-only), with the `dict_entries_guard_ref` trigger and `link_dict_entries()`.
+psql reported CREATE TABLE ×2, CREATE INDEX ×6, CREATE FUNCTION ×2, CREATE TRIGGER, ALTER TABLE ×2, CREATE POLICY ×2,
+GRANT, REVOKE and NOTIFY (the DROP … IF EXISTS notices were expected on a first run). No entries loaded yet.
+
+**090_cologne_mw_source** — run 2026-11-10 on the self-hosted server through the Apply migration workflow (run 8,
+`selfhost/scripts/migrate.sh` from main at 8aa6908: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`090_cologne_mw_source.sql` as merged (#407, #249 Phase 1, #273): registers `cologne_mw` (Monier-Williams 1899, Cologne
+csl-orig) in `dict_sources`, and in `source_rights` as curator-only, `open`, CC BY-SA 4.0. psql reported INSERT 0 1 ×2 and
+NOTIFY. Entries not loaded yet (`npm run load:cologne -- --dict=mw`; csl-orig 776f756 gives n = 286,525, checksum
+cfc7fdd338052a34145e864edcd541ea).
+
+**cologne_mw entries** — loaded 2026-11-10 on the self-hosted server (data only, no migration): `npm run load:cologne --
+--dict=mw` from main at 2a90073 against csl-orig 776f756, the 290 statements piped to the db container's psql over SSH
+(#249 Phase 1, #407). `verify.sql` returned n = 286,525, checksum cfc7fdd338052a34145e864edcd541ea, as expected.
+`link_dict_entries('cologne_mw')` proposed 65,041 links, all unreviewed (curator-only). The source stays curator-only
+(CC BY-SA 4.0, #273).
+
+**091_cologne_sources** — run 2026-11-10 on the self-hosted server through the Apply migration workflow (run 9,
+`selfhost/scripts/migrate.sh` from main at 4134e9e: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`091_cologne_sources.sql` as merged (#410, #249 Phase 1, #273): registers the other 13 Cologne csl-orig dictionaries in
+`dict_sources` and `source_rights`, all curator-only, CC BY-SA 4.0; `cologne_ap` and `cologne_bhs` rights pending, the
+rest open. psql reported INSERT 0 13 ×2 and NOTIFY. Entries not loaded yet.
+
+**sikhri + 13 Cologne dictionaries, entries** — loaded 2026-11-10 on the self-hosted server (data only, no migration)
+with `selfhost/scripts/load-entries.sh` from main at 86ebd1f (#412), which checked each source's n and checksum against
+its `expected.txt` and reported all OK (#249 Phases 0-1). Cologne from csl-orig 776f756; each expected.txt was also
+matched against an independent run of the loader in a clean checkout.
+
+| Code | n | checksum |
+|---|---|---|
+| sikhri (Oct 22 crawl, 3,269 EN + 5,213 PA lines; 5,273 links proposed) | 6,569 | 0f34690573e60dfa802a5b942d16f5bc |
+| cologne_mw72 | 55,390 | 8586ccb9b0a03081bd60d06036fd8b31 |
+| cologne_ap90 | 34,882 | 36527279ee8b908235317fca987910a5 |
+| cologne_ap | 90,856 | a211f171392a23acbb3ce0dc136ada6d |
+| cologne_md | 20,749 | a0f501b7b5a388330b599fc4182ae14a |
+| cologne_ben | 25,062 | 5e028c64129f76e7359930f1829cdc38 |
+| cologne_cae | 40,069 | 6ab15b01df009fad9ea302ffcb2efd9a |
+| cologne_vei | 3,834 | 059b2f924977c1c679fe00dc29b458d4 |
+| cologne_pwg | 123,366 | b0ddaef0efad5f8cf8f31ae624b875cc |
+| cologne_gra | 12,785 | d9981b8f2bd3371fda3f46c6de9513b3 |
+| cologne_vcp | 50,135 | 78a368fdbc8c028212e3fbad1a25f321 |
+| cologne_skd | 42,531 | b1b779fff8a257cdc4ad9f3695d73259 |
+| cologne_shs | 47,326 | 77d22baa0257acd9e8c69d1434be8465 |
+| cologne_bhs | 17,839 | db0ef34174838527d522d0af379ab422 |
+
+All links are unreviewed (curator-only); all sources remain curator-only (SikhRI pending permission; Cologne CC BY-SA
+4.0, #273). With MW 1899 above, dict_entries holds 15 sources, 857,918 entries.
+
+**092_dict_loose_links** — run 2026-11-11 on the self-hosted server through the Apply migration workflow (run 10,
+`selfhost/scripts/migrate.sh` from main at cbdc496: one transaction, ~5 min, then `notify pgrst, 'reload schema'`). Kosh
+`092_dict_loose_links.sql` as merged (#416, #249): `match_method` gains loose/stem; `dict_loose_key`, `dict_stem_key` and
+their three expression indexes; `link_dict_entries` with the two new tiers. psql reported ALTER TABLE ×2, CREATE FUNCTION
+×3, CREATE INDEX ×3, then `link_dict_entries()` = 844,854 links added across all loaded sources (all unreviewed,
+curator-only), and NOTIFY. A replay on the 14 Cologne dictionaries had predicted loose 733,203 + stem 72,457.
+
+**mk_* catch-up from Supabase** — run 2026-11-11 on the self-hosted server (data only, no migration). `compare.sh`
+against Supabase found every table here equal or ahead except the Mahan Kosh collation tables: runs 51-55 (2026-10-28,
+after the 10-27 restore) with their 28 alignments and 28 discrepancies existed only on Supabase. They were exported from
+Supabase as one transaction (`json_populate_recordset`, `on conflict (id) do nothing`, sequences moved past the max ids)
+and piped to the db container's psql: INSERT 0 5, INSERT 0 28, INSERT 0 28, COMMIT. mk_runs / mk_alignments /
+mk_discrepancies now 54 / 398 / 401, as on Supabase. Supabase holds nothing the server lacks; it can be paused.
+
+**093_scan_texts** — run 2026-11-21 on the self-hosted server through the Apply migration workflow (run 44921663319,
+`selfhost/scripts/migrate.sh` from main at c62352d: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`093_scan_texts.sql` as merged (#427): the `scan_text_layer` source_rights row (curator); `scan_texts`, `scan_pages`,
+`scan_lines`, `scan_units`, `scan_unit_lines` with RLS on and all grants revoked from anon/authenticated; two indexes.
+psql reported INSERT 0 1, CREATE TABLE ×5, CREATE INDEX ×2, ALTER TABLE ×5, REVOKE, NOTIFY.
+
+**094_line_refs** — run 2026-12-01 on the self-hosted server through the Apply migration workflow (run 46701471990,
+`selfhost/scripts/migrate.sh` from main at 44ed76b: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`094_line_refs.sql` as merged (#430): the `line_refs` registry (RLS on, no API access); `lines.ref`, `lines.seq`,
+`lines.external_refs`; the unique index on `ref` and the triggers that issue, retire and protect refs. psql reported
+UPDATE 176663 (every line given a ref) and ran to NOTIFY. Checked afterwards through the anon API: no public line
+without a ref, none badly shaped, `line_refs` refused. The latest nightly backup before it was 2026-12-01 03:30 UTC.
+
+**095_kosh_dimensions** — run 2026-12-04 on the self-hosted server through the Apply migration workflow (run 47258553558,
+`selfhost/scripts/migrate.sh` from main at 5537cec: one transaction, then `notify pgrst, 'reload schema'`). Kosh
+`095_kosh_dimensions.sql` as merged (#433, ADR 001): `sources.standing` (backfilled, then NOT NULL with its value and
+tier checks) and the `sources_keep_standing` trigger; `language_varieties` (16 rows), `language_variety_claims` and
+`date_claims` (empty, RLS public read by source visibility); `etymology.lookup_basis`, with the Mahan Kosh pipeline's
+`rule_derived` rows attributed to `mahan_kosh`; `paradigm_classes` (empty) and `lexemes.paradigm_class`. psql reported
+UPDATE 7 (every source given a standing, so none was left null), INSERT 0 16, UPDATE 2431 (lookup_basis), UPDATE 7620
+(source_code) and ran to NOTIFY.
+
+**096_work_language_varieties** — run 2026-12-04 on the self-hosted server through the Apply migration workflow (run
+47277289390, `selfhost/scripts/migrate.sh` from main at 935a65f: one transaction, then `notify pgrst, 'reload schema'`).
+Kosh `096_work_language_varieties.sql` as merged (#437): the curator's work-level language-variety claims for the seven
+corpora, then the Dasam shabad-level claims (Chaṇḍī dī Vār 7738–7740 Old Panjabi; Zafarnāmah 12797 and the Hikayats
+12798–12808 Persian). psql reported INSERT 0 12, DO and NOTIFY. The DO block raised no notice, so it took the loaded path
+(all 15 named shabads present) rather than skipping, and it raised no exception, so the 15 shabad claims went in.
+
+**097_knowledge_graph** — run 2026-12-05 on the self-hosted server through the Apply migration workflow (run
+47535747156, `selfhost/scripts/migrate.sh` from main at 6883b64: one transaction, then `notify pgrst, 'reload schema'`).
+Kosh `097_knowledge_graph.sql` as merged (#439): the `knowledge_graph` source_rights row (curator); `kg_concept_types`
+(16 rows), `kg_concepts`, `kg_concept_labels`, `kg_lexeme_concepts`, `kg_sources`, `kg_passages`, `kg_passage_history`
+(with its trigger), `kg_anchors`, `kg_mentions`, `kg_claims`, `kg_relations`, `kg_claim_links`,
+`kg_divergence_judgements`; the `kg_claim_link_date_conflicts` view; `kg_concepts_for_word`, `kg_concept_definitions`,
+`kg_concept_neighbours`. RLS on and all grants revoked from anon/authenticated. psql reported INSERT 0 1, CREATE TABLE
+×13, INSERT 0 16, CREATE INDEX ×12, CREATE FUNCTION ×4, DROP TRIGGER, CREATE TRIGGER, CREATE VIEW, ALTER TABLE ×13,
+REVOKE ×4, GRANT, NOTIFY.
+
+**098_word_graph** — run 2026-12-05 the same way (run 47535959479, main at 6883b64). Kosh `098_word_graph.sql` as merged
+(#439): `kg_word_relations`; `kg_concept_words`, `kg_word_neighbours`, `kg_tag_mentions`. psql reported CREATE TABLE,
+CREATE INDEX, CREATE FUNCTION ×3, ALTER TABLE, REVOKE ×3, GRANT, NOTIFY.
+
+**099_seed_concepts** — run 2026-12-05 the same way (run 47535992016, main at 6883b64). Kosh `099_seed_concepts.sql` as
+merged (#439): 47 starter concepts (ai_draft, unreviewed) with 47 English labels; 102 links to the listed spellings found
+in `words`; 285 links to the Mahan Kosh definitions of those spellings (rule_derived); 14 relations. psql reported
+INSERT 0 47 ×3 (seed, concepts, labels), SELECT 102, INSERT 0 102, INSERT 0 285, INSERT 0 14, NOTIFY. Checked afterwards
+through the anon API: `kg_concepts`, `kg_passages`, `kg_word_relations` and `rpc/kg_word_neighbours` all refused
+(permission denied), as intended for curator-only data.
+
+**104_suraj_prakash_source** — run 2026-12-22 on the self-hosted server through the Apply migration workflow (run
+51173322195, `selfhost/scripts/migrate.sh` from main at 1f5c4b8). Kosh `104_suraj_prakash_source.sql` as merged (#487):
+the `suraj_prakash_rara` source (id 9; curator, pending) and its 1,281 shabads, one per aṇshū (940001–941281). psql
+reported INSERT 0 1 ×2, setval 9, INSERT 0 1281, NOTIFY. The corpus was then loaded with `npm run load:suraj-prakash`
+(#488): 244,111 lines, 59,196 distinct words, 1,336,325 occurrences, all five refreshes ok, then `pronounce` and
+`searchfold` over 124,978 words. Checked after through the anon API: the source, its lines and its shabads all return no
+rows; `/api/health` still counts 172,604 lines and 1,113,816 occurrences.
+
+**100_tag_mentions_faster** — run 2026-12-05 on the self-hosted server through the Apply migration workflow (run
+47538262384, main at afbf06d). Kosh `100_tag_mentions_faster.sql`: `kg_tag_mentions` rewritten. psql reported CREATE
+FUNCTION, REVOKE, GRANT, NOTIFY. Recorded late (2026-12-22) from the run log.
+
+**103_dict_search** — run 2026-12-14 the same way (run 49414124762, main at 133d311). Kosh `103_dict_search.sql`. psql
+reported CREATE FUNCTION ×5, REVOKE, GRANT, NOTIFY. Recorded late (2026-12-22) from the run log.
+
+**104_suraj_prakash_source** — run 2026-12-22 the same way (run 51173322195, main at 1f5c4b8). Kosh
+`104_suraj_prakash_source.sql` as merged (#487): the `suraj_prakash_rara` source (curator-only), its sequence pinned at 9,
+and 1,281 aṇshū shabads. psql reported INSERT 0 1 ×2, setval 9, INSERT 0 1281, NOTIFY. Recorded late (2026-12-22) from
+the run log.
+
+**101_kg_people_places_time** — run 2026-12-22 the same way (run 51200868129, main at 33213c3, after #448 merged).
+Kosh `101_kg_people_places_time.sql` as merged (#447, with #448's web sources): curator and web sources,
+`kg_relation_types` (13 rows), `kg_places`, `kg_events`, `kg_unions`, `kg_union_members`, `kg_union_children`,
+`kg_union_merges`, `kg_event_participants`, `kg_event_places`, `kg_dates` with their triggers, the
+`kg_person_lifespans` view and the people functions. psql reported ALTER TABLE ×25, CREATE TABLE ×10, INSERT 0 13,
+CREATE INDEX ×8, CREATE FUNCTION ×19, CREATE TRIGGER, CREATE VIEW, REVOKE ×3, GRANT, NOTIFY; the NOTICEs were only
+"does not exist, skipping" on first creation.
+
+**102_kg_people_seed** — run 2026-12-22 the same way (run 51200970941, main at 33213c3). Kosh `102_kg_people_seed.sql`
+as merged (#448): the reviewed people seed (22 people, their unions, events, dates, places and per-source claims,
+including web: sources). psql reported CREATE TABLE ×6, a run of INSERTs and UPDATEs (largest INSERT 0 26) and NOTIFY.
+
+**105_kg_extraction** — run 2026-12-22 the same way (run 51201080019, main at 33213c3). Kosh `105_kg_extraction.sql` as
+merged (#489): `kg_extraction_runs`, the `kg_flags` domain, run_id and flags on concepts and claim tables, the `group`
+concept type, people/animal/group participants, the `stay` event type and event-place manner, five relation types,
+`kg_label_claims`, `kg_passage_narratives` with `kg_narrative_rank`, `kg_event_order`, dates on relations, and
+`kg_rollback_run`. psql reported DO ×3, ALTER TABLE ×14, INSERT 0 1, INSERT 0 5, CREATE TABLE ×4, CREATE INDEX ×7,
+CREATE FUNCTION ×7, DROP TRIGGER ×3, CREATE TRIGGER ×3, REVOKE ×3, GRANT, NOTIFY.
+
+**106_kg_bundle_load** — run 2026-12-23 the same way (run 51382290054, main at f93be94). Kosh `106_kg_bundle_load.sql` as
+merged (#492): `kg_event_places.role` (at/from/to/via), the `in_charge_of` relation type, `kg_bundle_concept`,
+`kg_bundle_relation_type`, `kg_load_bundle(header, claims)`, and `kg_rollback_run` updated to clear label claims and
+empty unions. psql reported ALTER TABLE ×5, CREATE FUNCTION ×4, DO, GRANT, INSERT 0 1, NOTIFY, REVOKE.
+
+**107_kg_merge_and_names** — run 2026-12-24 the same way (run 51507964025, main at 6669002). Kosh `107_kg_merge_and_names.sql`
+as merged (#494): `kg_concept_redirects`, `kg_merge_concept`, `kg_set_place_coords`, `kg_bundle_concept` following
+redirects, `kg_load_bundle` filing "renamed" names as alternate names, `kg_people_graph` falling back to English names;
+merged bhai-jetha → jetha and kavi-/mahakavi-santokh-singh → santokh-singh; refiled "ਜਾਨ ਭਾਈ" as an alternate name.
+psql reported CREATE TABLE, ALTER TABLE, CREATE FUNCTION ×5, DO, UPDATE 2, DELETE 0, REVOKE, GRANT, NOTIFY.
+
+**108_kg_fold_unions** — run 2026-12-24 the same way (run 51637654479). Kosh `108_kg_fold_unions.sql` as merged (#497):
+`kg_union_live`, `kg_fold_union`, `kg_load_bundle` folding kin claims into existing unions, `uncertain` place precision;
+merged gurditta, viro and mata-marwahi into the seed people and folded unions; cleared six first-draft coordinates.
+psql reported ALTER TABLE ×2, CREATE FUNCTION ×3, DO, DELETE 6, REVOKE, GRANT, NOTIFY.
+
+**109_kg_place_kinds** — run 2026-12-24 the same way (run 51637718903). Kosh `109_kg_place_kinds.sql` as merged (#498):
+`kg_places.kind` and `within`, `kg_set_place_coords` and `kg_people_graph` updated; merged gurdwara-buddha into
+buddha-jis-spot. psql reported ALTER TABLE ×4, CREATE FUNCTION ×2, DO, REVOKE, GRANT, NOTIFY. The claims load after
+it (run 51637796223) filled 69 places from pipeline/graph/places.json.
+
+**110_kg_text_sources** — run 2026-12-24 the same way (run 51678917637). Kosh `110_kg_text_sources.sql` as merged (#501):
+`kg_sources` accepts kind `text` and `text:` ids. psql reported ALTER TABLE ×4, NOTIFY. The claims load after it
+(run 51679769972) loaded the eight Suraj Prakash passage files (R7.25–28, verse and Vir Singh) and sp-pilot-001.

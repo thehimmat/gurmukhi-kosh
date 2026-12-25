@@ -24,8 +24,8 @@ const privateLines: LoadLine[] = [
 
 async function seed(db: PGlite) {
   await db.exec(`
-    insert into sources (code, name, version, description, slug, kind, tier, rank)
-    values ('${PRIVATE}', 'Private test source', 'v1', 'test', 'test-private', 'poetry', 'historical', 90);
+    insert into sources (code, name, version, description, slug, kind, tier, standing, rank)
+    values ('${PRIVATE}', 'Private test source', 'v1', 'test', 'test-private', 'poetry', 'historical', 'sikh_literature', 90);
     insert into source_rights (code, visibility, rights_status) values ('${PRIVATE}', 'curator', 'pending');
     insert into shabads (id, writer_id, writer_english, ang_start, source_fk) values
       (${SGGS_SHABAD}, 1, 'Guru Nanak Dev Ji', 1, (select id from sources where code = 'sggs_banidb_v2')),
@@ -103,14 +103,12 @@ describe("070: private corpora are hidden from the API roles", () => {
     });
   });
 
-  it("leaves it out of the fuzzy, number and legacy single-value searches too", async () => {
+  it("leaves it out of the fuzzy and number searches too", async () => {
     await anon(async () => {
       expect(await col("select count_lines_fuzzy('ਗੁਪਤੁ', 1)::int as v")).toEqual([0]);
       expect(await col("select gurmukhi as v from search_first_letters_fuzzy(array['ਸ','ਗ','ਬ'], 1)")).toEqual([]);
       expect(await col("select gurmukhi as v from search_number_lines(1)")).toEqual([]);
       expect(await col("select count(*)::int as v from count_number_roles(1) where line_count > 0")).toEqual([0]);
-      expect(await col("select gurmukhi as v from search_lines_regex('ਗੁਪਤੁ', null::text, null::text)")).toEqual([]);
-      expect(await col("select gurmukhi as v from search_first_letters(array['ਸ','ਗ','ਬ'], null::text, null::text)")).toEqual([]);
     });
   });
 
@@ -202,8 +200,10 @@ describe("070: publishing a corpus", () => {
       { code: "chandi_charitar_2_dg", visibility: "curator" },
       { code: "sarbloh_budha_dal", visibility: "public" },
       { code: "bhai_gurdas_banidb_v2", visibility: "public" },
+      { code: "gurdas_singh_vaar_2008", visibility: "curator" },
       { code: "nand_lal_ghazals", visibility: "public" },
       { code: "gur_sobha_iss", visibility: "curator" },
+      { code: "suraj_prakash_rara", visibility: "curator" },
     ]);
   });
 

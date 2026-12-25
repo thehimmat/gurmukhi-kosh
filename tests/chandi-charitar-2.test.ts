@@ -100,6 +100,7 @@ describe("toLines", () => {
       label(10, "ਰਸਾਲਵ ਛੰਦ"),
       text(10, "ਤਬੈ ਦੇਵ ਧਾਏ। ਸਭੋ ਸੀਸ ਨਿਆਏ। 7।"),
     ]);
+    expect(CHANDI_2_SHABAD_BASE).toBe(950000);
     expect(lines[0].shabad_id).toBe(CHANDI_2_SHABAD_BASE + 1);
     const byLabel = (g: string) => lines.find((l) => l.gurmukhi === g)!.shabad_id;
     expect(byLabel("ਰਸਾਵਲ ਛੰਦ ॥")).toBe(CHANDI_2_SHABAD_BASE + 2);

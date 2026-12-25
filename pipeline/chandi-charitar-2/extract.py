@@ -3,7 +3,7 @@
 
   python3 pipeline/chandi-charitar-2/extract.py <Chandi_Charitar_Part_2.pdf> <out.jsonl>
 
-The PDF is "Chandi_Charitar_Part_2.pdf" (Google Drive id 1Viw3It4-7al6fbN9W75J9KGzFPKW-9us): 27
+The PDF is "Chandi_Charitar_Part_2.pdf": 27
 pages cut from a Punjabi-translated Sri Dasam Granth (printed pp. 131-157, Acrobat Distiller 3.0).
 Each PDF page holds two printed pages side by side: the verse on the left, its Punjabi translation
 on the right. Its four embedded fonts are unnamed (MSTT31c5cb, …) and keyed like Joy, with ੇ on è

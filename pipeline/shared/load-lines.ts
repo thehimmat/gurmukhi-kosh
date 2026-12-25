@@ -6,6 +6,9 @@
  * an upsert that ignores rows already there. The source row and its `shabads` rows must exist
  * first (a migration adds them).
  *
+ * A stopped load can be run again: lines already stored are not sent. A write the database cancels
+ * for running past statement_timeout is retried after a pause, in smaller batches.
+ *
  * Afterwards run refresh_word_frequencies, refresh_word_corpus_stats,
  * refresh_word_corpus_writer_stats and refresh_line_first_letters, as pipeline/sggs/ingest.ts does.
  */
@@ -33,36 +36,82 @@ export type LoadDb = { from(table: string): Query };
 const WRITE = 500;
 const IN_LIST = 100;
 
+// After a timeout the batch halves, down to MIN_WRITE; MAX_TIMEOUTS in a row without a write getting
+// through means waiting isn't helping. GROW_AFTER clean writes double it again.
+const MIN_WRITE = 25;
+const MAX_TIMEOUTS = 10;
+const GROW_AFTER = 20;
+const MAX_WAIT_MS = 30_000;
+const isTimeout = (message: string) => /statement timeout/i.test(message);
+
+export type LoadOptions = { log?: (message: string) => void; wait?: (ms: number) => Promise<void> };
+
+async function writeAll(
+  db: LoadDb,
+  table: string,
+  label: string,
+  rows: object[],
+  onConflict: string,
+  { log = console.log, wait = (ms) => new Promise<void>((done) => setTimeout(done, ms)) }: LoadOptions,
+): Promise<void> {
+  let size = WRITE;
+  let timeouts = 0;
+  let clean = 0;
+  let reported = 0;
+  for (let at = 0; at < rows.length; ) {
+    const batch = rows.slice(at, at + size);
+    const { error } = await db.from(table).upsert(batch, { onConflict, ignoreDuplicates: true });
+    if (!error) {
+      at += batch.length;
+      timeouts = 0;
+      clean += 1;
+      if (clean % GROW_AFTER === 0) size = Math.min(WRITE, size * 2);
+      if (at - reported >= 20_000 || (at === rows.length && at > WRITE)) {
+        log(`${table}: ${at}/${rows.length}`);
+        reported = at;
+      }
+      continue;
+    }
+    timeouts += 1;
+    clean = 0;
+    if (!isTimeout(error.message) || timeouts >= MAX_TIMEOUTS) {
+      throw new Error(`${label} upsert: ${error.message} (${at} of ${rows.length} written)`);
+    }
+    size = Math.max(MIN_WRITE, Math.floor(size / 2));
+    const ms = Math.min(MAX_WAIT_MS, 1000 * 2 ** timeouts);
+    log(`${table}: timed out at ${at}/${rows.length}; retrying in ${ms / 1000}s, ${size} rows at a time`);
+    await wait(ms);
+  }
+}
+
 export async function loadLines(
   db: LoadDb,
   sourceCode: string,
   lines: LoadLine[],
   wordText: (line: string) => string = (line) => line,
+  options: LoadOptions = {},
 ): Promise<{ lines: number; words: number; occurrences: number }> {
   const { data: source, error: sourceErr } = await db.from("sources").select("id").eq("code", sourceCode).single();
   if (sourceErr || !source) throw new Error(`source ${sourceCode} is not registered: ${sourceErr?.message ?? "no row"}`);
   const sourceFk = source.id as number;
 
-  for (const batch of chunk(lines, WRITE)) {
-    const rows = batch.map((l) => ({
+  const storedLines = () =>
+    fetchAllRows<{ id: number; verse_id: number }>("lines", () =>
+      db.from("lines").select("id, verse_id").eq("source_fk", sourceFk).order("id", { ascending: true }),
+    );
+  const stored = new Set((await storedLines()).map((l) => l.verse_id));
+  const missing = lines
+    .filter((l) => !stored.has(l.verse_id))
+    .map((l) => ({
       source_fk: sourceFk, verse_id: l.verse_id, shabad_id: l.shabad_id, ang: l.ang, line_no: l.line_no, gurmukhi: l.gurmukhi,
     }));
-    const { error } = await db.from("lines").upsert(rows, { onConflict: "source_fk,verse_id", ignoreDuplicates: true });
-    if (error) throw new Error(`line upsert: ${error.message}`);
-  }
-  const lineRows = await fetchAllRows<{ id: number; verse_id: number }>("lines", () =>
-    db.from("lines").select("id, verse_id").eq("source_fk", sourceFk).order("id", { ascending: true }),
-  );
+  await writeAll(db, "lines", "line", missing, "source_fk,verse_id", options);
+  const lineRows = await storedLines();
   const lineId = new Map(lineRows.map((l) => [l.verse_id, l.id]));
 
   const tokensOf = new Map(lines.map((l) => [l.verse_id, tokenize(wordText(l.gurmukhi))]));
   const distinct = [...new Set([...tokensOf.values()].flat())];
-  for (const batch of chunk(distinct, WRITE)) {
-    const { error } = await db
-      .from("words")
-      .upsert(batch.map((g) => ({ gurmukhi: g, frequency: 0 })), { onConflict: "gurmukhi", ignoreDuplicates: true });
-    if (error) throw new Error(`word upsert: ${error.message}`);
-  }
+  await writeAll(db, "words", "word", distinct.map((g) => ({ gurmukhi: g, frequency: 0 })), "gurmukhi", options);
   const wordId = new Map<string, number>();
   for (const batch of chunk(distinct, IN_LIST)) {
     const rows = await fetchAllRows<{ id: number; gurmukhi: string }>("words", () =>
@@ -79,12 +128,7 @@ export async function loadLines(
       return { word_id: word, line_id: line, position };
     }),
   );
-  for (const batch of chunk(occurrences, WRITE)) {
-    const { error } = await db
-      .from("word_occurrences")
-      .upsert(batch, { onConflict: "word_id,line_id,position", ignoreDuplicates: true });
-    if (error) throw new Error(`occurrence upsert: ${error.message}`);
-  }
+  await writeAll(db, "word_occurrences", "occurrence", occurrences, "word_id,line_id,position", options);
 
   return { lines: lines.length, words: distinct.length, occurrences: occurrences.length };
 }

@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 
 const KOSH = "supabase/migrations";
 const SEARCH = "supabase/migrations-imported/gurmukhi-search";
@@ -38,6 +39,12 @@ const BEFORE: Record<string, string[]> = {
     `${SEARCH}/007_single_value_rpc_compat.sql`,
   ],
   "058_line_vishraam.sql": [`${DASHBOARD}/2026-10-16_drop_superseded_first_letters_indexes.sql`],
+  // Mahan Kosh collation staging (#253): applied 2026-10-19 between 064 and 065, never in a repo.
+  "065_data_driven_sources.sql": [
+    `${UNFILED}/20261019150700_mk_collation_review_tables.sql`,
+    `${UNFILED}/20261019150740_mk_pa_entries_and_ingest_rpc.sql`,
+    `${UNFILED}/20261019150837_mk_revoke_ingest_rpc.sql`,
+  ],
 };
 
 /** Every migration file, repo-relative, in the order the server applied them. */
@@ -50,7 +57,8 @@ const BOOTSTRAP = "tests/db/supabase-bootstrap.sql";
 // Seeded right after 001, where production's add_sources_table seeded it.
 const AFTER_001 = "tests/db/sggs-source.sql";
 
-const allFiles = () =>
+/** Every file a fresh database runs, bootstrap and seeds included, in order. */
+export const allFiles = () =>
   [BOOTSTRAP, ...replayOrder().flatMap((f) => (f.endsWith("/001_schema.sql") ? [f, AFTER_001] : [f]))];
 
 // The index of the file named `migration` (e.g. "065_data_driven_sources.sql").
@@ -65,13 +73,13 @@ async function run(db: PGlite, files: string[]): Promise<void> {
     try {
       await db.exec(readFileSync(file, "utf8"));
     } catch (e) {
-      throw new Error(`replaying ${file}: ${(e as Error).message}`);
+      throw new Error(`replaying ${file}: ${(e as Error).message}`, { cause: e });
     }
   }
 }
 
 async function migrate(before?: string): Promise<PGlite> {
-  const db = await PGlite.create({ extensions: { pg_trgm } });
+  const db = await PGlite.create({ extensions: { pg_trgm, pgcrypto } });
   const files = allFiles();
   await run(db, before ? files.slice(0, indexOf(before)) : files);
   return db;

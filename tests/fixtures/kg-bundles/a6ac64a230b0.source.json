@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "source_id": "katha:a6ac64a230b0",
+ "kind": "katha",
+ "speaker": "jvala_singh",
+ "work": "Suraj_Podcast",
+ "title": "Episode 3 - Bidhi Chand Stealing Horses continued",
+ "raw_title": "Episode 3 - Bidhi Chand Stealing Horses continued",
+ "date": null,
+ "date_basis": null,
+ "school": null,
+ "language": "en",
+ "tier": "commentary",
+ "rights": "curator-only",
+ "raw": {
+  "url": "https://feeds.soundcloud.com/stream/772607176-surajpodcast-episode-3-bidhi-chand-stealing-horses-part-2.mp3",
+  "bytes": 7213230,
+  "duration_ms": 300192,
+  "audio_hash": "0ac1fadbfb10f9fa"
+ },
+ "pipeline": {
+  "asr_model": "mlx-community/whisper-large-v3-mlx-4bit",
+  "asr_version": null,
+  "asr_produced_at": "2026-11-28T22:37:20.962800Z",
+  "cleanup_model": null,
+  "cleanup_kind": "en-cleanup",
+  "builder_version": 1,
+  "canon": null
+ }
+}

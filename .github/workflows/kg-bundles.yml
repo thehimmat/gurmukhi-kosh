@@ -1,0 +1,61 @@
+# Every 3 hours, and on demand: load the claims bundles kg-extract has committed since the last load
+# (runs/<run id>/*.bundle.jsonl), then fill coordinates for new places (pipeline/graph/places.json).
+# The extraction task commits a run every 3 hours, so new episodes show in the people views within
+# an hour or so instead of waiting for the nightly Graph refresh. Loading a bundle again writes
+# nothing new, so loading every run each time is cheap and safe.
+#
+# Written texts (the Suraj Prakash verse and commentary, kg-extract sources/) are loaded first.
+# The recordings' passages must already be in the graph; the nightly Graph refresh loads every katha
+# transcript's passages, so a transcribed episode's bundle always has them. Same secrets as that
+# workflow: GRAPH_SOURCES_TOKEN (read access to thehimmat/kg-extract) and KOSH_SERVICE_ROLE_KEY.
+name: Load extracted claims
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "58 2-23/3 * * *" # 21 minutes after each extraction run in Portland winter time (an hour later in summer)
+
+concurrency:
+  group: graph-refresh
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the secrets are set
+        env:
+          TOKEN: ${{ secrets.GRAPH_SOURCES_TOKEN }}
+          KEY: ${{ secrets.KOSH_SERVICE_ROLE_KEY }}
+        run: |
+          [ -n "$TOKEN" ] && [ -n "$KEY" ] || { echo "::error::Add GRAPH_SOURCES_TOKEN and KOSH_SERVICE_ROLE_KEY"; exit 1; }
+
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: thehimmat/kg-extract
+          token: ${{ secrets.GRAPH_SOURCES_TOKEN }}
+          path: sources/kg-extract
+          sparse-checkout: |
+            runs
+            sources
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Load written texts the claims cite
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://141-148-39-45.sslip.io
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.KOSH_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -d sources/kg-extract/sources ]; then npm run load:graph -- sources/kg-extract/sources/*/; else echo "no written texts yet"; fi
+
+      - name: Load extracted claims
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://141-148-39-45.sslip.io
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.KOSH_SERVICE_ROLE_KEY }}
+        run: npm run load:kg-bundles -- sources/kg-extract/runs/*/

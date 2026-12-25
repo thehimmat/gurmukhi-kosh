@@ -37,6 +37,7 @@ yarn-error.log*
 pipeline/mahan-kosh/output/
 pipeline/etymology/output/
 pipeline/sikhri/output/
+pipeline/cologne/output/
 pipeline/manual/data/*.jsonl
 
 # vercel
@@ -56,3 +57,17 @@ __pycache__/
 
 # scan texts (editions, OCR output): copyright varies, kept out of git
 pipeline/scans/data/
+
+# Self-hosted stack: backups and the passphrase that encrypts them (selfhost/README.md)
+selfhost/backups/
+selfhost/backup.pass
+
+# The apps: Cloudflare Origin CA certificate and key (selfhost/README.md, "The apps")
+selfhost/certs/
+
+# Claude Code worktrees (a second checkout each)
+/.claude/worktrees/
+
+# Tests and fixtures that quote rights-pending sources (Darpan pad-arth, Gur Sobha ISS,
+# SikhRI, Shackle) live in the private repo thehimmat/gurmukhi-kosh-private, checked out here.
+/private/

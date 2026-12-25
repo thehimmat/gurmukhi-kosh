@@ -1,0 +1,3189 @@
+{
+ "graph": {
+  "events": [
+   {
+    "slug": "birth-guru-ram-das",
+    "label": "Birth of Guru Ram Das",
+    "place": "lahore",
+    "latest": 1591.6306,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1591.5444,
+    "solid_to": null,
+    "date_label": "Katak vadi 2, Samvat 1591",
+    "event_type": "birth",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-ram-das"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "birth-bhai-gurdas",
+    "label": "Birth of Bhai Gurdas",
+    "place": null,
+    "latest": 1611,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1606,
+    "solid_to": null,
+    "date_label": "c. Samvat 1608",
+    "event_type": "birth",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "bhai-gurdas"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "birth-guru-arjan-dev",
+    "label": "Birth of Guru Arjan Dev",
+    "place": "goindwal",
+    "latest": 1621.1444,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1620.0583,
+    "solid_to": null,
+    "date_label": "Vaisakh vadi 7, Samvat 1620",
+    "event_type": "birth",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-arjan-dev"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "founding-ramdaspur",
+    "label": "Founding of Ramdaspur (Amritsar)",
+    "place": "amritsar",
+    "latest": 1640,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1630,
+    "solid_to": null,
+    "date_label": "Samvat 1630s",
+    "event_type": "founding",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "founder",
+      "slug": "guru-ram-das"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "guruship-guru-ram-das",
+    "label": "Guruship of Guru Ram Das",
+    "place": null,
+    "latest": 1639,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1631,
+    "solid_to": 1638,
+    "date_label": "from Samvat 1631 to Samvat 1638",
+    "event_type": "guruship",
+    "solid_from": 1632,
+    "participants": [
+     {
+      "role": "guru",
+      "slug": "guru-ram-das"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "guruship-guru-arjan-dev",
+    "label": "Guruship of Guru Arjan Dev",
+    "place": null,
+    "latest": 1664,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1638,
+    "solid_to": 1663,
+    "date_label": "from Samvat 1638 to Samvat 1663",
+    "event_type": "guruship",
+    "solid_from": 1639,
+    "participants": [
+     {
+      "role": "guru",
+      "slug": "guru-arjan-dev"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "death-guru-ram-das",
+    "label": "Death of Guru Ram Das",
+    "place": "goindwal",
+    "latest": 1639.425,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1638.4222,
+    "solid_to": null,
+    "date_label": "Bhadon sudi 3, Samvat 1638",
+    "event_type": "death",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-ram-das"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "founding-kartarpur",
+    "label": "Founding of Kartarpur",
+    "place": "kartarpur",
+    "latest": 1660,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1650,
+    "solid_to": null,
+    "date_label": "Samvat 1650s",
+    "event_type": "founding",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "founder",
+      "slug": "guru-arjan-dev"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "birth-guru-hargobind",
+    "label": "Birth of Guru Hargobind",
+    "place": "guru-ki-wadali",
+    "latest": 1653.3083,
+    "sources": 2,
+    "disputed": true,
+    "earliest": 1652.2083,
+    "solid_to": null,
+    "date_label": "21 Harh, Samvat 1652; Harh vadi 1, Samvat 1652",
+    "event_type": "birth",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-hargobind"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "compilation-adi-granth",
+    "label": "Compilation of the Adi Granth",
+    "place": "amritsar",
+    "latest": 1662,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1661,
+    "solid_to": null,
+    "date_label": "Samvat 1661",
+    "event_type": "composition",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "compiler",
+      "slug": "guru-arjan-dev"
+     },
+     {
+      "role": "scribe",
+      "slug": "bhai-gurdas"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "guruship-guru-hargobind",
+    "label": "Guruship of Guru Hargobind",
+    "place": null,
+    "latest": 1702,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1663,
+    "solid_to": 1701,
+    "date_label": "from Samvat 1663 to Samvat 1701",
+    "event_type": "guruship",
+    "solid_from": 1664,
+    "participants": [
+     {
+      "role": "guru",
+      "slug": "guru-hargobind"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "death-guru-arjan-dev",
+    "label": "Martyrdom of Guru Arjan Dev",
+    "place": "lahore",
+    "latest": 1664.1778,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1663.175,
+    "solid_to": null,
+    "date_label": "Jeth sudi 4, Samvat 1663",
+    "event_type": "death",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-arjan-dev"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "detention-gwalior",
+    "label": "Detention at Gwalior Fort",
+    "place": "gwalior",
+    "latest": 1677,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1666,
+    "solid_to": null,
+    "date_label": "some time in Samvat 1666–1676",
+    "event_type": "imprisonment",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-hargobind"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "birth-baba-gurditta",
+    "label": "Birth of Baba Gurditta",
+    "place": null,
+    "latest": 1673,
+    "sources": 2,
+    "disputed": true,
+    "earliest": 1668,
+    "solid_to": 1670.625,
+    "date_label": "Katak sudi 15, Samvat 1670; c. Samvat 1670",
+    "event_type": "birth",
+    "solid_from": 1670.6222,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "baba-gurditta"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "birth-guru-tegh-bahadur",
+    "label": "Birth of Guru Tegh Bahadur",
+    "place": "amritsar",
+    "latest": 1679.1389,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1678.0528,
+    "solid_to": null,
+    "date_label": "Vaisakh vadi 5, Samvat 1678",
+    "event_type": "birth",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-tegh-bahadur"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "death-bhai-gurdas",
+    "label": "Death of Bhai Gurdas",
+    "place": null,
+    "latest": 1695,
+    "sources": 2,
+    "disputed": true,
+    "earliest": 1686.4278,
+    "solid_to": null,
+    "date_label": "Bhadon sudi 5, Samvat 1686; Samvat 1693 or 1694",
+    "event_type": "death",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "bhai-gurdas"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "birth-guru-har-rai",
+    "label": "Birth of Guru Har Rai",
+    "place": "kiratpur",
+    "latest": 1687.8722,
+    "sources": 3,
+    "disputed": true,
+    "earliest": 1686.8667,
+    "solid_to": 1687.8722,
+    "date_label": "Magh sudi 13, Samvat 1686; Magh sudi 13, Samvat 1687; Magh sudi 14, Samvat 1687",
+    "event_type": "birth",
+    "solid_from": 1686.8667,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-har-rai"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "battle-kartarpur",
+    "label": "Battle of Kartarpur",
+    "place": "kartarpur",
+    "latest": 1693,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1692,
+    "solid_to": null,
+    "date_label": "Samvat 1692",
+    "event_type": "battle",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "commander",
+      "slug": "guru-hargobind"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "death-baba-gurditta",
+    "label": "Death of Baba Gurditta",
+    "place": null,
+    "latest": 1698,
+    "sources": 2,
+    "disputed": true,
+    "earliest": 1693,
+    "solid_to": null,
+    "date_label": "Samvat 1694 or 1695; c. Samvat 1695",
+    "event_type": "death",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "baba-gurditta"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "guruship-guru-har-rai",
+    "label": "Guruship of Guru Har Rai",
+    "place": null,
+    "latest": 1719,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1701,
+    "solid_to": 1718,
+    "date_label": "from Samvat 1701 to Samvat 1718",
+    "event_type": "guruship",
+    "solid_from": 1702,
+    "participants": [
+     {
+      "role": "guru",
+      "slug": "guru-har-rai"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "death-guru-hargobind",
+    "label": "Death of Guru Hargobind",
+    "place": "kiratpur",
+    "latest": 1702.0139,
+    "sources": 1,
+    "disputed": false,
+    "earliest": 1701.0111,
+    "solid_to": null,
+    "date_label": "Chet sudi 5, Samvat 1701",
+    "event_type": "death",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-hargobind"
+     }
+    ],
+    "review_status": "unreviewed"
+   },
+   {
+    "slug": "death-guru-har-rai",
+    "label": "Death of Guru Har Rai",
+    "place": "kiratpur",
+    "latest": 1718.65,
+    "sources": 2,
+    "disputed": false,
+    "earliest": 1718.5639,
+    "solid_to": null,
+    "date_label": "Katak vadi 9, Samvat 1718",
+    "event_type": "death",
+    "solid_from": null,
+    "participants": [
+     {
+      "role": "subject",
+      "slug": "guru-har-rai"
+     }
+    ],
+    "review_status": "unreviewed"
+   }
+  ],
+  "people": [
+   {
+    "id": 69,
+    "slug": "ani-rai",
+    "label": "Ani Rai",
+    "translit": null,
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 68,
+    "slug": "atal-rai",
+    "label": "Atal Rai",
+    "translit": null,
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 47,
+    "slug": "baba-gurditta",
+    "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ",
+    "translit": "Bābā Gurdittā",
+    "birth_label": "Katak sudi 15, Samvat 1670; c. Samvat 1670",
+    "death_label": "Samvat 1694 or 1695; c. Samvat 1695",
+    "birth_latest": 1673,
+    "death_latest": 1698,
+    "review_status": "unreviewed",
+    "birth_earliest": 1668,
+    "death_earliest": 1693
+   },
+   {
+    "id": 61,
+    "slug": "bhai-bidhi-chand",
+    "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
+    "translit": "Bhāī Bidhī Cand",
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 63,
+    "slug": "bhai-gurdas",
+    "label": "ਭਾਈ ਗੁਰਦਾਸ",
+    "translit": "Bhāī Gurdās",
+    "birth_label": "c. Samvat 1608",
+    "death_label": "Bhadon sudi 5, Samvat 1686; Samvat 1693 or 1694",
+    "birth_latest": 1611,
+    "death_latest": 1695,
+    "review_status": "unreviewed",
+    "birth_earliest": 1606,
+    "death_earliest": 1686.4278
+   },
+   {
+    "id": 49,
+    "slug": "bibi-bhani",
+    "label": "ਬੀਬੀ ਭਾਨੀ",
+    "translit": "Bībī Bhānī",
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 66,
+    "slug": "bibi-viro",
+    "label": "Bibi Viro",
+    "translit": null,
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 65,
+    "slug": "dhir-mal",
+    "label": "Dhir Mal",
+    "translit": null,
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 52,
+    "slug": "guru-arjan-dev",
+    "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
+    "translit": "Gurū Arjan Dev",
+    "birth_label": "Vaisakh vadi 7, Samvat 1620",
+    "death_label": "Jeth sudi 4, Samvat 1663",
+    "birth_latest": 1621.1444,
+    "death_latest": 1664.1778,
+    "review_status": "unreviewed",
+    "birth_earliest": 1620.0583,
+    "death_earliest": 1663.175
+   },
+   {
+    "id": 60,
+    "slug": "guru-har-rai",
+    "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ",
+    "translit": "Gurū Hari Rāi",
+    "birth_label": "Magh sudi 13, Samvat 1686; Magh sudi 13, Samvat 1687; Magh sudi 14, Samvat 1687",
+    "death_label": "Katak vadi 9, Samvat 1718",
+    "birth_latest": 1687.8722,
+    "death_latest": 1718.65,
+    "review_status": "unreviewed",
+    "birth_earliest": 1686.8667,
+    "death_earliest": 1718.5639
+   },
+   {
+    "id": 54,
+    "slug": "guru-hargobind",
+    "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+    "translit": "Gurū Harigobind",
+    "birth_label": "21 Harh, Samvat 1652; Harh vadi 1, Samvat 1652",
+    "death_label": "Chet sudi 5, Samvat 1701",
+    "birth_latest": 1653.3083,
+    "death_latest": 1702.0139,
+    "review_status": "unreviewed",
+    "birth_earliest": 1652.2083,
+    "death_earliest": 1701.0111
+   },
+   {
+    "id": 46,
+    "slug": "guru-ram-das",
+    "label": "ਗੁਰੂ ਰਾਮਦਾਸ",
+    "translit": "Gurū Rāmdās",
+    "birth_label": "Katak vadi 2, Samvat 1591",
+    "death_label": "Bhadon sudi 3, Samvat 1638",
+    "birth_latest": 1591.6306,
+    "death_latest": 1639.425,
+    "review_status": "unreviewed",
+    "birth_earliest": 1591.5444,
+    "death_earliest": 1638.4222
+   },
+   {
+    "id": 59,
+    "slug": "guru-tegh-bahadur",
+    "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ",
+    "translit": "Gurū Teg Bahādar",
+    "birth_label": "Vaisakh vadi 5, Samvat 1678",
+    "death_label": null,
+    "birth_latest": 1679.1389,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": 1678.0528,
+    "death_earliest": null
+   },
+   {
+    "id": 62,
+    "slug": "lal-chand",
+    "label": "ਲਾਲ ਚੰਦ",
+    "translit": "Lāl Cand",
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 51,
+    "slug": "mahadev",
+    "label": "ਮਹਾਂਦੇਵ",
+    "translit": "Mahāṁdev",
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 64,
+    "slug": "mata-ananti",
+    "label": "Mata Ananti",
+    "translit": null,
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 55,
+    "slug": "mata-damodari",
+    "label": "ਮਾਤਾ ਦਮੋਦਰੀ",
+    "translit": "Mātā Damodarī",
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 53,
+    "slug": "mata-ganga",
+    "label": "ਮਾਤਾ ਗੰਗਾ",
+    "translit": "Mātā Gaṅgā",
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 57,
+    "slug": "mata-marvahi",
+    "label": "ਮਾਤਾ ਮਰਵਾਹੀ",
+    "translit": "Mātā Marvāhī",
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 56,
+    "slug": "mata-nanaki",
+    "label": "ਮਾਤਾ ਨਾਨਕੀ",
+    "translit": "Mātā Nānakī",
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 50,
+    "slug": "prithi-chand",
+    "label": "ਪ੍ਰਿਥੀ ਚੰਦ",
+    "translit": "Prithī Cand",
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   },
+   {
+    "id": 67,
+    "slug": "suraj-mal",
+    "label": "Suraj Mal",
+    "translit": null,
+    "birth_label": null,
+    "death_label": null,
+    "birth_latest": null,
+    "death_latest": null,
+    "review_status": "unreviewed",
+    "birth_earliest": null,
+    "death_earliest": null
+   }
+  ],
+  "places": [
+   {
+    "lat": 31.634,
+    "lng": 74.8723,
+    "slug": "amritsar",
+    "label": "ਅੰਮ੍ਰਿਤਸਰ",
+    "former": [
+     "ਗੁਰੂ ਕਾ ਚੱਕ",
+     "ਚੱਕ ਰਾਮਦਾਸ",
+     "ਰਾਮਦਾਸਪੁਰ"
+    ],
+    "translit": null,
+    "precision": "settlement",
+    "modern_name": "Amritsar",
+    "review_status": "approved"
+   },
+   {
+    "lat": 31.3713,
+    "lng": 75.1478,
+    "slug": "goindwal",
+    "label": "ਗੋਇੰਦਵਾਲ",
+    "former": [],
+    "translit": null,
+    "precision": "settlement",
+    "modern_name": "Goindwal Sahib",
+    "review_status": "approved"
+   },
+   {
+    "lat": 31.615,
+    "lng": 74.8,
+    "slug": "guru-ki-wadali",
+    "label": "Guru ki Wadali",
+    "former": [],
+    "translit": null,
+    "precision": "approximate",
+    "modern_name": "Guru ki Wadali",
+    "review_status": "needs_work"
+   },
+   {
+    "lat": 26.2183,
+    "lng": 78.1828,
+    "slug": "gwalior",
+    "label": "ਗਵਾਲੀਅਰ",
+    "former": [],
+    "translit": null,
+    "precision": "settlement",
+    "modern_name": "Gwalior",
+    "review_status": "approved"
+   },
+   {
+    "lat": null,
+    "lng": null,
+    "slug": "harmandar",
+    "label": "ਹਰਿਮੰਦਰੁ",
+    "former": [],
+    "translit": null,
+    "precision": null,
+    "modern_name": null,
+    "review_status": null
+   },
+   {
+    "lat": 31.4413,
+    "lng": 75.4989,
+    "slug": "kartarpur",
+    "label": "ਕਰਤਾਰਪੁਰ",
+    "former": [],
+    "translit": null,
+    "precision": "settlement",
+    "modern_name": "Kartarpur (Jalandhar)",
+    "review_status": "approved"
+   },
+   {
+    "lat": 31.1818,
+    "lng": 76.5716,
+    "slug": "kiratpur",
+    "label": "ਕੀਰਤਪੁਰ",
+    "former": [],
+    "translit": null,
+    "precision": "settlement",
+    "modern_name": "Kiratpur Sahib",
+    "review_status": "approved"
+   },
+   {
+    "lat": 31.5497,
+    "lng": 74.3436,
+    "slug": "lahore",
+    "label": "ਲਾਹੌਰ",
+    "former": [],
+    "translit": null,
+    "precision": "settlement",
+    "modern_name": "Lahore",
+    "review_status": "approved"
+   }
+  ],
+  "unions": [
+   {
+    "id": 1,
+    "key": "ram-das-bhani",
+    "latest": null,
+    "members": [
+     {
+      "slug": "bibi-bhani",
+      "order": null,
+      "sources": 1
+     },
+     {
+      "slug": "guru-ram-das",
+      "order": null,
+      "sources": 1
+     }
+    ],
+    "children": [
+     {
+      "slug": "prithi-chand",
+      "sources": 1,
+      "birth_order": 1
+     },
+     {
+      "slug": "mahadev",
+      "sources": 1,
+      "birth_order": 2
+     },
+     {
+      "slug": "guru-arjan-dev",
+      "sources": 1,
+      "birth_order": 3
+     }
+    ],
+    "earliest": null,
+    "is_placeholder": false
+   },
+   {
+    "id": 2,
+    "key": "arjan-ganga",
+    "latest": null,
+    "members": [
+     {
+      "slug": "guru-arjan-dev",
+      "order": null,
+      "sources": 1
+     },
+     {
+      "slug": "mata-ganga",
+      "order": null,
+      "sources": 1
+     }
+    ],
+    "children": [
+     {
+      "slug": "guru-hargobind",
+      "sources": 2,
+      "birth_order": null
+     }
+    ],
+    "earliest": null,
+    "is_placeholder": false
+   },
+   {
+    "id": 3,
+    "key": "hargobind-damodari",
+    "latest": 1662.45,
+    "members": [
+     {
+      "slug": "guru-hargobind",
+      "order": 1,
+      "sources": 3
+     },
+     {
+      "slug": "mata-damodari",
+      "order": null,
+      "sources": 2
+     }
+    ],
+    "children": [
+     {
+      "slug": "baba-gurditta",
+      "sources": 2,
+      "birth_order": null
+     },
+     {
+      "slug": "bibi-viro",
+      "sources": 1,
+      "birth_order": null
+     }
+    ],
+    "earliest": 1661.4472,
+    "is_placeholder": false
+   },
+   {
+    "id": 4,
+    "key": "hargobind-nanaki",
+    "latest": 1671.1056,
+    "members": [
+     {
+      "slug": "guru-hargobind",
+      "order": 2,
+      "sources": 3
+     },
+     {
+      "slug": "mata-nanaki",
+      "order": null,
+      "sources": 2
+     }
+    ],
+    "children": [
+     {
+      "slug": "ani-rai",
+      "sources": 1,
+      "birth_order": null
+     },
+     {
+      "slug": "atal-rai",
+      "sources": 1,
+      "birth_order": null
+     },
+     {
+      "slug": "guru-tegh-bahadur",
+      "sources": 2,
+      "birth_order": null
+     }
+    ],
+    "earliest": 1670.1028,
+    "is_placeholder": false
+   },
+   {
+    "id": 5,
+    "key": "hargobind-marvahi",
+    "latest": 1673.3639,
+    "members": [
+     {
+      "slug": "guru-hargobind",
+      "order": 3,
+      "sources": 3
+     },
+     {
+      "slug": "mata-marvahi",
+      "order": null,
+      "sources": 2
+     }
+    ],
+    "children": [
+     {
+      "slug": "ani-rai",
+      "sources": 1,
+      "birth_order": null
+     },
+     {
+      "slug": "suraj-mal",
+      "sources": 1,
+      "birth_order": null
+     }
+    ],
+    "earliest": 1672.3611,
+    "is_placeholder": false
+   },
+   {
+    "id": 6,
+    "key": "gurditta-wife",
+    "latest": null,
+    "members": [
+     {
+      "slug": "baba-gurditta",
+      "order": null,
+      "sources": 2
+     },
+     {
+      "slug": "mata-ananti",
+      "order": null,
+      "sources": 1
+     }
+    ],
+    "children": [
+     {
+      "slug": "dhir-mal",
+      "sources": 1,
+      "birth_order": 1
+     },
+     {
+      "slug": "guru-har-rai",
+      "sources": 2,
+      "birth_order": 2
+     }
+    ],
+    "earliest": null,
+    "is_placeholder": false
+   },
+   {
+    "id": 7,
+    "key": "bidhi-chand-wife",
+    "latest": null,
+    "members": [
+     {
+      "slug": "bhai-bidhi-chand",
+      "order": null,
+      "sources": 1
+     }
+    ],
+    "children": [
+     {
+      "slug": "lal-chand",
+      "sources": 2,
+      "birth_order": null
+     }
+    ],
+    "earliest": null,
+    "is_placeholder": false
+   }
+  ],
+  "associations": [
+   {
+    "to": "guru-arjan-dev",
+    "from": "bhai-bidhi-chand",
+    "type": "served",
+    "sources": 2,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
+   },
+   {
+    "to": "guru-hargobind",
+    "from": "bhai-bidhi-chand",
+    "type": "fought_with",
+    "sources": 2,
+    "category": "association",
+    "relation": "fought alongside",
+    "symmetric": true
+   },
+   {
+    "to": "guru-hargobind",
+    "from": "bhai-bidhi-chand",
+    "type": "served",
+    "sources": 2,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
+   },
+   {
+    "to": "guru-arjan-dev",
+    "from": "bhai-gurdas",
+    "type": "served",
+    "sources": 1,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
+   },
+   {
+    "to": "guru-hargobind",
+    "from": "bhai-gurdas",
+    "type": "served",
+    "sources": 1,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
+   },
+   {
+    "to": "guru-ram-das",
+    "from": "bhai-gurdas",
+    "type": "served",
+    "sources": 1,
+    "category": "association",
+    "relation": "served",
+    "symmetric": false
+   }
+  ]
+ },
+ "whosWho": {
+  "ani-rai": {
+   "events": [],
+   "person": {
+    "id": 69,
+    "slug": "ani-rai",
+    "type": "person",
+    "label": "Ani Rai",
+    "notes": "Son of Guru Hargobind; sources differ on his mother. Gurmukhi spelling to check.",
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Ani Rai",
+      "variety": "english"
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 4,
+     "key": "hargobind-nanaki",
+     "members": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      },
+      {
+       "slug": "mata-nanaki",
+       "label": "ਮਾਤਾ ਨਾਨਕੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    },
+    {
+     "id": 5,
+     "key": "hargobind-marvahi",
+     "members": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      },
+      {
+       "slug": "mata-marvahi",
+       "label": "ਮਾਤਾ ਮਰਵਾਹੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "full",
+     "slug": "atal-rai",
+     "label": "Atal Rai"
+    },
+    {
+     "kind": "half",
+     "slug": "baba-gurditta",
+     "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ"
+    },
+    {
+     "kind": "half",
+     "slug": "bibi-viro",
+     "label": "Bibi Viro"
+    },
+    {
+     "kind": "full",
+     "slug": "guru-tegh-bahadur",
+     "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ"
+    },
+    {
+     "kind": "full",
+     "slug": "suraj-mal",
+     "label": "Suraj Mal"
+    }
+   ],
+   "associations": []
+  },
+  "atal-rai": {
+   "events": [],
+   "person": {
+    "id": 68,
+    "slug": "atal-rai",
+    "type": "person",
+    "label": "Atal Rai",
+    "notes": "Son of Guru Hargobind. Gurmukhi spelling to check.",
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Atal Rai",
+      "variety": "english"
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 4,
+     "key": "hargobind-nanaki",
+     "members": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      },
+      {
+       "slug": "mata-nanaki",
+       "label": "ਮਾਤਾ ਨਾਨਕੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "full",
+     "slug": "ani-rai",
+     "label": "Ani Rai"
+    },
+    {
+     "kind": "half",
+     "slug": "baba-gurditta",
+     "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ"
+    },
+    {
+     "kind": "half",
+     "slug": "bibi-viro",
+     "label": "Bibi Viro"
+    },
+    {
+     "kind": "full",
+     "slug": "guru-tegh-bahadur",
+     "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ"
+    },
+    {
+     "kind": "half",
+     "slug": "suraj-mal",
+     "label": "Suraj Mal"
+    }
+   ],
+   "associations": []
+  },
+  "baba-gurditta": {
+   "events": [
+    {
+     "role": "subject",
+     "slug": "birth-baba-gurditta",
+     "label": "Birth of Baba Gurditta",
+     "place": null,
+     "latest": 1673,
+     "earliest": 1668,
+     "date_label": "Katak sudi 15, Samvat 1670; c. Samvat 1670",
+     "event_type": "birth"
+    },
+    {
+     "role": "subject",
+     "slug": "death-baba-gurditta",
+     "label": "Death of Baba Gurditta",
+     "place": null,
+     "latest": 1698,
+     "earliest": 1693,
+     "date_label": "Samvat 1694 or 1695; c. Samvat 1695",
+     "event_type": "death"
+    }
+   ],
+   "person": {
+    "id": 47,
+    "slug": "baba-gurditta",
+    "type": "person",
+    "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Baba Gurditta",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Bābā Gurdittā",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 6,
+     "key": "gurditta-wife",
+     "dates": [],
+     "order": null,
+     "children": [
+      {
+       "slug": "dhir-mal",
+       "label": "Dhir Mal",
+       "sources": 1,
+       "birth_order": 1
+      },
+      {
+       "slug": "guru-har-rai",
+       "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ",
+       "sources": 2,
+       "birth_order": 2
+      }
+     ],
+     "partners": [
+      {
+       "slug": "mata-ananti",
+       "label": "Mata Ananti",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [
+    {
+     "id": 3,
+     "key": "hargobind-damodari",
+     "members": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      },
+      {
+       "slug": "mata-damodari",
+       "label": "ਮਾਤਾ ਦਮੋਦਰੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": {
+    "latest": 1698,
+    "earliest": 1668,
+    "birth_label": "Katak sudi 15, Samvat 1670; c. Samvat 1670",
+    "death_label": "Samvat 1694 or 1695; c. Samvat 1695",
+    "birth_latest": 1673,
+    "death_earliest": 1693
+   },
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "half",
+     "slug": "ani-rai",
+     "label": "Ani Rai"
+    },
+    {
+     "kind": "half",
+     "slug": "atal-rai",
+     "label": "Atal Rai"
+    },
+    {
+     "kind": "full",
+     "slug": "bibi-viro",
+     "label": "Bibi Viro"
+    },
+    {
+     "kind": "half",
+     "slug": "guru-tegh-bahadur",
+     "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ"
+    },
+    {
+     "kind": "half",
+     "slug": "suraj-mal",
+     "label": "Suraj Mal"
+    }
+   ],
+   "associations": [
+    {
+     "slug": "baba",
+     "type": "holds_title",
+     "label": "ਬਾਬਾ",
+     "sources": 1,
+     "category": "concept",
+     "relation": "holds the title",
+     "direction": "out",
+     "symmetric": false,
+     "concept_type": "title",
+     "review_status": [
+      "unreviewed"
+     ]
+    }
+   ]
+  },
+  "bhai-bidhi-chand": {
+   "events": [],
+   "person": {
+    "id": 61,
+    "slug": "bhai-bidhi-chand",
+    "type": "person",
+    "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Bhai Bidhi Chand",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Bhāī Bidhī Cand",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 7,
+     "key": "bidhi-chand-wife",
+     "dates": [],
+     "order": null,
+     "children": [
+      {
+       "slug": "lal-chand",
+       "label": "ਲਾਲ ਚੰਦ",
+       "sources": 2,
+       "birth_order": null
+      }
+     ],
+     "partners": [],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [],
+   "associations": [
+    {
+     "slug": "guru-hargobind",
+     "type": "fought_with",
+     "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+     "sources": 2,
+     "category": "association",
+     "relation": "fought alongside",
+     "direction": "out",
+     "symmetric": true,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    },
+    {
+     "slug": "guru-arjan-dev",
+     "type": "served",
+     "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
+     "sources": 2,
+     "category": "association",
+     "relation": "served",
+     "direction": "out",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    },
+    {
+     "slug": "guru-hargobind",
+     "type": "served",
+     "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+     "sources": 2,
+     "category": "association",
+     "relation": "served",
+     "direction": "out",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    }
+   ]
+  },
+  "bhai-gurdas": {
+   "events": [
+    {
+     "role": "subject",
+     "slug": "birth-bhai-gurdas",
+     "label": "Birth of Bhai Gurdas",
+     "place": null,
+     "latest": 1611,
+     "earliest": 1606,
+     "date_label": "c. Samvat 1608",
+     "event_type": "birth"
+    },
+    {
+     "role": "scribe",
+     "slug": "compilation-adi-granth",
+     "label": "Compilation of the Adi Granth",
+     "place": {
+      "lat": 31.634,
+      "lng": 74.8723,
+      "slug": "amritsar",
+      "label": "ਅੰਮ੍ਰਿਤਸਰ"
+     },
+     "latest": 1662,
+     "earliest": 1661,
+     "date_label": "Samvat 1661",
+     "event_type": "composition"
+    },
+    {
+     "role": "subject",
+     "slug": "death-bhai-gurdas",
+     "label": "Death of Bhai Gurdas",
+     "place": null,
+     "latest": 1695,
+     "earliest": 1686.4278,
+     "date_label": "Bhadon sudi 5, Samvat 1686; Samvat 1693 or 1694",
+     "event_type": "death"
+    }
+   ],
+   "person": {
+    "id": 63,
+    "slug": "bhai-gurdas",
+    "type": "person",
+    "label": "ਭਾਈ ਗੁਰਦਾਸ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Bhai Gurdas",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Bhāī Gurdās",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [],
+   "lifespan": {
+    "latest": 1695,
+    "earliest": 1606,
+    "birth_label": "c. Samvat 1608",
+    "death_label": "Bhadon sudi 5, Samvat 1686; Samvat 1693 or 1694",
+    "birth_latest": 1611,
+    "death_earliest": 1686.4278
+   },
+   "passages": [],
+   "siblings": [],
+   "associations": [
+    {
+     "slug": "guru-arjan-dev",
+     "type": "served",
+     "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
+     "sources": 1,
+     "category": "association",
+     "relation": "served",
+     "direction": "out",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    },
+    {
+     "slug": "guru-hargobind",
+     "type": "served",
+     "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+     "sources": 1,
+     "category": "association",
+     "relation": "served",
+     "direction": "out",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    },
+    {
+     "slug": "guru-ram-das",
+     "type": "served",
+     "label": "ਗੁਰੂ ਰਾਮਦਾਸ",
+     "sources": 1,
+     "category": "association",
+     "relation": "served",
+     "direction": "out",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    }
+   ]
+  },
+  "bibi-bhani": {
+   "events": [],
+   "person": {
+    "id": 49,
+    "slug": "bibi-bhani",
+    "type": "person",
+    "label": "ਬੀਬੀ ਭਾਨੀ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Bibi Bhani",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Bībī Bhānī",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 1,
+     "key": "ram-das-bhani",
+     "dates": [],
+     "order": null,
+     "children": [
+      {
+       "slug": "prithi-chand",
+       "label": "ਪ੍ਰਿਥੀ ਚੰਦ",
+       "sources": 1,
+       "birth_order": 1
+      },
+      {
+       "slug": "mahadev",
+       "label": "ਮਹਾਂਦੇਵ",
+       "sources": 1,
+       "birth_order": 2
+      },
+      {
+       "slug": "guru-arjan-dev",
+       "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
+       "sources": 1,
+       "birth_order": 3
+      }
+     ],
+     "partners": [
+      {
+       "slug": "guru-ram-das",
+       "label": "ਗੁਰੂ ਰਾਮਦਾਸ",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [],
+   "associations": []
+  },
+  "bibi-viro": {
+   "events": [],
+   "person": {
+    "id": 66,
+    "slug": "bibi-viro",
+    "type": "person",
+    "label": "Bibi Viro",
+    "notes": "Daughter of Guru Hargobind. Gurmukhi spelling to check.",
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Bibi Viro",
+      "variety": "english"
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 3,
+     "key": "hargobind-damodari",
+     "members": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      },
+      {
+       "slug": "mata-damodari",
+       "label": "ਮਾਤਾ ਦਮੋਦਰੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "half",
+     "slug": "ani-rai",
+     "label": "Ani Rai"
+    },
+    {
+     "kind": "half",
+     "slug": "atal-rai",
+     "label": "Atal Rai"
+    },
+    {
+     "kind": "full",
+     "slug": "baba-gurditta",
+     "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ"
+    },
+    {
+     "kind": "half",
+     "slug": "guru-tegh-bahadur",
+     "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ"
+    },
+    {
+     "kind": "half",
+     "slug": "suraj-mal",
+     "label": "Suraj Mal"
+    }
+   ],
+   "associations": []
+  },
+  "dhir-mal": {
+   "events": [],
+   "person": {
+    "id": 65,
+    "slug": "dhir-mal",
+    "type": "person",
+    "label": "Dhir Mal",
+    "notes": "Elder brother of Guru Har Rai. Gurmukhi spelling to check.",
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Dhir Mal",
+      "variety": "english"
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 6,
+     "key": "gurditta-wife",
+     "members": [
+      {
+       "slug": "baba-gurditta",
+       "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ",
+       "sources": 2
+      },
+      {
+       "slug": "mata-ananti",
+       "label": "Mata Ananti",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "full",
+     "slug": "guru-har-rai",
+     "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ"
+    }
+   ],
+   "associations": []
+  },
+  "guru-arjan-dev": {
+   "events": [
+    {
+     "role": "subject",
+     "slug": "birth-guru-arjan-dev",
+     "label": "Birth of Guru Arjan Dev",
+     "place": {
+      "lat": 31.3713,
+      "lng": 75.1478,
+      "slug": "goindwal",
+      "label": "ਗੋਇੰਦਵਾਲ"
+     },
+     "latest": 1621.1444,
+     "earliest": 1620.0583,
+     "date_label": "Vaisakh vadi 7, Samvat 1620",
+     "event_type": "birth"
+    },
+    {
+     "role": "guru",
+     "slug": "guruship-guru-arjan-dev",
+     "label": "Guruship of Guru Arjan Dev",
+     "place": null,
+     "latest": 1664,
+     "earliest": 1638,
+     "date_label": "from Samvat 1638 to Samvat 1663",
+     "event_type": "guruship"
+    },
+    {
+     "role": "founder",
+     "slug": "founding-kartarpur",
+     "label": "Founding of Kartarpur",
+     "place": {
+      "lat": 31.4413,
+      "lng": 75.4989,
+      "slug": "kartarpur",
+      "label": "ਕਰਤਾਰਪੁਰ"
+     },
+     "latest": 1660,
+     "earliest": 1650,
+     "date_label": "Samvat 1650s",
+     "event_type": "founding"
+    },
+    {
+     "role": "compiler",
+     "slug": "compilation-adi-granth",
+     "label": "Compilation of the Adi Granth",
+     "place": {
+      "lat": 31.634,
+      "lng": 74.8723,
+      "slug": "amritsar",
+      "label": "ਅੰਮ੍ਰਿਤਸਰ"
+     },
+     "latest": 1662,
+     "earliest": 1661,
+     "date_label": "Samvat 1661",
+     "event_type": "composition"
+    },
+    {
+     "role": "subject",
+     "slug": "death-guru-arjan-dev",
+     "label": "Martyrdom of Guru Arjan Dev",
+     "place": {
+      "lat": 31.5497,
+      "lng": 74.3436,
+      "slug": "lahore",
+      "label": "ਲਾਹੌਰ"
+     },
+     "latest": 1664.1778,
+     "earliest": 1663.175,
+     "date_label": "Jeth sudi 4, Samvat 1663",
+     "event_type": "death"
+    }
+   ],
+   "person": {
+    "id": 52,
+    "slug": "guru-arjan-dev",
+    "type": "person",
+    "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Guru Arjan Dev",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Gurū Arjan Dev",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 2,
+     "key": "arjan-ganga",
+     "dates": [],
+     "order": null,
+     "children": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 2,
+       "birth_order": null
+      }
+     ],
+     "partners": [
+      {
+       "slug": "mata-ganga",
+       "label": "ਮਾਤਾ ਗੰਗਾ",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [
+    {
+     "id": 1,
+     "key": "ram-das-bhani",
+     "members": [
+      {
+       "slug": "bibi-bhani",
+       "label": "ਬੀਬੀ ਭਾਨੀ",
+       "sources": 1
+      },
+      {
+       "slug": "guru-ram-das",
+       "label": "ਗੁਰੂ ਰਾਮਦਾਸ",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": {
+    "latest": 1664.1778,
+    "earliest": 1620.0583,
+    "birth_label": "Vaisakh vadi 7, Samvat 1620",
+    "death_label": "Jeth sudi 4, Samvat 1663",
+    "birth_latest": 1621.1444,
+    "death_earliest": 1663.175
+   },
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "full",
+     "slug": "mahadev",
+     "label": "ਮਹਾਂਦੇਵ"
+    },
+    {
+     "kind": "full",
+     "slug": "prithi-chand",
+     "label": "ਪ੍ਰਿਥੀ ਚੰਦ"
+    }
+   ],
+   "associations": [
+    {
+     "slug": "bhai-bidhi-chand",
+     "type": "served",
+     "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
+     "sources": 2,
+     "category": "association",
+     "relation": "served by",
+     "direction": "in",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    },
+    {
+     "slug": "bhai-gurdas",
+     "type": "served",
+     "label": "ਭਾਈ ਗੁਰਦਾਸ",
+     "sources": 1,
+     "category": "association",
+     "relation": "served by",
+     "direction": "in",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    }
+   ]
+  },
+  "guru-har-rai": {
+   "events": [
+    {
+     "role": "subject",
+     "slug": "birth-guru-har-rai",
+     "label": "Birth of Guru Har Rai",
+     "place": {
+      "lat": 31.1818,
+      "lng": 76.5716,
+      "slug": "kiratpur",
+      "label": "ਕੀਰਤਪੁਰ"
+     },
+     "latest": 1687.8722,
+     "earliest": 1686.8667,
+     "date_label": "Magh sudi 13, Samvat 1686; Magh sudi 13, Samvat 1687; Magh sudi 14, Samvat 1687",
+     "event_type": "birth"
+    },
+    {
+     "role": "guru",
+     "slug": "guruship-guru-har-rai",
+     "label": "Guruship of Guru Har Rai",
+     "place": null,
+     "latest": 1719,
+     "earliest": 1701,
+     "date_label": "from Samvat 1701 to Samvat 1718",
+     "event_type": "guruship"
+    },
+    {
+     "role": "subject",
+     "slug": "death-guru-har-rai",
+     "label": "Death of Guru Har Rai",
+     "place": {
+      "lat": 31.1818,
+      "lng": 76.5716,
+      "slug": "kiratpur",
+      "label": "ਕੀਰਤਪੁਰ"
+     },
+     "latest": 1718.65,
+     "earliest": 1718.5639,
+     "date_label": "Katak vadi 9, Samvat 1718",
+     "event_type": "death"
+    }
+   ],
+   "person": {
+    "id": 60,
+    "slug": "guru-har-rai",
+    "type": "person",
+    "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Guru Har Rai",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Gurū Hari Rāi",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 6,
+     "key": "gurditta-wife",
+     "members": [
+      {
+       "slug": "baba-gurditta",
+       "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ",
+       "sources": 2
+      },
+      {
+       "slug": "mata-ananti",
+       "label": "Mata Ananti",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": {
+    "latest": 1718.65,
+    "earliest": 1686.8667,
+    "birth_label": "Magh sudi 13, Samvat 1686; Magh sudi 13, Samvat 1687; Magh sudi 14, Samvat 1687",
+    "death_label": "Katak vadi 9, Samvat 1718",
+    "birth_latest": 1687.8722,
+    "death_earliest": 1718.5639
+   },
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "full",
+     "slug": "dhir-mal",
+     "label": "Dhir Mal"
+    }
+   ],
+   "associations": []
+  },
+  "guru-hargobind": {
+   "events": [
+    {
+     "role": "subject",
+     "slug": "birth-guru-hargobind",
+     "label": "Birth of Guru Hargobind",
+     "place": {
+      "lat": 31.615,
+      "lng": 74.8,
+      "slug": "guru-ki-wadali",
+      "label": "Guru ki Wadali"
+     },
+     "latest": 1653.3083,
+     "earliest": 1652.2083,
+     "date_label": "21 Harh, Samvat 1652; Harh vadi 1, Samvat 1652",
+     "event_type": "birth"
+    },
+    {
+     "role": "guru",
+     "slug": "guruship-guru-hargobind",
+     "label": "Guruship of Guru Hargobind",
+     "place": null,
+     "latest": 1702,
+     "earliest": 1663,
+     "date_label": "from Samvat 1663 to Samvat 1701",
+     "event_type": "guruship"
+    },
+    {
+     "role": "subject",
+     "slug": "detention-gwalior",
+     "label": "Detention at Gwalior Fort",
+     "place": {
+      "lat": 26.2183,
+      "lng": 78.1828,
+      "slug": "gwalior",
+      "label": "ਗਵਾਲੀਅਰ"
+     },
+     "latest": 1677,
+     "earliest": 1666,
+     "date_label": "some time in Samvat 1666–1676",
+     "event_type": "imprisonment"
+    },
+    {
+     "role": "commander",
+     "slug": "battle-kartarpur",
+     "label": "Battle of Kartarpur",
+     "place": {
+      "lat": 31.4413,
+      "lng": 75.4989,
+      "slug": "kartarpur",
+      "label": "ਕਰਤਾਰਪੁਰ"
+     },
+     "latest": 1693,
+     "earliest": 1692,
+     "date_label": "Samvat 1692",
+     "event_type": "battle"
+    },
+    {
+     "role": "subject",
+     "slug": "death-guru-hargobind",
+     "label": "Death of Guru Hargobind",
+     "place": {
+      "lat": 31.1818,
+      "lng": 76.5716,
+      "slug": "kiratpur",
+      "label": "ਕੀਰਤਪੁਰ"
+     },
+     "latest": 1702.0139,
+     "earliest": 1701.0111,
+     "date_label": "Chet sudi 5, Samvat 1701",
+     "event_type": "death"
+    }
+   ],
+   "person": {
+    "id": 54,
+    "slug": "guru-hargobind",
+    "type": "person",
+    "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Guru Hargobind",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Gurū Harigobind",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 3,
+     "key": "hargobind-damodari",
+     "dates": [
+      {
+       "label": "12 Bhadon, Samvat 1661",
+       "point": "when",
+       "latest": 1662.45,
+       "earliest": 1661.4472,
+       "source_id": "web:allaboutsikhs-10-july",
+       "as_written": "Bhadon 12, Samvat 1661"
+      }
+     ],
+     "order": 1,
+     "children": [
+      {
+       "slug": "baba-gurditta",
+       "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ",
+       "sources": 2,
+       "birth_order": null
+      },
+      {
+       "slug": "bibi-viro",
+       "label": "Bibi Viro",
+       "sources": 1,
+       "birth_order": null
+      }
+     ],
+     "partners": [
+      {
+       "slug": "mata-damodari",
+       "label": "ਮਾਤਾ ਦਮੋਦਰੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    },
+    {
+     "id": 4,
+     "key": "hargobind-nanaki",
+     "dates": [
+      {
+       "label": "8 Vaisakh, Samvat 1670",
+       "point": "when",
+       "latest": 1671.1056,
+       "earliest": 1670.1028,
+       "source_id": "web:allaboutsikhs-10-july",
+       "as_written": "Vaisakh 8, Samvat 1670"
+      }
+     ],
+     "order": 2,
+     "children": [
+      {
+       "slug": "ani-rai",
+       "label": "Ani Rai",
+       "sources": 1,
+       "birth_order": null
+      },
+      {
+       "slug": "atal-rai",
+       "label": "Atal Rai",
+       "sources": 1,
+       "birth_order": null
+      },
+      {
+       "slug": "guru-tegh-bahadur",
+       "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ",
+       "sources": 2,
+       "birth_order": null
+      }
+     ],
+     "partners": [
+      {
+       "slug": "mata-nanaki",
+       "label": "ਮਾਤਾ ਨਾਨਕੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    },
+    {
+     "id": 5,
+     "key": "hargobind-marvahi",
+     "dates": [
+      {
+       "label": "11 Savan, Samvat 1672",
+       "point": "when",
+       "latest": 1673.3639,
+       "earliest": 1672.3611,
+       "source_id": "web:allaboutsikhs-10-july",
+       "as_written": "Sawan 11, Samvat 1672"
+      }
+     ],
+     "order": 3,
+     "children": [
+      {
+       "slug": "ani-rai",
+       "label": "Ani Rai",
+       "sources": 1,
+       "birth_order": null
+      },
+      {
+       "slug": "suraj-mal",
+       "label": "Suraj Mal",
+       "sources": 1,
+       "birth_order": null
+      }
+     ],
+     "partners": [
+      {
+       "slug": "mata-marvahi",
+       "label": "ਮਾਤਾ ਮਰਵਾਹੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [
+    {
+     "id": 2,
+     "key": "arjan-ganga",
+     "members": [
+      {
+       "slug": "guru-arjan-dev",
+       "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
+       "sources": 1
+      },
+      {
+       "slug": "mata-ganga",
+       "label": "ਮਾਤਾ ਗੰਗਾ",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": {
+    "latest": 1702.0139,
+    "earliest": 1652.2083,
+    "birth_label": "21 Harh, Samvat 1652; Harh vadi 1, Samvat 1652",
+    "death_label": "Chet sudi 5, Samvat 1701",
+    "birth_latest": 1653.3083,
+    "death_earliest": 1701.0111
+   },
+   "passages": [],
+   "siblings": [],
+   "associations": [
+    {
+     "slug": "bhai-bidhi-chand",
+     "type": "fought_with",
+     "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
+     "sources": 2,
+     "category": "association",
+     "relation": "fought alongside",
+     "direction": "in",
+     "symmetric": true,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    },
+    {
+     "slug": "bhai-bidhi-chand",
+     "type": "served",
+     "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
+     "sources": 2,
+     "category": "association",
+     "relation": "served by",
+     "direction": "in",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    },
+    {
+     "slug": "bhai-gurdas",
+     "type": "served",
+     "label": "ਭਾਈ ਗੁਰਦਾਸ",
+     "sources": 1,
+     "category": "association",
+     "relation": "served by",
+     "direction": "in",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    }
+   ]
+  },
+  "guru-ram-das": {
+   "events": [
+    {
+     "role": "subject",
+     "slug": "birth-guru-ram-das",
+     "label": "Birth of Guru Ram Das",
+     "place": {
+      "lat": 31.5497,
+      "lng": 74.3436,
+      "slug": "lahore",
+      "label": "ਲਾਹੌਰ"
+     },
+     "latest": 1591.6306,
+     "earliest": 1591.5444,
+     "date_label": "Katak vadi 2, Samvat 1591",
+     "event_type": "birth"
+    },
+    {
+     "role": "founder",
+     "slug": "founding-ramdaspur",
+     "label": "Founding of Ramdaspur (Amritsar)",
+     "place": {
+      "lat": 31.634,
+      "lng": 74.8723,
+      "slug": "amritsar",
+      "label": "ਅੰਮ੍ਰਿਤਸਰ"
+     },
+     "latest": 1640,
+     "earliest": 1630,
+     "date_label": "Samvat 1630s",
+     "event_type": "founding"
+    },
+    {
+     "role": "guru",
+     "slug": "guruship-guru-ram-das",
+     "label": "Guruship of Guru Ram Das",
+     "place": null,
+     "latest": 1639,
+     "earliest": 1631,
+     "date_label": "from Samvat 1631 to Samvat 1638",
+     "event_type": "guruship"
+    },
+    {
+     "role": "subject",
+     "slug": "death-guru-ram-das",
+     "label": "Death of Guru Ram Das",
+     "place": {
+      "lat": 31.3713,
+      "lng": 75.1478,
+      "slug": "goindwal",
+      "label": "ਗੋਇੰਦਵਾਲ"
+     },
+     "latest": 1639.425,
+     "earliest": 1638.4222,
+     "date_label": "Bhadon sudi 3, Samvat 1638",
+     "event_type": "death"
+    }
+   ],
+   "person": {
+    "id": 46,
+    "slug": "guru-ram-das",
+    "type": "person",
+    "label": "ਗੁਰੂ ਰਾਮਦਾਸ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Guru Ram Das",
+      "variety": "english"
+     },
+     {
+      "kind": "alt",
+      "label": "ਗੁਰੂ ਰਾਮ ਦਾਸ",
+      "variety": null
+     },
+     {
+      "kind": "transliteration",
+      "label": "Gurū Rāmdās",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 1,
+     "key": "ram-das-bhani",
+     "dates": [],
+     "order": null,
+     "children": [
+      {
+       "slug": "prithi-chand",
+       "label": "ਪ੍ਰਿਥੀ ਚੰਦ",
+       "sources": 1,
+       "birth_order": 1
+      },
+      {
+       "slug": "mahadev",
+       "label": "ਮਹਾਂਦੇਵ",
+       "sources": 1,
+       "birth_order": 2
+      },
+      {
+       "slug": "guru-arjan-dev",
+       "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
+       "sources": 1,
+       "birth_order": 3
+      }
+     ],
+     "partners": [
+      {
+       "slug": "bibi-bhani",
+       "label": "ਬੀਬੀ ਭਾਨੀ",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [],
+   "lifespan": {
+    "latest": 1639.425,
+    "earliest": 1591.5444,
+    "birth_label": "Katak vadi 2, Samvat 1591",
+    "death_label": "Bhadon sudi 3, Samvat 1638",
+    "birth_latest": 1591.6306,
+    "death_earliest": 1638.4222
+   },
+   "passages": [],
+   "siblings": [],
+   "associations": [
+    {
+     "slug": "bhai-gurdas",
+     "type": "served",
+     "label": "ਭਾਈ ਗੁਰਦਾਸ",
+     "sources": 1,
+     "category": "association",
+     "relation": "served by",
+     "direction": "in",
+     "symmetric": false,
+     "concept_type": "person",
+     "review_status": [
+      "approved"
+     ]
+    }
+   ]
+  },
+  "guru-tegh-bahadur": {
+   "events": [
+    {
+     "role": "subject",
+     "slug": "birth-guru-tegh-bahadur",
+     "label": "Birth of Guru Tegh Bahadur",
+     "place": {
+      "lat": 31.634,
+      "lng": 74.8723,
+      "slug": "amritsar",
+      "label": "ਅੰਮ੍ਰਿਤਸਰ"
+     },
+     "latest": 1679.1389,
+     "earliest": 1678.0528,
+     "date_label": "Vaisakh vadi 5, Samvat 1678",
+     "event_type": "birth"
+    }
+   ],
+   "person": {
+    "id": 59,
+    "slug": "guru-tegh-bahadur",
+    "type": "person",
+    "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Guru Tegh Bahadur",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Gurū Teg Bahādar",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 4,
+     "key": "hargobind-nanaki",
+     "members": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      },
+      {
+       "slug": "mata-nanaki",
+       "label": "ਮਾਤਾ ਨਾਨਕੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": {
+    "latest": null,
+    "earliest": 1678.0528,
+    "birth_label": "Vaisakh vadi 5, Samvat 1678",
+    "death_label": null,
+    "birth_latest": 1679.1389,
+    "death_earliest": null
+   },
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "full",
+     "slug": "ani-rai",
+     "label": "Ani Rai"
+    },
+    {
+     "kind": "full",
+     "slug": "atal-rai",
+     "label": "Atal Rai"
+    },
+    {
+     "kind": "half",
+     "slug": "baba-gurditta",
+     "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ"
+    },
+    {
+     "kind": "half",
+     "slug": "bibi-viro",
+     "label": "Bibi Viro"
+    },
+    {
+     "kind": "half",
+     "slug": "suraj-mal",
+     "label": "Suraj Mal"
+    }
+   ],
+   "associations": []
+  },
+  "lal-chand": {
+   "events": [],
+   "person": {
+    "id": 62,
+    "slug": "lal-chand",
+    "type": "person",
+    "label": "ਲਾਲ ਚੰਦ",
+    "notes": "Son of Bhai Bidhi Chand.",
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Lal Chand",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Lāl Cand",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 7,
+     "key": "bidhi-chand-wife",
+     "members": [
+      {
+       "slug": "bhai-bidhi-chand",
+       "label": "ਭਾਈ ਬਿਧੀ ਚੰਦ",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [],
+   "associations": []
+  },
+  "mahadev": {
+   "events": [],
+   "person": {
+    "id": 51,
+    "slug": "mahadev",
+    "type": "person",
+    "label": "ਮਹਾਂਦੇਵ",
+    "notes": "Spelling to check: ਮਹਾਂਦੇਵ or ਮਹਾਦੇਵ (Mahādev); see Mahan Kosh.",
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Mahadev",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Mahāṁdev",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 1,
+     "key": "ram-das-bhani",
+     "members": [
+      {
+       "slug": "bibi-bhani",
+       "label": "ਬੀਬੀ ਭਾਨੀ",
+       "sources": 1
+      },
+      {
+       "slug": "guru-ram-das",
+       "label": "ਗੁਰੂ ਰਾਮਦਾਸ",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "full",
+     "slug": "guru-arjan-dev",
+     "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ"
+    },
+    {
+     "kind": "full",
+     "slug": "prithi-chand",
+     "label": "ਪ੍ਰਿਥੀ ਚੰਦ"
+    }
+   ],
+   "associations": []
+  },
+  "mata-ananti": {
+   "events": [],
+   "person": {
+    "id": 64,
+    "slug": "mata-ananti",
+    "type": "person",
+    "label": "Mata Ananti",
+    "notes": "Wife of Baba Gurditta, mother of Guru Har Rai. Also called Natti, Nihalo, Bassi, and later Nihal Kaur. Gurmukhi spelling to check.",
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Bassi",
+      "variety": "english"
+     },
+     {
+      "kind": "alt",
+      "label": "Mata Ananti",
+      "variety": "english"
+     },
+     {
+      "kind": "alt",
+      "label": "Natti",
+      "variety": "english"
+     },
+     {
+      "kind": "alt",
+      "label": "Nihal Kaur",
+      "variety": "english"
+     },
+     {
+      "kind": "alt",
+      "label": "Nihalo",
+      "variety": "english"
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 6,
+     "key": "gurditta-wife",
+     "dates": [],
+     "order": null,
+     "children": [
+      {
+       "slug": "dhir-mal",
+       "label": "Dhir Mal",
+       "sources": 1,
+       "birth_order": 1
+      },
+      {
+       "slug": "guru-har-rai",
+       "label": "ਗੁਰੂ ਹਰਿ ਰਾਇ",
+       "sources": 2,
+       "birth_order": 2
+      }
+     ],
+     "partners": [
+      {
+       "slug": "baba-gurditta",
+       "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [],
+   "associations": []
+  },
+  "mata-damodari": {
+   "events": [],
+   "person": {
+    "id": 55,
+    "slug": "mata-damodari",
+    "type": "person",
+    "label": "ਮਾਤਾ ਦਮੋਦਰੀ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Mata Damodari",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Mātā Damodarī",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 3,
+     "key": "hargobind-damodari",
+     "dates": [
+      {
+       "label": "12 Bhadon, Samvat 1661",
+       "point": "when",
+       "latest": 1662.45,
+       "earliest": 1661.4472,
+       "source_id": "web:allaboutsikhs-10-july",
+       "as_written": "Bhadon 12, Samvat 1661"
+      }
+     ],
+     "order": null,
+     "children": [
+      {
+       "slug": "baba-gurditta",
+       "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ",
+       "sources": 2,
+       "birth_order": null
+      },
+      {
+       "slug": "bibi-viro",
+       "label": "Bibi Viro",
+       "sources": 1,
+       "birth_order": null
+      }
+     ],
+     "partners": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [],
+   "associations": []
+  },
+  "mata-ganga": {
+   "events": [],
+   "person": {
+    "id": 53,
+    "slug": "mata-ganga",
+    "type": "person",
+    "label": "ਮਾਤਾ ਗੰਗਾ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Mata Ganga",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Mātā Gaṅgā",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 2,
+     "key": "arjan-ganga",
+     "dates": [],
+     "order": null,
+     "children": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 2,
+       "birth_order": null
+      }
+     ],
+     "partners": [
+      {
+       "slug": "guru-arjan-dev",
+       "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [],
+   "associations": []
+  },
+  "mata-marvahi": {
+   "events": [],
+   "person": {
+    "id": 57,
+    "slug": "mata-marvahi",
+    "type": "person",
+    "label": "ਮਾਤਾ ਮਰਵਾਹੀ",
+    "notes": "Also called Mata Mahadevi. SGPC: Bibi Marwahi Ji (Mata Mahadevi Ji), daughter of Daya Ram and Bhagan of village Mandiali.",
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Mata Mahadevi",
+      "variety": "english"
+     },
+     {
+      "kind": "alt",
+      "label": "Mata Marvahi",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Mātā Marvāhī",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 5,
+     "key": "hargobind-marvahi",
+     "dates": [
+      {
+       "label": "11 Savan, Samvat 1672",
+       "point": "when",
+       "latest": 1673.3639,
+       "earliest": 1672.3611,
+       "source_id": "web:allaboutsikhs-10-july",
+       "as_written": "Sawan 11, Samvat 1672"
+      }
+     ],
+     "order": null,
+     "children": [
+      {
+       "slug": "ani-rai",
+       "label": "Ani Rai",
+       "sources": 1,
+       "birth_order": null
+      },
+      {
+       "slug": "suraj-mal",
+       "label": "Suraj Mal",
+       "sources": 1,
+       "birth_order": null
+      }
+     ],
+     "partners": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [],
+   "associations": []
+  },
+  "mata-nanaki": {
+   "events": [],
+   "person": {
+    "id": 56,
+    "slug": "mata-nanaki",
+    "type": "person",
+    "label": "ਮਾਤਾ ਨਾਨਕੀ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Mata Nanaki",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Mātā Nānakī",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [
+    {
+     "id": 4,
+     "key": "hargobind-nanaki",
+     "dates": [
+      {
+       "label": "8 Vaisakh, Samvat 1670",
+       "point": "when",
+       "latest": 1671.1056,
+       "earliest": 1670.1028,
+       "source_id": "web:allaboutsikhs-10-july",
+       "as_written": "Vaisakh 8, Samvat 1670"
+      }
+     ],
+     "order": null,
+     "children": [
+      {
+       "slug": "ani-rai",
+       "label": "Ani Rai",
+       "sources": 1,
+       "birth_order": null
+      },
+      {
+       "slug": "atal-rai",
+       "label": "Atal Rai",
+       "sources": 1,
+       "birth_order": null
+      },
+      {
+       "slug": "guru-tegh-bahadur",
+       "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ",
+       "sources": 2,
+       "birth_order": null
+      }
+     ],
+     "partners": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "parents": [],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [],
+   "associations": []
+  },
+  "prithi-chand": {
+   "events": [],
+   "person": {
+    "id": 50,
+    "slug": "prithi-chand",
+    "type": "person",
+    "label": "ਪ੍ਰਿਥੀ ਚੰਦ",
+    "notes": null,
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Prithi Chand",
+      "variety": "english"
+     },
+     {
+      "kind": "transliteration",
+      "label": "Prithī Cand",
+      "variety": null
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 1,
+     "key": "ram-das-bhani",
+     "members": [
+      {
+       "slug": "bibi-bhani",
+       "label": "ਬੀਬੀ ਭਾਨੀ",
+       "sources": 1
+      },
+      {
+       "slug": "guru-ram-das",
+       "label": "ਗੁਰੂ ਰਾਮਦਾਸ",
+       "sources": 1
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "full",
+     "slug": "guru-arjan-dev",
+     "label": "ਗੁਰੂ ਅਰਜਨ ਦੇਵ"
+    },
+    {
+     "kind": "full",
+     "slug": "mahadev",
+     "label": "ਮਹਾਂਦੇਵ"
+    }
+   ],
+   "associations": []
+  },
+  "suraj-mal": {
+   "events": [],
+   "person": {
+    "id": 67,
+    "slug": "suraj-mal",
+    "type": "person",
+    "label": "Suraj Mal",
+    "notes": "Son of Guru Hargobind. Gurmukhi spelling to check.",
+    "labels": [
+     {
+      "kind": "alt",
+      "label": "Suraj Mal",
+      "variety": "english"
+     }
+    ],
+    "provenance": "ai_draft",
+    "review_status": "unreviewed"
+   },
+   "unions": [],
+   "parents": [
+    {
+     "id": 5,
+     "key": "hargobind-marvahi",
+     "members": [
+      {
+       "slug": "guru-hargobind",
+       "label": "ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ",
+       "sources": 3
+      },
+      {
+       "slug": "mata-marvahi",
+       "label": "ਮਾਤਾ ਮਰਵਾਹੀ",
+       "sources": 2
+      }
+     ],
+     "is_placeholder": false
+    }
+   ],
+   "lifespan": null,
+   "passages": [],
+   "siblings": [
+    {
+     "kind": "full",
+     "slug": "ani-rai",
+     "label": "Ani Rai"
+    },
+    {
+     "kind": "half",
+     "slug": "atal-rai",
+     "label": "Atal Rai"
+    },
+    {
+     "kind": "half",
+     "slug": "baba-gurditta",
+     "label": "ਬਾਬਾ ਗੁਰਦਿੱਤਾ"
+    },
+    {
+     "kind": "half",
+     "slug": "bibi-viro",
+     "label": "Bibi Viro"
+    },
+    {
+     "kind": "half",
+     "slug": "guru-tegh-bahadur",
+     "label": "ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ"
+    }
+   ],
+   "associations": []
+  }
+ }
+}

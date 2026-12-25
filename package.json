@@ -22,8 +22,10 @@
     "scrape:sikhri": "tsx pipeline/sikhri/scrape.ts",
     "ingest:sikhri": "tsx pipeline/sikhri/ingest.ts",
     "ingest:shackle:lookups": "tsx pipeline/shackle/load-lookups.ts",
-    "ingest:shackle": "tsx pipeline/shackle/ingest.ts && tsx pipeline/shackle/ingest-form-links.ts",
+    "ingest:shackle": "tsx pipeline/shackle/ingest.ts && tsx pipeline/shackle/ingest-form-links.ts && tsx pipeline/shackle/ingest-collocations.ts",
     "ingest:shackle:forms": "tsx pipeline/shackle/ingest-form-links.ts",
+    "trial:predicted-forms": "tsx pipeline/predicted-forms/trial.ts",
+    "ingest:shackle:collocations": "tsx pipeline/shackle/ingest-collocations.ts",
     "ingest:translations": "tsx pipeline/translations/ingest.ts",
     "ingest:vishraam": "tsx pipeline/vishraam/ingest.ts",
     "ingest:passages": "tsx pipeline/passages/ingest.ts",
@@ -32,6 +34,10 @@
     "build:sarbloh": "tsx pipeline/sarbloh/build.ts",
     "build:gur-sobha": "tsx pipeline/gur-sobha/build.ts",
     "load:gur-sobha": "tsx pipeline/gur-sobha/load.ts",
+    "build:gurdas-singh-vaar": "tsx pipeline/gurdas-singh-vaar/build.ts",
+    "load:gurdas-singh-vaar": "tsx pipeline/gurdas-singh-vaar/load.ts",
+    "build:suraj-prakash": "tsx pipeline/suraj-prakash/build.ts",
+    "load:suraj-prakash": "tsx pipeline/suraj-prakash/load.ts",
     "build:chandi-charitar-2": "tsx pipeline/chandi-charitar-2/build.ts",
     "load:chandi-charitar-2": "tsx pipeline/chandi-charitar-2/load.ts",
     "build:nand-lal": "tsx pipeline/nand-lal/build.ts",
@@ -44,27 +50,46 @@
     "compute:collocations": "tsx pipeline/compute/run.ts",
     "typecheck": "tsc --noEmit",
     "lockfile:refresh": "npm install --package-lock-only --workspaces=false --no-audit --no-fund",
-    "lint": "true",
-    "test": "vitest run tests/"
+    "lint": "eslint .",
+    "test": "vitest run tests/",
+    "test:private": "if [ -d private/tests ]; then vitest run private/tests/; else echo 'No private/ checkout: private tests skipped'; fi",
+    "load:cologne": "tsx pipeline/cologne/load-entries.ts",
+    "load:scan-text": "tsx pipeline/scans/text-layer/load.ts",
+    "load:graph": "tsx pipeline/graph/load.ts",
+    "load:kg-bundles": "tsx pipeline/graph/bundles.ts"
   },
   "dependencies": {
     "@atthebunga/gurmukhi-input": "1.3.0",
     "@indic-transliteration/sanscript": "^1.3.3",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@supabase/supabase-js": "^2.106.1",
+    "cytoscape": "^3.35.1",
+    "cytoscape-dagre": "^4.1.0",
     "dotenv": "^17.4.2",
-    "next": "16.2.6",
+    "maplibre-gl": "^5.24.1",
+    "next": "^16.4.5",
+    "pptxgenjs": "4.0.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "tsx": "^4.22.3"
+    "tsx": "^4.22.3",
+    "vis-timeline": "^8.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22.20.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^3.2.6"
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "toml": "^5.0.1"
   }
 }
