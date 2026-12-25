@@ -52,7 +52,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://141-148-39-45.sslip.io
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.KOSH_SERVICE_ROLE_KEY }}
         run: |
-          if [ -d sources/kg-extract/sources ]; then npm run load:graph -- sources/kg-extract/sources/*/; else echo "no written texts yet"; fi
+          dirs=$(ls sources/kg-extract/runs/*/sp-*.bundle.jsonl 2>/dev/null | xargs -r -n1 basename | sed -n 's/^\(sp-.*\)\.bundle\.jsonl$/sources\/kg-extract\/sources\/sp\/text-\1/p' | sort -u); if [ -n "$dirs" ]; then npm run load:graph -- $dirs; else echo "no texts cited yet"; fi
 
       - name: Load extracted claims
         env:
