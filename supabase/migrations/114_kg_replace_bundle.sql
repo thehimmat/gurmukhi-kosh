@@ -16,6 +16,9 @@
 --   (their own labels, event and place rows aside). Approved, rejected and needs_work rows stay
 --   whatever the bundle now says, and are counted in kept_reviewed.
 --
+-- A bundle is marked loaded only once every passage it cites is in the graph. A later migration that
+-- changes what kg_load_bundle can store should empty kg_bundle_loads, so every bundle is tried again.
+--
 -- The loader (pipeline/graph/bundles.ts) now calls this for every bundle. The first load after 114
 -- has no hashes, so it replaces every bundle once: that is what clears the wrong links.
 
@@ -87,8 +90,15 @@ begin
   get diagnostics dropped = row_count;
   if dropped > 0 then removed := removed || jsonb_build_object('kg_concepts', dropped); end if;
 
-  insert into kg_bundle_loads (run_id, source_id, sha256) values (run, src, p_sha256)
-  on conflict (run_id, source_id) do update set sha256 = excluded.sha256, loaded_at = now();
+  -- A bundle citing a passage that isn't loaded yet had that claim skipped, so it isn't marked done: the
+  -- next load tries it again.
+  if exists (select 1 from jsonb_array_elements(p_claims) c
+              where not exists (select 1 from kg_passages p where p.passage_id = c ->> 'passage_id' and p.source_id = src)) then
+    delete from kg_bundle_loads where run_id = run and source_id = src;
+  else
+    insert into kg_bundle_loads (run_id, source_id, sha256) values (run, src, p_sha256)
+    on conflict (run_id, source_id) do update set sha256 = excluded.sha256, loaded_at = now();
+  end if;
 
   return loaded || jsonb_build_object('removed', removed, 'kept_reviewed', kept);
 end;
