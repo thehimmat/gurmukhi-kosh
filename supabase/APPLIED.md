@@ -724,7 +724,6 @@ it (run 51637796223) filled 69 places from pipeline/graph/places.json.
 (#505): "officer of", "general of", "employed by", "worked for" map to `served`; 92 `in_charge_of` rows with a person as
 object became `served` (0 duplicates deleted); Royal stables and the Shah's stables retyped as places, armies, clans,
 the langar and Guru Hargobind's household as groups. psql reported CREATE FUNCTION, UPDATE 92, DELETE 0, DO, REVOKE, NOTIFY.
-Note: open PR #504 (Chandi Charitar II) also numbers its migration 111; it needs the next free number (113 or later) before it merges.
 
 **112_kg_skip_self_links** — run 2026-12-25 the same way (run 51879063512, main at 6ced0f4). Kosh
 `112_kg_skip_self_links.sql` as merged (#508): `kg_load_bundle` skips and lists a claim linking a name to itself instead
@@ -733,7 +732,7 @@ of refusing its whole bundle. psql reported CREATE FUNCTION, REVOKE, GRANT, NOTI
 
 **113_kg_claim_sources** — run 2026-12-26 the same way (run 51887352849). Kosh `113_kg_claim_sources.sql` as merged (#509):
 adds `kg_source_family`, `kg_claims_for` and `kg_curate_claim` (service role only) for the who's-who claims panel. No data
-changed. The Chandi Charitar II source (#504) moves to 114.
+changed. The Chandi Charitar II source (#504, open) has 115.
 
 **114_kg_replace_bundle** — run 2026-12-26 the same way (run 51888810801, main at b8705a2). Kosh
 `114_kg_replace_bundle.sql` as merged (#512): `kg_bundle_loads` and `kg_replace_bundle`, which the loader now calls for every
@@ -741,4 +740,9 @@ bundle. psql reported CREATE TABLE, ALTER TABLE, CREATE FUNCTION, REVOKE, GRANT,
 (run 51888876144) replaced all 291 bundles rebuilt by kg-extract #14 (names matched on their full Gurmukhi): removed 1,521
 relations, 4,534 event participants, 1,328 event places, 355 event orders, 933 union members, 662 union children, 3,190
 mentions, 129 label claims and 207 orphaned draft concepts; wrote 1,512, 4,558, 1,331, 358, 989, 668, 3,201 and 95 back. No
-reviewed rows were affected. Note: 113 (claim sources, #509) is merged but not yet applied.
+reviewed rows were affected.
+
+**116_kg_retry_late_passages** — run 2026-12-26 the same way (run 51981926603, main at 1e09cfc). Kosh
+`116_kg_retry_late_passages.sql` as merged (#516): `kg_replace_bundle` marks a bundle loaded only once every passage it
+cites is in the graph. psql reported CREATE FUNCTION, REVOKE, GRANT, NOTIFY ×2. No data changed; the claims load after it
+(run 51982045267) passed with every bundle unchanged. 115 is reserved for #504 and not applied.
