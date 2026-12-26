@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type cytoscape from "cytoscape";
 import { buildNetwork, windowState, type PeopleGraph, type TimeWindow, type WhosWho } from "@/lib/people";
 import { cy as cytoscapeLib, STYLE } from "./cy";
+import type { ClaimRow } from "@/lib/claims";
+import { ClaimsPanel } from "./ClaimsPanel";
 
 // Who's who: one person's card (names, dates, family by union, associations, events, the passages
 // that mention them) beside their network one step out, laid out top-down (parents above, partners
@@ -11,8 +13,8 @@ import { cy as cytoscapeLib, STYLE } from "./cy";
 // Tap a neighbour to move to them.
 
 
-export default function WhosWhoView({ graph, who, win, onOpen }: {
-  graph: PeopleGraph; who: WhosWho | null; win: TimeWindow; onOpen: (slug: string) => void;
+export default function WhosWhoView({ graph, who, claims = [], win, onOpen }: {
+  graph: PeopleGraph; who: WhosWho | null; claims?: ClaimRow[]; win: TimeWindow; onOpen: (slug: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState({ family: true, associates: true });
@@ -56,7 +58,10 @@ export default function WhosWhoView({ graph, who, win, onOpen }: {
         {!who ? (
           <p>No one by that name in the graph.</p>
         ) : (
-          <Card who={who} win={win} onOpen={onOpen} />
+          <>
+            <Card who={who} win={win} onOpen={onOpen} />
+            <ClaimsPanel slug={who.person.slug} rows={claims} graph={graph} />
+          </>
         )}
       </aside>
       <div className="people-canvas-wrap">

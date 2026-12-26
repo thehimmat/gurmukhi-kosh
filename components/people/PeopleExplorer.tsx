@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
+import type { ClaimRow } from "@/lib/claims";
 import { graphExtent, parseWindow, type PeopleGraph, type TimeWindow, type WhosWho } from "@/lib/people";
 
 // The four people views over one shared time window. The window, the view and the who's who person
@@ -25,7 +26,7 @@ function Loading() {
   return <p className="people-loading">Loading…</p>;
 }
 
-export function PeopleExplorer({ graph, whosWho }: { graph: PeopleGraph; whosWho: WhosWho | null }) {
+export function PeopleExplorer({ graph, whosWho, claims = [] }: { graph: PeopleGraph; whosWho: WhosWho | null; claims?: ClaimRow[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -75,7 +76,7 @@ export function PeopleExplorer({ graph, whosWho }: { graph: PeopleGraph; whosWho
       </div>
       <div className="people-stage">
         {view === "tree" && <FamilyTree graph={graph} win={win} collapsed={collapsed} onToggle={toggleCollapse} onOpen={openWho} />}
-        {view === "who" && <WhosWhoView graph={graph} who={whosWho} win={win} onOpen={openWho} />}
+        {view === "who" && <WhosWhoView graph={graph} who={whosWho} claims={claims} win={win} onOpen={openWho} />}
         {view === "timeline" && <TimelineView graph={graph} win={win} onOpen={openWho} />}
         {view === "map" && <PeopleMap graph={graph} win={win} />}
       </div>
