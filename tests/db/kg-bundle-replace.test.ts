@@ -137,6 +137,19 @@ describe("114 replacing a bundle", () => {
     expect(await n(`kg_concepts where slug = 'stray-draft'`)).toBe(0);
   });
 
+  it("tries a bundle again while it cites a passage that is not loaded yet", async () => {
+    const late = `${SRC}#00099`;
+    const claims = [...V2, c("a10", "association", late, SRI_CHAND, { relation: "met", object_ref: KALU })];
+    const met = () => n(`kg_relations where passage_id = '${late}'`);
+    await replace(claims, "sha-late");
+    expect(await met()).toBe(0);
+    await db.query(`insert into kg_passages (passage_id, source_id, ord, tier, locator, text, text_hash)
+                    values ('${late}', '${SRC}', 99, 'commentary', '{"start_ms":99000}', 'p99', 'bbbbbbbbbb99')`);
+    expect((await replace(claims, "sha-late")).unchanged).toBeUndefined();
+    expect(await met()).toBe(1);
+    expect(await replace(claims, "sha-late")).toEqual({ unchanged: true });
+  });
+
   it("is hidden from anon and authenticated", async () => {
     for (const role of ["anon", "authenticated"]) {
       await db.exec(`set role ${role}`);
