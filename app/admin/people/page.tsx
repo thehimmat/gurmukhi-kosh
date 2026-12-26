@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { adminKey } from "@/lib/curator-session";
 import { curatorDb } from "@/lib/curator";
-import { loadPeopleGraph, loadWhosWho } from "@/lib/people-data";
+import { loadClaims, loadPeopleGraph, loadWhosWho } from "@/lib/people-data";
 import { pageTitle } from "@/lib/site";
 import { PeopleExplorer } from "@/components/people/PeopleExplorer";
 
@@ -21,6 +21,6 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   const graph = await loadPeopleGraph(db);
   const fallback = graph.people.find((p) => p.slug === "guru-hargobind") ?? graph.people[0];
   const who = typeof params.who === "string" && /^[a-z0-9-]+$/.test(params.who) ? params.who : fallback?.slug;
-  const whosWho = who ? await loadWhosWho(db, who) : null;
-  return <PeopleExplorer graph={graph} whosWho={whosWho} />;
+  const [whosWho, claims] = who ? await Promise.all([loadWhosWho(db, who), loadClaims(db, who)]) : [null, []];
+  return <PeopleExplorer graph={graph} whosWho={whosWho} claims={claims} />;
 }
