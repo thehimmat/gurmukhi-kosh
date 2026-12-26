@@ -730,3 +730,7 @@ Note: open PR #504 (Chandi Charitar II) also numbers its migration 111; it needs
 `112_kg_skip_self_links.sql` as merged (#508): `kg_load_bundle` skips and lists a claim linking a name to itself instead
 of refusing its whole bundle. psql reported CREATE FUNCTION, REVOKE, GRANT, NOTIFY ×2. The claims load after it
 (run 51879173984) passed, the first since 2026-12-24.
+
+**113_kg_claim_sources** — run 2026-12-26 the same way (run 51887352849). Kosh `113_kg_claim_sources.sql` as merged (#509):
+adds `kg_source_family`, `kg_claims_for` and `kg_curate_claim` (service role only) for the who's-who claims panel. No data
+changed. The Chandi Charitar II source (#504) moves to 114.

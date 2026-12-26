@@ -4,7 +4,8 @@
 # ids, and nothing reviewed is deleted (pipeline/graph/README.md).
 #
 # Then it loads the claims bundles drafted by kg-extract (runs/<run id>/*.bundle.jsonl) as
-# extraction runs (migrations 105-106). Loading a bundle again writes nothing new.
+# extraction runs (migrations 105-106, 114). An unchanged bundle is skipped; a rebuilt one replaces
+# the unreviewed rows its earlier version loaded.
 #
 # Needs two repository secrets:
 #   GRAPH_SOURCES_TOKEN   a fine-grained token with read access to thehimmat/katha-transcripts,
