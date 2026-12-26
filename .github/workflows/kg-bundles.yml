@@ -1,8 +1,9 @@
 # Every 3 hours, and on demand: load the claims bundles kg-extract has committed since the last load
 # (runs/<run id>/*.bundle.jsonl), then fill coordinates for new places (pipeline/graph/places.json).
 # The extraction task commits a run every 3 hours, so new episodes show in the people views within
-# an hour or so instead of waiting for the nightly Graph refresh. Loading a bundle again writes
-# nothing new, so loading every run each time is cheap and safe.
+# an hour or so instead of waiting for the nightly Graph refresh. Every bundle goes through
+# kg_replace_bundle (migration 114): an unchanged one is skipped by its hash, and one kg-extract
+# rebuilt replaces the unreviewed rows its earlier version loaded, so loading every run is cheap and safe.
 #
 # Written texts (the Suraj Prakash verse and commentary, kg-extract sources/) are loaded first.
 # The recordings' passages must already be in the graph; the nightly Graph refresh loads every katha

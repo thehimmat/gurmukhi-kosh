@@ -4,8 +4,9 @@
  *   npm run load:kg-bundles -- <bundle.jsonl | dir> [...] [--dry-run]
  *
  * Each bundle is one recording's drafted claims (thehimmat/kg-extract): a header line, then one
- * claim per line. Each goes to kg_load_bundle in one call, so a bundle loads whole or not at all,
- * and loading it again writes nothing new. The recording's passages must already be in the graph
+ * claim per line. Each goes to kg_replace_bundle (migration 114) in one call with the sha256 of its
+ * file, so a bundle loads whole or not at all. An unchanged bundle is skipped; a changed one (kg-extract
+ * rebuilt it) replaces the unreviewed rows its earlier version loaded, so no stale link stays. The recording's passages must already be in the graph
  * (the nightly graph refresh loads them). Claims the loader can't place are listed, not fatal.
  * A run is taken back out with kg_rollback_run('<run id>').
  *
@@ -18,6 +19,7 @@
 import { config } from "dotenv";
 config({ path: ".env.local" });
 
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -39,6 +41,11 @@ export function parseBundle(text: string): Bundle {
     return c;
   });
   return { header, claims };
+}
+
+/** The sha256 of a bundle file's text: kg_replace_bundle skips a bundle it has loaded with this hash. */
+export function bundleHash(text: string): string {
+  return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
 export function findBundles(paths: string[]): string[] {
@@ -86,16 +93,25 @@ async function main() {
   let failed = 0;
   for (const file of findBundles(paths)) {
     try {
-      const b = parseBundle(readFileSync(file, "utf8"));
+      const text = readFileSync(file, "utf8");
+      const b = parseBundle(text);
       if (!db) {
         console.log(`${file}: ${b.claims.length} claims for ${b.header.source_id} (run ${b.header.run_id}), dry run`);
         continue;
       }
-      const { data, error } = await db.rpc("kg_load_bundle", { p_header: b.header, p_claims: b.claims });
+      const { data, error } = await db.rpc("kg_replace_bundle", {
+        p_header: b.header, p_claims: b.claims, p_sha256: bundleHash(text),
+      });
       if (error) throw new Error(error.message);
-      const r = data as { written: Record<string, number>; skipped: { claim_id: string; reason: string }[] };
-      console.log(`${file}: ${JSON.stringify(r.written)}`);
-      for (const s of r.skipped) console.log(`  skipped ${s.claim_id}: ${s.reason}`);
+      const r = data as {
+        unchanged?: boolean; written?: Record<string, number>; removed?: Record<string, number>;
+        kept_reviewed?: number; skipped?: { claim_id: string; reason: string }[];
+      };
+      if (r.unchanged) continue;
+      const removed = r.removed && Object.keys(r.removed).length ? ` removed ${JSON.stringify(r.removed)}` : "";
+      const kept = r.kept_reviewed ? ` kept ${r.kept_reviewed} reviewed` : "";
+      console.log(`${file}: ${JSON.stringify(r.written ?? {})}${removed}${kept}`);
+      for (const s of r.skipped ?? []) console.log(`  skipped ${s.claim_id}: ${s.reason}`);
     } catch (e) {
       failed++;
       console.error(`${file}: ${e instanceof Error ? e.message : e}`);
