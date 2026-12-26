@@ -35,6 +35,7 @@ jobs:
         run: |
           printf '%s' "$MIGRATION" | grep -Eqx '[0-9]{3}_[a-z0-9_]+\.sql' || { echo "::error::Not a migration file name: $MIGRATION"; exit 1; }
           test -f "supabase/migrations/$MIGRATION" || { echo "::error::$MIGRATION is not in supabase/migrations on main"; exit 1; }
+          [ "$(ls supabase/migrations/"${MIGRATION%%_*}"_*.sql | wc -l)" = 1 ] || { echo "::error::Another migration is also numbered ${MIGRATION%%_*}; renumber one first"; exit 1; }
       - name: Apply on the server
         env:
           MIGRATION: ${{ inputs.migration }}
