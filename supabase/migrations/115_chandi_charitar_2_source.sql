@@ -1,4 +1,4 @@
--- 114: Chandi Charitar II, as printed in a Punjabi-translated Sri Dasam Granth (pp. 131-157), as a
+-- 115: Chandi Charitar II, as printed in a Punjabi-translated Sri Dasam Granth (pp. 131-157), as a
 -- curator-only corpus: a second witness to Dasam Granth's Chandi Charitar II, for comparing editions.
 --
 -- See pipeline/chandi-charitar-2/README.md.
