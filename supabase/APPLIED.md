@@ -719,3 +719,14 @@ it (run 51637796223) filled 69 places from pipeline/graph/places.json.
 **110_kg_text_sources** — run 2026-12-24 the same way (run 51678917637). Kosh `110_kg_text_sources.sql` as merged (#501):
 `kg_sources` accepts kind `text` and `text:` ids. psql reported ALTER TABLE ×4, NOTIFY. The claims load after it
 (run 51679769972) loaded the eight Suraj Prakash passage files (R7.25–28, verse and Vir Singh) and sp-pilot-001.
+
+**111_kg_posts_and_types** — run 2026-12-25 the same way (run 51878195677). Kosh `111_kg_posts_and_types.sql` as merged
+(#505): "officer of", "general of", "employed by", "worked for" map to `served`; 92 `in_charge_of` rows with a person as
+object became `served` (0 duplicates deleted); Royal stables and the Shah's stables retyped as places, armies, clans,
+the langar and Guru Hargobind's household as groups. psql reported CREATE FUNCTION, UPDATE 92, DELETE 0, DO, REVOKE, NOTIFY.
+Note: open PR #504 (Chandi Charitar II) also numbers its migration 111; it needs the next free number (113 or later) before it merges.
+
+**112_kg_skip_self_links** — run 2026-12-25 the same way (run 51879063512, main at 6ced0f4). Kosh
+`112_kg_skip_self_links.sql` as merged (#508): `kg_load_bundle` skips and lists a claim linking a name to itself instead
+of refusing its whole bundle. psql reported CREATE FUNCTION, REVOKE, GRANT, NOTIFY ×2. The claims load after it
+(run 51879173984) passed, the first since 2026-12-24.

@@ -543,3 +543,36 @@ a:hover {
   .people-stage > .people-canvas-wrap { min-height: 70vh; }
   .people-legend { font-size: 0.7rem; }
 }
+
+/* Claims and sources (who's who) */
+.people-claims h4 { margin: 0.8rem 0 0.2rem; font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+.people-claims ul { list-style: none; padding: 0; margin: 0; }
+.people-claim { border-bottom: 1px solid var(--border); padding: 0.25rem 0; }
+.people-claim summary { display: flex; justify-content: space-between; gap: 0.5rem; cursor: pointer; align-items: baseline; }
+.people-claim.rejected summary > span:first-child { text-decoration: line-through; opacity: 0.6; }
+.people-claim.conflict summary > span:first-child::before { content: "⚠ "; color: #b45309; }
+.people-chips { display: inline-flex; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; }
+.people-chip { font-size: 0.72rem; padding: 0.05rem 0.4rem; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.people-chip.verse { background: #fde7c7; border-color: #e7b46a; color: #6b3d00; }
+.people-chip.commentary { background: #e8e1f5; border-color: #b7a5dc; color: #3e2a6b; }
+.people-chip.podcast { background: #dcecf7; border-color: #93bfe0; color: #134a6e; }
+.people-chip.curator, .people-chip.seed { background: #e3f1e3; border-color: #9fcb9f; color: #1f5a1f; }
+.people-claim-rows > li { padding: 0.4rem 0 0.4rem 0.6rem; border-left: 2px solid var(--border); margin: 0.3rem 0; }
+.people-claim-rows > li.rejected { opacity: 0.55; }
+.people-claim-source { display: flex; gap: 0.4rem; align-items: baseline; flex-wrap: wrap; font-size: 0.88rem; }
+.people-claim-excerpt { margin: 0.25rem 0; font-size: 0.88rem; }
+.people-claim-actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.people-claim-actions audio { height: 32px; flex: 1 0 100%; max-width: 100%; }
+.people-claim-actions button { font: inherit; font-size: 0.8rem; padding: 0.2rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface, transparent); color: inherit; cursor: pointer; }
+.people-claim-actions button:hover:not(:disabled) { border-color: currentColor; }
+.people-claim-actions button:disabled { opacity: 0.5; cursor: default; }
+.people-conflict { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 0.4rem 0.6rem; border-radius: 4px; font-size: 0.9rem; }
+.people-error { color: #b91c1c; font-size: 0.85rem; }
+.people-merge { margin-top: 1rem; font-size: 0.9rem; }
+@media (prefers-color-scheme: dark) {
+  .people-chip.verse { background: #4a3210; color: #fde7c7; }
+  .people-chip.commentary { background: #33284d; color: #e8e1f5; }
+  .people-chip.podcast { background: #15354d; color: #dcecf7; }
+  .people-chip.curator, .people-chip.seed { background: #1d3a1d; color: #e3f1e3; }
+  .people-conflict { background: #452a05; color: #fde68a; }
+}
