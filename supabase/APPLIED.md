@@ -724,4 +724,9 @@ it (run 51637796223) filled 69 places from pipeline/graph/places.json.
 (#505): "officer of", "general of", "employed by", "worked for" map to `served`; 92 `in_charge_of` rows with a person as
 object became `served` (0 duplicates deleted); Royal stables and the Shah's stables retyped as places, armies, clans,
 the langar and Guru Hargobind's household as groups. psql reported CREATE FUNCTION, UPDATE 92, DELETE 0, DO, REVOKE, NOTIFY.
-Note: open PR #504 (Chandi Charitar II) also numbers its migration 111; it should become 112 before it merges.
+Note: open PR #504 (Chandi Charitar II) also numbers its migration 111; it needs the next free number (113 or later) before it merges.
+
+**112_kg_skip_self_links** — run 2026-12-25 the same way (run 51879063512, main at 6ced0f4). Kosh
+`112_kg_skip_self_links.sql` as merged (#508): `kg_load_bundle` skips and lists a claim linking a name to itself instead
+of refusing its whole bundle. psql reported CREATE FUNCTION, REVOKE, GRANT, NOTIFY ×2. The claims load after it
+(run 51879173984) passed, the first since 2026-12-24.
