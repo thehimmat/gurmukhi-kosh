@@ -734,3 +734,11 @@ of refusing its whole bundle. psql reported CREATE FUNCTION, REVOKE, GRANT, NOTI
 **113_kg_claim_sources** — run 2026-12-26 the same way (run 51887352849). Kosh `113_kg_claim_sources.sql` as merged (#509):
 adds `kg_source_family`, `kg_claims_for` and `kg_curate_claim` (service role only) for the who's-who claims panel. No data
 changed. The Chandi Charitar II source (#504) moves to 114.
+
+**114_kg_replace_bundle** — run 2026-12-26 the same way (run 51888810801, main at b8705a2). Kosh
+`114_kg_replace_bundle.sql` as merged (#512): `kg_bundle_loads` and `kg_replace_bundle`, which the loader now calls for every
+bundle. psql reported CREATE TABLE, ALTER TABLE, CREATE FUNCTION, REVOKE, GRANT, REVOKE, NOTIFY ×2. The claims load after it
+(run 51888876144) replaced all 291 bundles rebuilt by kg-extract #14 (names matched on their full Gurmukhi): removed 1,521
+relations, 4,534 event participants, 1,328 event places, 355 event orders, 933 union members, 662 union children, 3,190
+mentions, 129 label claims and 207 orphaned draft concepts; wrote 1,512, 4,558, 1,331, 358, 989, 668, 3,201 and 95 back. No
+reviewed rows were affected. Note: 113 (claim sources, #509) is merged but not yet applied.
