@@ -38,6 +38,8 @@
     "load:gurdas-singh-vaar": "tsx pipeline/gurdas-singh-vaar/load.ts",
     "build:suraj-prakash": "tsx pipeline/suraj-prakash/build.ts",
     "load:suraj-prakash": "tsx pipeline/suraj-prakash/load.ts",
+    "build:chandi-charitar-2": "tsx pipeline/chandi-charitar-2/build.ts",
+    "load:chandi-charitar-2": "tsx pipeline/chandi-charitar-2/load.ts",
     "build:nand-lal": "tsx pipeline/nand-lal/build.ts",
     "scans:collate": "tsx pipeline/scans/collate-cli.ts",
     "teardown": "tsx pipeline/teardown.ts",

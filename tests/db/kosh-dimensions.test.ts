@@ -32,6 +32,7 @@ describe("095: standing", () => {
     expect(await rows("select code, standing from sources order by rank")).toEqual([
       { code: "sggs_banidb_v2", standing: "gurbani" },
       { code: "dasam_banidb_v2", standing: "gurbani" },
+      { code: "chandi_charitar_2_dg", standing: "gurbani" },
       { code: "sarbloh_budha_dal", standing: "gurbani" },
       { code: "bhai_gurdas_banidb_v2", standing: "kirtan_approved" },
       { code: "gurdas_singh_vaar_2008", standing: "sikh_literature" },
