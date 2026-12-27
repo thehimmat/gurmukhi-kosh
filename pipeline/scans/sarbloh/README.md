@@ -160,9 +160,10 @@ One corpus, `sarbloh_budha_dal` (Sri Sarbloh Granth), ranked after SGGS, Dasam B
   avatars. Merged on 2026-10-07 (user decision) because Budha Dal, the canonical authority, prints them as
   one Granth. The avatar rows continue the verse_id numbering from 27,805.
 - **Text.** Pages 1–818 are `canon-bd`: the typed Budha Dal text with typing slips corrected against the
-  print scan. The avatar pages are the typed text as is (no third witness to check slips against).
-- **`ang`.** The Budha Dal page. The typed PDF is page-for-page with the print, and each page's printed
-  number is read from the page itself.
+  print scan. The avatar pages are the typed text as is; proposed corrections are below.
+- **`ang`.** The page number printed in the typed PDF. It is not the page of the Budha Dal print throughout:
+  the avatars start on `ang` 819 but on the print's page 853, and the gap closes slowly to 0 at 1028
+  (30 pages at `ang` 870, 18 at 945, 5 at 1005). Match the two by text, never by page number.
 - **Line shape.** As for Dasam Bani: one half-line per row, ending in ` ॥` or in its verse numbers,
   e.g. `॥੧੦੫॥` or `॥੩੬੬॥੧੧੨੦॥`. `verse_id` = `line_no` = the running row number. No shabad rows.
 - **Clean-up** (`pipeline/sarbloh/lines.ts`, tested in `tests/sarbloh-lines.test.ts`):
@@ -182,6 +183,37 @@ One corpus, `sarbloh_budha_dal` (Sri Sarbloh Granth), ranked after SGGS, Dasam B
   `refresh_word_frequencies` and `refresh_word_corpus_stats`.
   - The counts matched the TypeScript tokenizer exactly (236,191 tokens, 36,578 distinct).
   - From a machine with `.env.local`, a supabase-js loader would do the same.
+
+## Avatars: two-way check against the print (2026-12-26, proposals only)
+
+No other witness has the avatar section in full, so `print-check.ts` compares the typed text with the print
+alone and changes a word only when the typed form shows the damage itself (a lost letter or an impossible
+spelling) and the print's word is known from the rest of the corpus. Everything else is a suggestion.
+
+```
+npm run scans:collate -- print-check avatars.json bdprint-avatars.txt known.txt avatar-print-check.json ce-avatar-excerpts.txt
+```
+
+Inputs: the live avatar rows; print OCR of scan pages 936-1112 (print page + 84); CE Appendix 3.1, PDF pages
+727-740; and, as known words, `ang` 1-818 plus Dasam Bani (words that occur at least twice).
+
+| rows (8,196) | |
+|---|---|
+| agree with the print | 4,668 |
+| differ somewhere | 2,842 |
+| no print line found (many are one-word headings) | 686 |
+
+| words | |
+|---|---|
+| proposed fixes | 801, in 741 rows (783 lost letters, 18 confirmed by CE) |
+| suggestions | 3,111 (1,257 different letter, 875 print word not known, 809 word missing, 92 joined words, 75 unclear subscript, 3 where CE sides with the typed text) |
+
+- **Not applied.** Nothing has been written to the database.
+- **Hand check on the page images:** a random 80 of the final rules' fixes, 78 right (ਨਿਪ→ਨ੍ਰਿਪ, ਉਸੈਨ→ਉਗ੍ਰਸੈਨ,
+  ਤਿਲ→ਤ੍ਰਿਸੂਲ). The two wrong: ਦਿਸ਼ਿ→ਦਰਸ (print ਦ੍ਰਿਸ੍ਟਿ) and ਮੋ→ਸਮੋ (print ਮੋ). Two earlier samples (124 words) were
+  used to find and fix faults in the rules.
+- **OCR faults both scans share**, so CE cannot settle them: subscript ਵ read as subscript ਰ or ਹ (ਦ੍ਵਾਰ → ਦ੍ਰਾਰ), and
+  ਛ read as ਡ. The first also reached `ang` 1-818 through the earlier three-way corrections.
 
 ## Witness apparatus (`../data/sarbloh/canon-bd-apparatus.json`, local)
 
