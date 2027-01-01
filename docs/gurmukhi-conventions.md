@@ -14,6 +14,14 @@ When a repo's own notes disagree with this page, this page wins. Fix the repo, o
   edition spellings are kept as alternate labels, with their source.
 - **Different Gurmukhi means a different name**, unless a source or the curator says the two are one
   person. Then one spelling becomes an alias of the other. No rule merges them by itself.
+- **The same Gurmukhi can name more than one thing**, so a matching key alone doesn't settle identity:
+  - A place and a person are never one entity: the village ਭਾਈ ਰੂਪਾ and the man, the river ਗੰਗਾ and ਮਾਤਾ ਗੰਗਾ.
+    Compare the type as well as the key.
+  - Two people can share a name: ਮਿਹਰ ਚੰਦ the Bedi and ਮਿਹਰ ਚੰਦ of the battle of Kartarpur. The second takes a
+    qualifier ("Bedi"), stored beside the name and never inside it.
+- **A slug belongs to one concept of one type.** `bhana` is the doctrine ਭਾਣਾ (migration 099), so Bhai Bhana
+  is `bhana-3c5f`.
+- **Text that says when something happened is not a name**, even in Gurmukhi (ਘਟਿਕਾ ਚਤਰ ਜਾਮਨੀ ਰਹੇ).
 - Brackets after an English name, as in `English (ਗੁਰਮੁਖੀ)`, hold the whole name in Gurmukhi or nothing.
   "Brahmins of Kashi (ਬ੍ਰਾਹਮਣ)" is a description with a fragment, not a name. Latin text inside the
   brackets is not Gurmukhi.
