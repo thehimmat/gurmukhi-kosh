@@ -184,7 +184,7 @@ One corpus, `sarbloh_budha_dal` (Sri Sarbloh Granth), ranked after SGGS, Dasam B
   - The counts matched the TypeScript tokenizer exactly (236,191 tokens, 36,578 distinct).
   - From a machine with `.env.local`, a supabase-js loader would do the same.
 
-## Avatars: two-way check against the print (2026-12-26, proposals only)
+## Avatars: two-way check against the print (2026-12-26, checked 2027-01-02, not applied)
 
 No other witness has the avatar section in full, so `print-check.ts` compares the typed text with the print
 alone and changes a word only when the typed form shows the damage itself (a lost letter or an impossible
@@ -209,11 +209,20 @@ Inputs: the live avatar rows; print OCR of scan pages 936-1112 (print page + 84)
 | suggestions | 3,111 (1,257 different letter, 875 print word not known, 809 word missing, 92 joined words, 75 unclear subscript, 3 where CE sides with the typed text) |
 
 - **Not applied.** Nothing has been written to the database.
-- **Hand check on the page images:** a random 80 of the final rules' fixes, 78 right (ਨਿਪ→ਨ੍ਰਿਪ, ਉਸੈਨ→ਉਗ੍ਰਸੈਨ,
-  ਤਿਲ→ਤ੍ਰਿਸੂਲ). The two wrong: ਦਿਸ਼ਿ→ਦਰਸ (print ਦ੍ਰਿਸ੍ਟਿ) and ਮੋ→ਸਮੋ (print ਮੋ). Two earlier samples (124 words) were
-  used to find and fix faults in the rules.
-- **OCR faults both scans share**, so CE cannot settle them: subscript ਵ read as subscript ਰ or ਹ (ਦ੍ਵਾਰ → ਦ੍ਰਾਰ), and
-  ਛ read as ਡ. The first also reached `ang` 1-818 through the earlier three-way corrections.
+- **Every proposed fix was read against the page images** (2027-01-02). Of the 801:
+
+  | result | words |
+  |---|---|
+  | the OCR word matches the print | 763 |
+  | the typed word is wrong, but the print has another spelling than the OCR (ਬਜ੍ਹ → ਬਜ੍ਰ, ਪਯਾਨ → ਧਯਾਨ) | 31 |
+  | the typed word was right (ੜਾੜ, ਪੁਰ, ਰੇ, ਮੋ, ਪਿਤੁ) | 5 |
+  | undecided: the print's own word looks odd (29095 ਸੂਪ, 30197 ਅਸਤ੍ਵਨ) | 2 |
+
+  So 794 words in 736 rows are ready to apply. The final word for each is in `../data/sarbloh/avatar-fixes-checked.csv`
+  (`final_word`, `line_final`). Use that file, not the raw output of `print-check`.
+- **OCR faults both scans share**, so CE cannot settle them: subscript ਵ read as subscript ਰ or ਹ (ਦ੍ਵਾਰ → ਦ੍ਰਾਰ), subscript
+  ਰ read as ਹ or dropped (ਬਜ੍ਰ → ਬਜ੍ਹ, ਆਸ੍ਰਮ → ਆਸ੍ਮ), and ਛ read as ਡ. The first two
+  also reached `ang` 1-818 through the earlier three-way corrections (#519).
 
 ## Witness apparatus (`../data/sarbloh/canon-bd-apparatus.json`, local)
 
